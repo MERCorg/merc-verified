@@ -102,7 +102,7 @@ private theorem productLE_canReach [HasTau Label]
 /-- **Lemma 5.9** for TR-witnesses: anti-monotonicity under `ProductLE`. -/
 private theorem IsTRWitness.antitone {U V : Set State1} {s t : State2}
     (hle : ProductLE (U, s) (V, t)) (hwit : IsTRWitness V t) : IsTRWitness U s :=
-  Set.subset_eq_empty hle.2 hwit
+  Set.eq_empty_of_subset hle.2 hwit
 
 /-- **Lemma 5.9** for SF-witnesses: anti-monotonicity under `ProductLE`. -/
 private theorem IsSFWitness.antitone [HasTau Label]
@@ -112,7 +112,7 @@ private theorem IsSFWitness.antitone [HasTau Label]
   obtain ⟨hs, hU⟩ := hle
   subst hs
   rcases hwit with hV | ⟨hstable, hnsub⟩
-  · exact Or.inl (Set.subset_eq_empty hU hV)
+  · exact Or.inl (Set.eq_empty_of_subset hU hV)
   · refine Or.inr ⟨hstable, fun hsub => hnsub ?_⟩
     exact hsub.trans (fun _ ⟨s', hs', hstab, hX⟩ => ⟨s', hU hs', hstab, hX⟩)
 
@@ -126,7 +126,7 @@ private theorem IsFDWitness.antitone [HasTau Label]
   obtain ⟨hVnd, hdisj⟩ := hwit
   refine ⟨fun ⟨u, hu, hdu⟩ => hVnd ⟨u, hU hu, hdu⟩, ?_⟩
   rcases hdisj with hV | ⟨hstable, hnsub⟩ | hsdiv
-  · exact Or.inl (Set.subset_eq_empty hU hV)
+  · exact Or.inl (Set.eq_empty_of_subset hU hV)
   · refine Or.inr (Or.inl ⟨hstable, fun hsub => hnsub ?_⟩)
     exact hsub.trans (fun _ ⟨s', hs', hstab, hX⟩ => ⟨s', hU hs', hstab, hX⟩)
   · exact Or.inr (Or.inr hsdiv)

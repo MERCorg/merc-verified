@@ -406,48 +406,6 @@ from the Rust sources checks their contents.
 * def `MercLib.Sigref.RP.markAllW`
 * def `MercLib.Sigref.RP.markW`
 
-## `MercLib.Implementation.LockFreeTable.Proofs.Table_Proofs` (proofs)
-
-* theorem `MercLib.LockFreeTable.Pc.claim.match_1.congr_eq_1` *not a headline*
-* theorem `MercLib.LockFreeTable.Pc.claim.match_1.congr_eq_2` *not a headline*
-* theorem `MercLib.LockFreeTable.Pc.claim.match_1.congr_eq_3` *not a headline*
-* theorem `MercLib.LockFreeTable.Pc.claim.match_1.hcongr_6` *not a headline*
-* axiom `MercLib.LockFreeTable.absMonotone`
-* axiom `MercLib.LockFreeTable.distinctIndices`
-* axiom `MercLib.LockFreeTable.insertedOnce`
-* axiom `MercLib.LockFreeTable.invariantHolds`
-* axiom `MercLib.LockFreeTable.noLeakedSlots`
-* axiom `MercLib.LockFreeTable.oneIndexPerNode`
-* theorem `MercLib.LockFreeTable.release.match_1.congr_eq_1` *not a headline*
-* theorem `MercLib.LockFreeTable.release.match_1.congr_eq_2` *not a headline*
-
-## `MercLib.Implementation.LockFreeTable.Table`
-
-* def `MercLib.LockFreeTable.Abs`
-* def `MercLib.LockFreeTable.AbsMonotone`
-* def `MercLib.LockFreeTable.Claims`
-* def `MercLib.LockFreeTable.DistinctIndices`
-* def `MercLib.LockFreeTable.Init`
-* def `MercLib.LockFreeTable.InsertedOnce`
-* inductive `MercLib.LockFreeTable.Inv`
-* def `MercLib.LockFreeTable.InvariantHolds`
-* def `MercLib.LockFreeTable.NoLeakedSlots`
-* def `MercLib.LockFreeTable.OneIndexPerNode`
-* inductive `MercLib.LockFreeTable.Params`
-* def `MercLib.LockFreeTable.Params.noConfusionType`
-* inductive `MercLib.LockFreeTable.Pc`
-* def `MercLib.LockFreeTable.Pc.claim`
-* def `MercLib.LockFreeTable.Pc.ctorElimType`
-* def `MercLib.LockFreeTable.Pc.noConfusionType`
-* def `MercLib.LockFreeTable.PrefixOther`
-* inductive `MercLib.LockFreeTable.Reachable`
-* inductive `MercLib.LockFreeTable.Reachable.below`
-* axiom `MercLib.LockFreeTable.Reachable.brecOn`
-* inductive `MercLib.LockFreeTable.State`
-* def `MercLib.LockFreeTable.State.noConfusionType`
-* inductive `MercLib.LockFreeTable.Step`
-* def `MercLib.LockFreeTable.release`
-
 ## `MercLib.Implementation.ParityGame.FatalAttractor`
 
 * def `MercLib.ParityGame.Game.FatalAttractorOriginalComplete`

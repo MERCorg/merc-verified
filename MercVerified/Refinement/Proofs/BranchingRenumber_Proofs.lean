@@ -229,7 +229,7 @@ private theorem renumber_branching_spec {L Label : Type} (LTSInst : LTS L Label)
             · rw [hc2 hhat hsub]; simp only [spec_ok]
               refine ⟨⟨by omega, fun _ => ⟨hres, ?_⟩, fun h => absurd h (by simp)⟩, ?_⟩
               · rw [hi1v, ← hFe, hstep, ite_eq_left hhat, ite_eq_right hsub]
-              · simp [hi1v]; try omega
+              · simp [hi1v]; omega
           · rw [hc3 hhat]; simp only [spec_ok]
             refine ⟨⟨by omega, fun h => absurd h (by simp), fun _ => ?_⟩, ?_⟩
             · rw [hres, ← hFe, hstep, ite_eq_right hhat]

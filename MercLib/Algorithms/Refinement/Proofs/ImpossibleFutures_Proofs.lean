@@ -104,7 +104,7 @@ private theorem IsIFWitness.antitone [HasTau Label]
   obtain ⟨hs, hUV⟩ := hle
   subst hs
   rcases hwit with hV | hmem
-  · exact Or.inl (Set.subset_eq_empty hUV hV)
+  · exact Or.inl (Set.eq_empty_of_subset hUV hV)
   · exact Or.inr (fun u hu hsub => hmem u (hUV hu) hsub)
 
 /-- Anti-monotonicity for the stable-only witness test of Algorithm 6. -/
@@ -115,7 +115,7 @@ private theorem IsStableIFWitness.antitone [HasTau Label]
   obtain ⟨hs, hUV⟩ := hle
   subst hs
   rcases hwit with hV | ⟨hstable, hmem⟩
-  · exact Or.inl (Set.subset_eq_empty hUV hV)
+  · exact Or.inl (Set.eq_empty_of_subset hUV hV)
   · exact Or.inr ⟨hstable, fun u hu hsub => hmem u (hUV hu) hsub⟩
 
 /-- **Lemma 10**: IF-witnesses survive implementation `τ`-steps of the product. -/
