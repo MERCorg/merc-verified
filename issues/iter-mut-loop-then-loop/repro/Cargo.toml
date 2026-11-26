@@ -1,0 +1,7 @@
+[package]
+name = "repro"
+edition = "2024"
+version = "0.1.0"
+
+[package.metadata.charon]
+include = ["repro::run"]
