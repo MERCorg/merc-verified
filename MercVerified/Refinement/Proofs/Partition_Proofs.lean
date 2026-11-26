@@ -792,25 +792,24 @@ private theorem mark_element_blocks_length
     obtain ⟨-, hv2, -, -⟩ := hv
     rw [← hv2]
 
-/-- `mark_backward_closure_loop0_loop0` (the debug-assertion consistency-check
-    loop reached when the main scan is exhausted without an early break) is a
-    read-only pass: `self` is closed over, not part of the loop state, so on
+/-- `mark_backward_closure_loop1` (the debug-assertion consistency-check
+    loop run after the main scan) is a read-only pass: `self` is closed over, not part of the loop state, so on
     success it always returns exactly the `self` it was given. -/
-private theorem mark_backward_closure_loop0_loop0_eq
+private theorem mark_backward_closure_loop1_eq
     (self : BP) (block_index : BlockIndex) (incoming_transitions : IT) :
     ∀ n (iter : core.ops.range.Range Sz) (self' : BP),
       iter.«end».val - iter.start.val = n →
-      verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0
+      verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1
         iter self block_index incoming_transitions = ok self' →
       self' = self := by
   intro n
   induction n with
   | zero =>
     intro iter self' hn h
-    unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0 at h
+    unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1 at h
     rw [partition_loop_unfold] at h
     obtain ⟨r, hr, h⟩ := ok_bind_elim h
-    unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body at hr
+    unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1.body at hr
     have hge : iter.start.val ≥ iter.«end».val := by omega
     obtain ⟨o, iter1, hnext, ho, hident⟩ := next_range_none iter hge
     rw [hnext, ho] at hr
@@ -821,10 +820,10 @@ private theorem mark_backward_closure_loop0_loop0_eq
     exact h.symm
   | succ n ih =>
     intro iter self' hn h
-    unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0 at h
+    unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1 at h
     rw [partition_loop_unfold] at h
     obtain ⟨r, hr, h⟩ := ok_bind_elim h
-    unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body at hr
+    unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1.body at hr
     have hlt : iter.start.val < iter.«end».val := by omega
     obtain ⟨o, iter1, hnext, ho, hstart', hend'⟩ := next_range_some iter hlt
     rw [hnext, ho] at hr
@@ -840,26 +839,26 @@ private theorem mark_backward_closure_loop0_loop0_eq
       omega
     exact ih iter1 self' hn1 h
 
-/-- `mark_backward_closure_loop0_loop1` (the main marking scan) preserves the
+/-- `mark_backward_closure_loop0_loop0` (the main marking scan) preserves the
     number of blocks: its only state-changing step is `mark_element`, whose
     own `blocks.length`-preservation (`mark_element_blocks_length`) is
     likewise proved from a bare success hypothesis. -/
-private theorem mark_backward_closure_loop0_loop1_blocks_length
+private theorem mark_backward_closure_loop0_loop0_blocks_length
     (self : BP) (block_index : BlockIndex) (iter : alloc.vec.into_iter.IntoIter FT) (self' : BP)
-    (h : verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1
+    (h : verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0
         iter self block_index = ok self') :
     self'.blocks.val.length = self.blocks.val.length := by
   let ul : (alloc.vec.into_iter.IntoIter FT × BP) →
       Result (ControlFlow (alloc.vec.into_iter.IntoIter FT × BP) BP) :=
     fun (iter1, self1) =>
-      verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1.body
+      verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body
         block_index iter1 self1
   have hloop_unfold : ∀ (it : alloc.vec.into_iter.IntoIter FT) (s : BP),
       Aeneas.Std.loop ul (it, s) =
-        verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1
+        verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0
           it s block_index := by
     intro it s
-    rw [verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1]
+    rw [verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0]
   have hw : ∀ n (it : alloc.vec.into_iter.IntoIter FT) (s s' : BP), it.val.length = n →
       Aeneas.Std.loop ul (it, s) = ok s' → s'.blocks.val.length = s.blocks.val.length := by
     intro n
@@ -869,10 +868,10 @@ private theorem mark_backward_closure_loop0_loop1_blocks_length
       have hnil : it.val = [] := List.eq_nil_of_length_eq_zero hlen
       rw [partition_loop_unfold] at h
       obtain ⟨r, hr, h⟩ := ok_bind_elim h
-      have hru : ul (it, s) = verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1.body
+      have hru : ul (it, s) = verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body
           block_index it s := rfl
       rw [hru] at hr
-      unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1.body at hr
+      unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body at hr
       rw [intoIterNextNone it hnil] at hr
       simp only [bind_ok] at hr
       simp at hr
@@ -891,10 +890,10 @@ private theorem mark_backward_closure_loop0_loop1_blocks_length
           rw [hval]; exact hh
         rw [partition_loop_unfold] at h
         obtain ⟨r, hr, h⟩ := ok_bind_elim h
-        have hru : ul (it, s) = verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1.body
+        have hru : ul (it, s) = verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body
             block_index it s := rfl
         rw [hru] at hr
-        unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1.body at hr
+        unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body at hr
         rw [hnext] at hr
         simp only [bind_ok] at hr
         obtain ⟨_, -, hr⟩ := ok_bind_elim hr
@@ -915,24 +914,23 @@ private theorem mark_backward_closure_loop0_loop1_blocks_length
 
 /-- The top-level marking loop (`mark_backward_closure_loop0`) preserves the
     number of blocks: on each step it either leaves `self` untouched (the
-    two debug-assertion exit branches, plus the exhaustion branch via
-    `mark_backward_closure_loop0_loop0_eq`) or updates it through
-    `mark_backward_closure_loop0_loop1`, whose own length-preservation is
-    `mark_backward_closure_loop0_loop1_blocks_length`. -/
+    exhaustion branch and the two early-exit branches) or updates it through
+    `mark_backward_closure_loop0_loop0`, whose own length-preservation is
+    `mark_backward_closure_loop0_loop0_blocks_length`. -/
 private theorem mark_backward_closure_loop0_blocks_length
-    (block_index : BlockIndex) (incoming_transitions : IT) (i i1 : Sz)
+    (block_index : BlockIndex) (incoming_transitions : IT) (i : Sz)
     (iter : core.ops.range.Range Sz) (self self' : BP)
     (h : verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0
-        iter self block_index incoming_transitions i i1 = ok self') :
+        iter self block_index incoming_transitions i = ok self') :
     self'.blocks.val.length = self.blocks.val.length := by
   let ul : (core.ops.range.Range Sz × BP) → Result (ControlFlow (core.ops.range.Range Sz × BP) BP) :=
     fun (iter1, self1) =>
       verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0.body
-        block_index incoming_transitions i i1 iter1 self1
+        block_index incoming_transitions i iter1 self1
   have hloop_unfold : ∀ (it : core.ops.range.Range Sz) (s : BP),
       Aeneas.Std.loop ul (it, s) =
         verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0
-          it s block_index incoming_transitions i i1 := by
+          it s block_index incoming_transitions i := by
     intro it s
     rw [verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0]
   have hw : ∀ n (it : core.ops.range.Range Sz) (s s' : BP),
@@ -945,26 +943,23 @@ private theorem mark_backward_closure_loop0_blocks_length
       rw [partition_loop_unfold] at h
       obtain ⟨r, hr, h⟩ := ok_bind_elim h
       have hru : ul (it, s) = verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0.body
-          block_index incoming_transitions i i1 it s := rfl
+          block_index incoming_transitions i it s := rfl
       rw [hru] at hr
       unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0.body at hr
       have hge : it.start.val ≥ it.«end».val := by omega
       obtain ⟨o, it1, hnext, ho, hident⟩ := next_range_none it hge
       rw [hnext, ho] at hr
       simp only [bind_ok] at hr
-      obtain ⟨self1, hself1, hr⟩ := ok_bind_elim hr
       simp at hr
       rw [← hr] at h
       simp at h
-      have heq1 := mark_backward_closure_loop0_loop0_eq s block_index incoming_transitions
-        (i1.val - i.val) { start := i, «end» := i1 } self1 rfl hself1
-      rw [← h, heq1]
+      rw [← h]
     | succ n ih =>
       intro it s s' hn h
       rw [partition_loop_unfold] at h
       obtain ⟨r, hr, h⟩ := ok_bind_elim h
       have hru : ul (it, s) = verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0.body
-          block_index incoming_transitions i i1 it s := rfl
+          block_index incoming_transitions i it s := rfl
       rw [hru] at hr
       unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0.body at hr
       have hlt : it.start.val < it.«end».val := by omega
@@ -988,26 +983,24 @@ private theorem mark_backward_closure_loop0_blocks_length
           obtain ⟨self1, hself1, hr⟩ := ok_bind_elim hr
           simp at hr
           rw [← hr] at h
-          have hstep := mark_backward_closure_loop0_loop1_blocks_length s block_index iter2 self1 hself1
+          have hstep := mark_backward_closure_loop0_loop0_blocks_length s block_index iter2 self1 hself1
           have hrec := ih it1 self1 s' hn1 h
           exact hrec.trans hstep
         · rw [ite_eq_right hb1] at hr
-          obtain ⟨_, -, hr⟩ := ok_bind_elim hr
           simp at hr
           rw [← hr] at h
           simp at h
           rw [← h]
       · rw [ite_eq_right hge] at hr
-        obtain ⟨_, -, hr⟩ := ok_bind_elim hr
         simp at hr
         rw [← hr] at h
         simp at h
         rw [← h]
   exact hw (iter.«end».val - iter.start.val) iter self self' rfl h
 
-/-- `mark_backward_closure` preserves the number of blocks: it just reads the
-    target block's `marked_split`/`end` once, then delegates entirely to
-    `mark_backward_closure_loop0`. -/
+/-- `mark_backward_closure` preserves the number of blocks: it reads the
+    target block once, runs the marking loop `mark_backward_closure_loop0`, and
+    then the read-only consistency check `mark_backward_closure_loop1`. -/
 private theorem mark_backward_closure_blocks_length
     (self : BP) (block_index : BlockIndex) (incoming_transitions : IT) (self' : BP)
     (h : verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure
@@ -1016,8 +1009,13 @@ private theorem mark_backward_closure_blocks_length
   unfold verified.merc_reduction.block_partition.BlockPartition.mark_backward_closure at h
   obtain ⟨block, -, h⟩ := ok_bind_elim h
   obtain ⟨span, -, h⟩ := ok_bind_elim h
+  obtain ⟨self1, hself1, h⟩ := ok_bind_elim h
+  have heq := mark_backward_closure_loop1_eq self1 block_index incoming_transitions
+    (block.«end».val - block.marked_split.val) { start := block.marked_split, «end» := block.«end» }
+    self' rfl h
+  rw [heq]
   exact mark_backward_closure_loop0_blocks_length block_index incoming_transitions
-    block.marked_split block.«end» { start := 0#usize, «end» := span } self self' h
+    block.«end» { start := 0#usize, «end» := span } self self1 hself1
 
 /-- `maybe_mark_backward_closure` preserves the number of blocks in both the
     `BRANCHING` and non-`BRANCHING` cases: the latter is the identity, and

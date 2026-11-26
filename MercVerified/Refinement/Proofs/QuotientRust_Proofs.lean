@@ -111,7 +111,7 @@ private theorem coll_body_spec
     (outgoing : alloc.vec.Vec (alloc.vec.Vec QElem))
     (hb : (ip.partition.val[s.index.val]'hs).index.val < outgoing.val.length)
     (hpl : (outgoing.val[(ip.partition.val[s.index.val]'hs).index.val]'hb).val.length < Std.Usize.max) :
-    ∃ it1 out1, quotient_collect_transitions_loop0_loop0_loop0.body LTSInst
+    ∃ it1 out1, quotient_collect_transitions_loop1_loop0.body LTSInst
         verified.merc_collections.indexed_partition.IndexedPartition.Insts.Merc_reductionPartitionPartition
         sys ip true true s it outgoing = ok (cont (it1, out1)) ∧ it1.val = rest ∧
       ((qkeep ip s t hs ht ∧ ∃ v1 : alloc.vec.Vec QElem,
@@ -132,7 +132,7 @@ private theorem coll_body_spec
         (ip.partition.val[s.index.val]'hs).index.val ≠ (ip.partition.val[t.to.index.val]'ht).index.val := by
       intro h1 h2; exact hk ⟨h1, h2⟩
     refine ⟨it1, vset outgoing (ip.partition.val[s.index.val]'hs).index v1, ?_, hit1, Or.inl ⟨hk, v1, ?_, hset v1⟩⟩
-    · unfold quotient_collect_transitions_loop0_loop0_loop0.body
+    · unfold quotient_collect_transitions_loop1_loop0.body
       by_cases hh : t.label.index.val = 0
       · have hbb : ¬ ((ip.partition.val[s.index.val]'hs).index = (ip.partition.val[t.to.index.val]'ht).index) :=
           fun e => hk' hh (congrArg UScalar.val e)
@@ -153,7 +153,7 @@ private theorem coll_body_spec
     have hbb' : (ip.partition.val[s.index.val]'hs).index = (ip.partition.val[t.to.index.val]'ht).index :=
       UScalar.eq_of_val_eq hbb
     refine ⟨it1, outgoing, ?_, hit1, Or.inr ⟨hk, rfl⟩⟩
-    unfold quotient_collect_transitions_loop0_loop0_loop0.body
+    unfold quotient_collect_transitions_loop1_loop0.body
     by_cases hst : s.index = t.to.index
     · simp [hnext, hbn1, hbn2, hid, tag_ne_ok, hh, hst]
     · have hst' : ¬ (s.index.val = t.to.index.val) := fun e => hst (UScalar.eq_of_val_eq e)
@@ -212,7 +212,7 @@ private theorem coll_inner_spec
         it.val = l → outgoing.val.length = K →
         (rowOf outgoing (bk ip s.index.val).index.val).length + l.length < Std.Usize.max →
         ∃ (out1 : alloc.vec.Vec (alloc.vec.Vec QElem)) (vb : alloc.vec.Vec QElem),
-          quotient_collect_transitions_loop0_loop0_loop0 LTSInst
+          quotient_collect_transitions_loop1_loop0 LTSInst
             verified.merc_collections.indexed_partition.IndexedPartition.Insts.Merc_reductionPartitionPartition
             it sys ip true true outgoing s = ok out1 ∧
           out1.val = outgoing.val.set (bk ip s.index.val).index.val vb ∧
@@ -223,10 +223,10 @@ private theorem coll_inner_spec
     intro _ it outgoing hit hlen _
     have hbl : (bk ip s.index.val).index.val < outgoing.val.length := by rw [hlen]; exact hbK
     refine ⟨outgoing, outgoing.val[(bk ip s.index.val).index.val]'hbl, ?_, ?_, ?_⟩
-    · unfold quotient_collect_transitions_loop0_loop0_loop0
+    · unfold quotient_collect_transitions_loop1_loop0
       apply loop_done'
-      show quotient_collect_transitions_loop0_loop0_loop0.body LTSInst _ sys ip true true s it outgoing = _
-      unfold quotient_collect_transitions_loop0_loop0_loop0.body
+      show quotient_collect_transitions_loop1_loop0.body LTSInst _ sys ip true true s it outgoing = _
+      unfold quotient_collect_transitions_loop1_loop0.body
       rw [into_iter_next_none' it hit]
       simp
     · simp
@@ -265,7 +265,7 @@ private theorem coll_inner_spec
       obtain ⟨out2, vb2, hl2, ho2, hv2⟩ := ih hlrest it1 out1 hit1 hlen1
         (by rw [hr1, hv1, ← hrowb]; simp at hcap; simp; omega)
       refine ⟨out2, vb2, ?_, ?_, ?_⟩
-      · unfold quotient_collect_transitions_loop0_loop0_loop0 at hl2 ⊢
+      · unfold quotient_collect_transitions_loop1_loop0 at hl2 ⊢
         rw [loop_cont' _ _ _ hbody]
         exact hl2
       · rw [ho2, hout, ← hbs]; simp
@@ -277,7 +277,7 @@ private theorem coll_inner_spec
       obtain ⟨out2, vb2, hl2, ho2, hv2⟩ := ih hlrest it1 out1 hit1 hlen1
         (by rw [hr1]; simp at hcap; omega)
       refine ⟨out2, vb2, ?_, ?_, ?_⟩
-      · unfold quotient_collect_transitions_loop0_loop0_loop0 at hl2 ⊢
+      · unfold quotient_collect_transitions_loop1_loop0 at hl2 ⊢
         rw [loop_cont' _ _ _ hbody]
         exact hl2
       · rw [ho2, hout]
@@ -324,7 +324,7 @@ private theorem coll_states_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys)
         (∀ c, rowOf outgoing c = rowAcc ip (fun s => (outVec LTSInst sys s).val) pre c) →
         (((pre ++ l).map (fun s => (outVec LTSInst sys s).val.length)).sum < Std.Usize.max) →
         ∃ out1 : alloc.vec.Vec (alloc.vec.Vec QElem),
-          quotient_collect_transitions_loop0_loop0 LTSInst
+          quotient_collect_transitions_loop1 LTSInst
             verified.merc_collections.indexed_partition.IndexedPartition.Insts.Merc_reductionPartitionPartition
             it sys ip true true outgoing = ok out1 ∧ out1.val.length = K ∧
           ∀ c, rowOf out1 c = rowAcc ip (fun s => (outVec LTSInst sys s).val) (pre ++ l) c := by
@@ -333,10 +333,10 @@ private theorem coll_states_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys)
   | nil =>
     intro pre _ it outgoing hit hlen hrows _
     refine ⟨outgoing, ?_, hlen, by simpa using hrows⟩
-    unfold quotient_collect_transitions_loop0_loop0
+    unfold quotient_collect_transitions_loop1
     apply loop_done'
-    show quotient_collect_transitions_loop0_loop0.body LTSInst _ sys ip true true it outgoing = _
-    unfold quotient_collect_transitions_loop0_loop0.body
+    show quotient_collect_transitions_loop1.body LTSInst _ sys ip true true it outgoing = _
+    unfold quotient_collect_transitions_loop1.body
     rw [into_iter_next_none' it hit]
     simp
   | cons s rest ih =>
@@ -364,10 +364,10 @@ private theorem coll_states_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys)
       (outVec LTSInst sys s).val hts' iter outgoing hiterv hlen hcapin
     have hout := outVec_eq_ok LTSInst sys s ts hts
     have hlenI : outI.val.length = K := by rw [hIv]; simpa using hlen
-    have hbody : quotient_collect_transitions_loop0_loop0.body LTSInst
+    have hbody : quotient_collect_transitions_loop1.body LTSInst
         verified.merc_collections.indexed_partition.IndexedPartition.Insts.Merc_reductionPartitionPartition
         sys ip true true it outgoing = ok (cont (it1, outI)) := by
-      unfold quotient_collect_transitions_loop0_loop0.body
+      unfold quotient_collect_transitions_loop1.body
       simp [hnext, hout, hiter, hI]
     have hbl : (bk ip s.index.val).index.val < outgoing.val.length := by rw [hlen]; exact hbs
     have hrowsI : ∀ c, rowOf outI c = rowAcc ip (fun s => (outVec LTSInst sys s).val) (pre ++ [s]) c := by
@@ -387,7 +387,7 @@ private theorem coll_states_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys)
         Std.Usize.max := by simpa using hcap
     obtain ⟨out2, hl2, hlen2, hr2⟩ := ih (pre ++ [s]) hlrest it1 outI hit1 hlenI hrowsI hcap2
     refine ⟨out2, ?_, hlen2, ?_⟩
-    · unfold quotient_collect_transitions_loop0_loop0 at hl2 ⊢
+    · unfold quotient_collect_transitions_loop1 at hl2 ⊢
       rw [loop_cont' _ _ _ hbody]
       exact hl2
     · intro c
@@ -395,31 +395,18 @@ private theorem coll_states_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys)
       simp
 
 open verified.merc_reduction.quotient in
-private theorem collect_loop0_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys) (n0 : Std.Usize)
-    (hns : LTSInst.num_of_states sys = ok n0)
-    (hid : ∀ l : TagIndex Std.Usize LabelTag,
-      LTSInst.is_hidden_label sys l = ok (decide (l.index.val = 0)))
-    (ip : IndexedPartition) (hip : ip.partition.val.length = n0.val)
-    (hbK : ∀ s : TagIndex Std.Usize StateTag, s.index.val < n0.val →
-      (bk ip s.index.val).index.val < ip.num_of_blocks.val)
-    (sv : alloc.vec.Vec (TagIndex Std.Usize StateTag)) (hsv : LTSInst.iter_states sys = ok sv)
-    (hmem : ∀ s, s ∈ sv.val ↔ s.index.val < n0.val)
-    (hsum' : (sv.val.map (fun s => (outVec LTSInst sys s).val.length)).sum < Std.Usize.max) :
+/-- The row-allocation loop (`quotient_collect_transitions_loop0`): one empty row per block. -/
+private theorem collect_loop0_spec (ip : IndexedPartition) :
     ∃ out : alloc.vec.Vec (alloc.vec.Vec QElem),
-      quotient_collect_transitions_loop0 LTSInst
-        verified.merc_collections.indexed_partition.IndexedPartition.Insts.Merc_reductionPartitionPartition
-        { start := 0#usize, «end» := ip.num_of_blocks } sys ip true true
+      quotient_collect_transitions_loop0 { start := 0#usize, «end» := ip.num_of_blocks }
         (alloc.vec.Vec.new (alloc.vec.Vec QElem)) = ok out ∧ out.val.length = ip.num_of_blocks.val ∧
-      ∀ c, rowOf out c = rowAcc ip (fun s => (outVec LTSInst sys s).val) sv.val c := by
+      ∀ c, rowOf out c = [] := by
   unfold quotient_collect_transitions_loop0
   have hspec := range_loop_spec (σ := alloc.vec.Vec (alloc.vec.Vec QElem))
     (ρ := alloc.vec.Vec (alloc.vec.Vec QElem))
-    (fun x => quotient_collect_transitions_loop0.body LTSInst
-      verified.merc_collections.indexed_partition.IndexedPartition.Insts.Merc_reductionPartitionPartition
-      sys ip true true x.1 x.2)
+    (fun x => quotient_collect_transitions_loop0.body x.1 x.2)
     (fun i out => out.val.length = i ∧ ∀ c, rowOf out c = [])
-    (fun r => r.val.length = ip.num_of_blocks.val ∧
-      ∀ c, rowOf r c = rowAcc ip (fun s => (outVec LTSInst sys s).val) sv.val c)
+    (fun r => r.val.length = ip.num_of_blocks.val ∧ ∀ c, rowOf r c = [])
     ip.num_of_blocks ?hsome ?hnone 0#usize
     (alloc.vec.Vec.new (alloc.vec.Vec QElem)) (by simp) ?h0
   case h0 => exact ⟨by simp [alloc.vec.Vec.new], fun c => by simp [rowOf, alloc.vec.Vec.new]⟩
@@ -453,14 +440,9 @@ private theorem collect_loop0_spec (hwf : MercVerified.Lts.WellFormed LTSInst sy
     obtain ⟨hl, hr⟩ := hinv
     obtain ⟨o, it1, hnext, hone, hident⟩ := MercVerified.Lts.Proofs.next_range_none
       ({ start := i, «end» := ip.num_of_blocks } : core.ops.range.Range Std.Usize) (by simp [hi])
-    obtain ⟨iter, hiter, hiterv⟩ : ∃ iter : alloc.vec.into_iter.IntoIter (TagIndex Std.Usize StateTag),
-        alloc.vec.IntoIteratorVec.into_iter sv = ok iter ∧ iter.val = sv.val := ⟨_, rfl, rfl⟩
-    obtain ⟨out2, hl2, hlen2, hr2⟩ := coll_states_spec LTSInst sys hwf n0 hns hid ip hip ip.num_of_blocks.val hbK
-      sv.val [] (fun s hs => (hmem s).1 hs) iter out hiterv (by rw [hl, hi])
-      (fun c => by rw [hr c]; simp [rowAcc]) (by simpa using hsum')
-    refine ⟨out2, ?_, hlen2, fun c => by simpa using hr2 c⟩
+    refine ⟨out, ?_, by rw [hl, hi], hr⟩
     unfold quotient_collect_transitions_loop0.body
-    simp [hnext, hone, hsv, hiter, hl2]
+    simp [hnext, hone]
   obtain ⟨r, hr, hp⟩ := hspec
   exact ⟨r, hr, hp.1, hp.2⟩
 
@@ -484,11 +466,22 @@ private theorem collect_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys) (n0
       obtain ⟨ts, hts, _⟩ := hwf.2.1 n0 hns s ((hmem s).1 hs)
       exact outVec_eq_ok LTSInst sys s ts hts)
     exact lt_of_le_of_lt this hmlt
-  obtain ⟨r, hr, hl, hp⟩ := collect_loop0_spec LTSInst sys hwf n0 hns hid ip hip hbK sv hsv hmem hsum'
-  refine ⟨sv, r, hsv, hnd, hmem, ?_, hl, hp⟩
+  obtain ⟨out, hout, hl, hr⟩ := collect_loop0_spec ip
+  obtain ⟨iter, hiter, hiterv⟩ : ∃ iter : alloc.vec.into_iter.IntoIter (TagIndex Std.Usize StateTag),
+      alloc.vec.IntoIteratorVec.into_iter sv = ok iter ∧ iter.val = sv.val := ⟨_, rfl, rfl⟩
+  obtain ⟨out2, hl2, hlen2, hr2⟩ := coll_states_spec LTSInst sys hwf n0 hns hid ip hip
+    ip.num_of_blocks.val hbK sv.val [] (fun s hs => (hmem s).1 hs) iter out hiterv hl
+    (fun c => by rw [hr c]; simp [rowAcc]) (by simpa using hsum')
+  refine ⟨sv, out2, hsv, hnd, hmem, ?_, hlen2, fun c => by simpa using hr2 c⟩
   unfold quotient_collect_transitions
   simp only [ip_num_of_blocks, bind_ok]
-  exact hr
+  rw [hout]
+  simp only [bind_ok]
+  rw [hsv]
+  simp only [bind_ok]
+  rw [hiter]
+  simp only [bind_ok]
+  exact hl2
 
 end Collect
 

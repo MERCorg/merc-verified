@@ -114,14 +114,14 @@ private theorem bc_mark_loop {n : Nat} {q0 q : BlockPartition} (bT : BT) (hb : b
     (hq : Mono n q0 q bT.index.val)
     (iter : alloc.vec.into_iter.IntoIter FromTransition) (l : List FromTransition)
     (hl : iter.val = l) (hf : ∀ i ∈ l, i.«from».index.val < n) :
-    ∃ q', BlockPartition.mark_backward_closure_loop0_loop1 iter q bT = ok q' ∧
+    ∃ q', BlockPartition.mark_backward_closure_loop0_loop0 iter q bT = ok q' ∧
       Mono n q0 q' bT.index.val ∧
       (∀ t, t < n → (IsMarked q' t ↔ IsMarked q t ∨
         (e2bAt q0 t = bT.index.val ∧ ∃ i ∈ l, i.«from».index.val = t))) := by
-  unfold BlockPartition.mark_backward_closure_loop0_loop1
+  unfold BlockPartition.mark_backward_closure_loop0_loop0
   obtain ⟨y, hy, hmono, hmk⟩ := loop_nat_spec
     (fun (x : alloc.vec.into_iter.IntoIter FromTransition × BlockPartition) =>
-      BlockPartition.mark_backward_closure_loop0_loop1.body bT x.1 x.2)
+      BlockPartition.mark_backward_closure_loop0_loop0.body bT x.1 x.2)
     (fun x => l.length - x.1.val.length)
     (fun m x => m ≤ l.length ∧ x.1.val = l.drop m ∧ Mono n q0 x.2 bT.index.val ∧
       (∀ t, t < n → (IsMarked x.2 t ↔ IsMarked q t ∨
@@ -149,8 +149,8 @@ private theorem bc_mark_loop {n : Nat} {q0 q : BlockPartition} (bT : BT) (hb : b
         have heq' : ((x.2.element_to_block.val)[l[m].«from».index.val]?.getD zBT).index = bT.index := by
           rw [← List.getD_eq_getElem?_getD]; exact congrArg _ heq
         refine ⟨(it1, q'), ?_, hm, by rw [hit1], hmono', fun t ht => ?_⟩
-        · show BlockPartition.mark_backward_closure_loop0_loop1.body bT x.1 x.2 = _
-          unfold BlockPartition.mark_backward_closure_loop0_loop1.body
+        · show BlockPartition.mark_backward_closure_loop0_loop0.body bT x.1 x.2 = _
+          unfold BlockPartition.mark_backward_closure_loop0_loop0.body
           rw [hnext]
           simp [hbn, heq', hmk']
         · rw [hmarks t ht, h4 t ht, List.take_succ_eq_append_getElem hm]
@@ -171,8 +171,8 @@ private theorem bc_mark_loop {n : Nat} {q0 q : BlockPartition} (bT : BT) (hb : b
           rw [← List.getD_eq_getElem?_getD] at h
           exact hne ((bt_eq_iff _ _).2 (by rw [h]))
         refine ⟨(it1, x.2), ?_, hm, by rw [hit1], h3, fun t ht => ?_⟩
-        · show BlockPartition.mark_backward_closure_loop0_loop1.body bT x.1 x.2 = _
-          unfold BlockPartition.mark_backward_closure_loop0_loop1.body
+        · show BlockPartition.mark_backward_closure_loop0_loop0.body bT x.1 x.2 = _
+          unfold BlockPartition.mark_backward_closure_loop0_loop0.body
           rw [hnext]
           simp [hbn, hne']
         · rw [h4 t ht, List.take_succ_eq_append_getElem hm]
@@ -191,21 +191,13 @@ private theorem bc_mark_loop {n : Nat} {q0 q : BlockPartition} (bT : BT) (hb : b
       obtain ⟨hm, h2, h3, h4⟩ := hx
       have : x.1.val = [] := by rw [h2]; simp
       refine ⟨x.2, ?_, h3, fun t ht => ?_⟩
-      · show BlockPartition.mark_backward_closure_loop0_loop1.body bT x.1 x.2 = _
-        unfold BlockPartition.mark_backward_closure_loop0_loop1.body
+      · show BlockPartition.mark_backward_closure_loop0_loop0.body bT x.1 x.2 = _
+        unfold BlockPartition.mark_backward_closure_loop0_loop0.body
         rw [into_iter_next_none' _ this]
         simp
       · rw [h4 t ht]; simp)
     (iter, q) ⟨by omega, by rw [hl]; simp, hq, by intro t ht; simp⟩
   exact ⟨y, hy, hmono, hmk⟩
-
-open verified.merc_reduction.block_partition in
-private theorem chk_body_eq2 : @BlockPartition.mark_backward_closure_loop0_loop2_loop0.body =
-    @BlockPartition.mark_backward_closure_loop0_loop0_loop0.body := rfl
-
-open verified.merc_reduction.block_partition in
-private theorem chk_body_eq3 : @BlockPartition.mark_backward_closure_loop0_loop3_loop0.body =
-    @BlockPartition.mark_backward_closure_loop0_loop0_loop0.body := rfl
 
 private theorem partition_eta (q : BlockPartition) :
     ({ elements := q.elements, blocks := q.blocks, element_to_block := q.element_to_block,
@@ -219,12 +211,12 @@ private theorem bc_chk_loop {n : Nat} {q : BlockPartition} (hq : PartInv n q) (b
     (hl : iter.val = l)
     (hok : ∀ i ∈ l, i.«from».index.val < n ∧
       (e2bAt q i.«from».index.val = bT.index.val → IsMarked q i.«from».index.val)) :
-    BlockPartition.mark_backward_closure_loop0_loop0_loop0 iter q.elements q.blocks
+    BlockPartition.mark_backward_closure_loop1_loop0 iter q.elements q.blocks
       q.element_to_block q.element_offset bT = ok () := by
-  unfold BlockPartition.mark_backward_closure_loop0_loop0_loop0
+  unfold BlockPartition.mark_backward_closure_loop1_loop0
   obtain ⟨y, hy, -⟩ := loop_nat_spec
     (fun (x : alloc.vec.into_iter.IntoIter FromTransition) =>
-      BlockPartition.mark_backward_closure_loop0_loop0_loop0.body q.elements q.blocks
+      BlockPartition.mark_backward_closure_loop1_loop0.body q.elements q.blocks
         q.element_to_block q.element_offset bT x)
     (fun x => l.length - x.val.length)
     (fun m x => m ≤ l.length ∧ x.val = l.drop m)
@@ -239,7 +231,7 @@ private theorem bc_chk_loop {n : Nat} {q : BlockPartition} (hq : PartInv n q) (b
       obtain ⟨it1, hnext, hit1⟩ := into_iter_next_some' x l[m] (l.drop (m + 1)) (by rw [h2, hdrop])
       obtain ⟨hfm, hmk⟩ := hok l[m] (List.getElem_mem hm)
       refine ⟨it1, ?_, hm, by rw [hit1]⟩
-      unfold BlockPartition.mark_backward_closure_loop0_loop0_loop0.body
+      unfold BlockPartition.mark_backward_closure_loop1_loop0.body
       rw [hnext]
       have hqq : PartInv n (⟨q.elements, q.blocks, q.element_to_block, q.element_offset⟩ : BlockPartition) := hq
       have hbn := block_number_ok hqq _ hfm
@@ -264,7 +256,7 @@ private theorem bc_chk_loop {n : Nat} {q : BlockPartition} (hq : PartInv n q) (b
       obtain ⟨hm, h2⟩ := hx
       have : x.val = [] := by rw [h2]; simp
       refine ⟨(), ?_, trivial⟩
-      unfold BlockPartition.mark_backward_closure_loop0_loop0_loop0.body
+      unfold BlockPartition.mark_backward_closure_loop1_loop0.body
       rw [into_iter_next_none' _ this]
       simp)
     iter ⟨by omega, by rw [hl]; simp⟩
@@ -296,7 +288,7 @@ private theorem bc_chk_elem {L Label : Type} {LTSInst : LTS L Label} {sys : L} {
     {q : BlockPartition} (hq : PartInv n q) (bT : BT) (x : ST) (hx : x.index.val < n)
     (hP : PredsMarked LTSInst sys n q bT.index.val x) :
     ∃ sil, IncomingTransitions.incoming_silent_transitions incoming x = ok sil ∧
-      BlockPartition.mark_backward_closure_loop0_loop0_loop0
+      BlockPartition.mark_backward_closure_loop1_loop0
         (sil : alloc.vec.into_iter.IntoIter FromTransition) q.elements
         q.blocks q.element_to_block q.element_offset bT = ok () := by
   obtain ⟨sil, hsil, hmem⟩ := hs x hx
@@ -306,21 +298,17 @@ private theorem bc_chk_elem {L Label : Type} {LTSInst : LTS L Label} {sys : L} {
   exact ⟨hf, fun hb => hP i.«from» ⟨hf, i.label, h0, htr⟩ hb⟩
 
 open verified.merc_reduction.block_partition in
-private theorem chk2_body_eq : @BlockPartition.mark_backward_closure_loop0_loop3.body =
-    @BlockPartition.mark_backward_closure_loop0_loop2.body := rfl
-
-open verified.merc_reduction.block_partition in
-/-- The assertion pass over a range of positions (variant returning the partition). -/
+/-- The assertion pass `mark_backward_closure_loop1` over a range of positions. -/
 private theorem bc_chk_range_a {L Label : Type} {LTSInst : LTS L Label} {sys : L} {n : Nat}
     {incoming : IncomingTransitions} (hs : IncSilent LTSInst sys n incoming)
     {q : BlockPartition} (hq : PartInv n q) (bT : BT) (iter : core.ops.range.Range Std.Usize)
     (hrange : ∀ pos, iter.start.val ≤ pos → pos < iter.«end».val →
       pos < n ∧ PredsMarked LTSInst sys n q bT.index.val (eAt q pos)) :
-    BlockPartition.mark_backward_closure_loop0_loop0 iter q bT incoming = ok q := by
-  unfold BlockPartition.mark_backward_closure_loop0_loop0
+    BlockPartition.mark_backward_closure_loop1 iter q bT incoming = ok q := by
+  unfold BlockPartition.mark_backward_closure_loop1
   obtain ⟨y, hy, hyq⟩ := loop_nat_spec
     (fun (x : core.ops.range.Range Std.Usize) =>
-      BlockPartition.mark_backward_closure_loop0_loop0.body q bT incoming x)
+      BlockPartition.mark_backward_closure_loop1.body q bT incoming x)
     (fun x => x.start.val - iter.start.val)
     (fun m x => x.start.val = iter.start.val + m ∧ x.«end» = iter.«end» ∧
       m ≤ iter.«end».val - iter.start.val)
@@ -343,7 +331,7 @@ private theorem bc_chk_range_a {L Label : Type} {LTSInst : LTS L Label} {sys : L
       obtain ⟨sil, hsil, hchk⟩ := bc_chk_elem hs hq bT (eAt q x.start.val)
         (hq.perm _ hposn).1 hP
       refine ⟨it1, ?_, ?_⟩
-      · unfold BlockPartition.mark_backward_closure_loop0_loop0.body
+      · unfold BlockPartition.mark_backward_closure_loop1.body
         rw [hnext, hsome]
         simp [hel', hsil, alloc.vec.IntoIteratorVec.into_iter]
         erw [Aeneas.Std.bind_ok]
@@ -355,68 +343,11 @@ private theorem bc_chk_range_a {L Label : Type} {LTSInst : LTS L Label} {sys : L
       have hge : x.start.val ≥ x.«end».val := by rw [h1, h2]; omega
       obtain ⟨o, it1, hnext, hnone, hid⟩ := next_range_none x hge
       refine ⟨q, ?_, rfl⟩
-      unfold BlockPartition.mark_backward_closure_loop0_loop0.body
+      unfold BlockPartition.mark_backward_closure_loop1.body
       rw [hnext, hnone]
       simp)
     iter ⟨by omega, rfl, by omega⟩
   rw [hy, hyq]
-
-open verified.merc_reduction.block_partition in
-/-- The assertion pass over a range of positions (variant returning `()`). -/
-private theorem bc_chk_range_b {L Label : Type} {LTSInst : LTS L Label} {sys : L} {n : Nat}
-    {incoming : IncomingTransitions} (hs : IncSilent LTSInst sys n incoming)
-    {q : BlockPartition} (hq : PartInv n q) (bT : BT) (iter : core.ops.range.Range Std.Usize)
-    (hrange : ∀ pos, iter.start.val ≤ pos → pos < iter.«end».val →
-      pos < n ∧ PredsMarked LTSInst sys n q bT.index.val (eAt q pos)) :
-    BlockPartition.mark_backward_closure_loop0_loop2 iter q.elements q.blocks q.element_to_block
-      q.element_offset bT incoming = ok () := by
-  unfold BlockPartition.mark_backward_closure_loop0_loop2
-  obtain ⟨y, hy, hyq⟩ := loop_nat_spec
-    (fun (x : core.ops.range.Range Std.Usize) =>
-      BlockPartition.mark_backward_closure_loop0_loop2.body q.elements q.blocks q.element_to_block
-        q.element_offset bT incoming x)
-    (fun x => x.start.val - iter.start.val)
-    (fun m x => x.start.val = iter.start.val + m ∧ x.«end» = iter.«end» ∧
-      m ≤ iter.«end».val - iter.start.val)
-    (fun _ => True)
-    (iter.«end».val - iter.start.val)
-    (by intro m x hx; omega)
-    (by intro m x hx; omega)
-    (by
-      intro m x hm hx
-      obtain ⟨h1, h2, -⟩ := hx
-      have hlt : x.start.val < x.«end».val := by rw [h1, h2]; omega
-      obtain ⟨o, it1, hnext, hsome, hstart1, hend1⟩ := next_range_some x hlt
-      obtain ⟨hposn, hP⟩ := hrange x.start.val (by omega) (by rw [← h2]; exact hlt)
-      have hel : alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice ST) q.elements x.start
-          = ok (eAt q x.start.val) := by
-        have hlen : x.start.val < q.elements.val.length := by rw [hq.len_e]; exact hposn
-        rw [vec_index_ok _ _ hlen, eAt_eq_getElem hlen]
-      have hel' : q.elements.index_usize x.start = ok (eAt q x.start.val) := by
-        rw [← alloc.vec.Vec.index_slice_index]; exact hel
-      obtain ⟨sil, hsil, hchk⟩ := bc_chk_elem hs hq bT (eAt q x.start.val)
-        (hq.perm _ hposn).1 hP
-      have hchk2 : BlockPartition.mark_backward_closure_loop0_loop2_loop0
-          (sil : alloc.vec.into_iter.IntoIter FromTransition) q.elements q.blocks q.element_to_block
-          q.element_offset bT = ok () := hchk
-      refine ⟨it1, ?_, ?_⟩
-      · unfold BlockPartition.mark_backward_closure_loop0_loop2.body
-        rw [hnext, hsome]
-        simp [hel', hsil, alloc.vec.IntoIteratorVec.into_iter]
-        erw [Aeneas.Std.bind_ok]
-        simp [hchk2]
-      · refine ⟨by omega, by rw [hend1, h2], by omega⟩)
-    (by
-      intro x hx
-      obtain ⟨h1, h2, h3⟩ := hx
-      have hge : x.start.val ≥ x.«end».val := by rw [h1, h2]; omega
-      obtain ⟨o, it1, hnext, hnone, hid⟩ := next_range_none x hge
-      refine ⟨(), ?_, trivial⟩
-      unfold BlockPartition.mark_backward_closure_loop0_loop2.body
-      rw [hnext, hnone]
-      simp)
-    iter ⟨by omega, rfl, by omega⟩
-  rw [hy]
 
 section Outer
 
@@ -492,7 +423,7 @@ private theorem bc_scan_step {L Label : Type} {LTSInst : LTS L Label} {sys : L} 
     (hm : m < E) (hit : (blkAt q bT.index.val).marked_split.val ≤ E - 1 - m) :
     ∃ q', ∃ sil : alloc.vec.Vec FromTransition,
       IncomingTransitions.incoming_silent_transitions incoming (eAt q (E - 1 - m)) = ok sil ∧
-      BlockPartition.mark_backward_closure_loop0_loop1 (sil : alloc.vec.into_iter.IntoIter FromTransition)
+      BlockPartition.mark_backward_closure_loop0_loop0 (sil : alloc.vec.into_iter.IntoIter FromTransition)
         q bT = ok q' ∧
       Mono n p q' bT.index.val ∧ CSound LTSInst sys n p bT.index.val q' ∧
       CMarks n p bT.index.val q' ∧ CScan LTSInst sys n bT.index.val q' E (m + 1) := by
@@ -611,7 +542,7 @@ private theorem bc_outer {L Label : Type} {LTSInst : LTS L Label} {sys : L} {n :
   unfold BlockPartition.mark_backward_closure_loop0
   set E := (blkAt p b).«end».val with hEdef
   have hspan_le : span.val ≤ E := by omega
-  -- the check loops of the three exits
+  -- the check loop run after the marking loop
   have hrange : ∀ (q : BlockPartition), Mono n p q b → CClosed LTSInst sys n p b q →
       ∀ pos, (blkAt p b).marked_split.val ≤ pos → pos < (blkAt p b).«end».val →
         pos < n ∧ PredsMarked LTSInst sys n q b (eAt q pos) := by
@@ -625,8 +556,7 @@ private theorem bc_outer {L Label : Type} {LTSInst : LTS L Label} {sys : L} {n :
     exact ⟨by omega, hcl _ hxn (by rw [← hmono.e2bAt_eq]; exact hxb) hmk⟩
   have hspec :
       loop (fun (x : core.ops.range.Range Std.Usize × BlockPartition) =>
-          BlockPartition.mark_backward_closure_loop0.body bT incoming (blkAt p b).marked_split
-            (blkAt p b).«end» x.1 x.2) ({ start := 0#usize, «end» := span }, p)
+          BlockPartition.mark_backward_closure_loop0.body bT incoming (blkAt p b).«end» x.1 x.2) ({ start := 0#usize, «end» := span }, p)
         ⦃ q => Mono n p q b ∧ CSound LTSInst sys n p b q ∧ CMarks n p b q ∧
           CClosed LTSInst sys n p b q ⦄ := by
     apply loop.spec_decr_nat
@@ -638,8 +568,7 @@ private theorem bc_outer {L Label : Type} {LTSInst : LTS L Label} {sys : L} {n :
       (post := fun q : BlockPartition => Mono n p q b ∧ CSound LTSInst sys n p b q ∧
         CMarks n p b q ∧ CClosed LTSInst sys n p b q)
       (body := fun x : core.ops.range.Range Std.Usize × BlockPartition =>
-        BlockPartition.mark_backward_closure_loop0.body bT incoming (blkAt p b).marked_split
-          (blkAt p b).«end» x.1 x.2)
+        BlockPartition.mark_backward_closure_loop0.body bT incoming (blkAt p b).«end» x.1 x.2)
       (x := ({ start := 0#usize, «end» := span }, p))
     · intro x hx
       obtain ⟨iter, q⟩ := x
@@ -706,30 +635,22 @@ private theorem bc_outer {L Label : Type} {LTSInst : LTS L Label} {sys : L} {n :
             have hall : (blkAt q b).marked_split.val = (blkAt q b).begin.val := by omega
             have hcl := cclosed_of_all (LTSInst := LTSInst) (sys := sys) (p := p) hqinv hbq
               (fun s => by rw [hmono.e2bAt_eq]) hall
-            have hchk := bc_chk_range_b hs hqinv bT ⟨(blkAt p b).marked_split, (blkAt p b).«end»⟩
-              (fun pos h1 h2 => hrange q hmono hcl pos h1 h2)
             have hhas := block_has_unmarked_contract (blkAt q b) (partInv_blockWF hqinv hbq)
             have hhas' : (blkAt q b).has_unmarked = ok false := by rw [hhas]; simp [hun]
-            have hitgeN : (blkAt q b).marked_split.val ≤ it.val := by omega
             refine (congrArg (Std.WP.spec · _) (show _ = ok (done q) from ?_)).mpr
               ((Std.WP.spec_ok _).2 ⟨hmono, hsound, hmarks, hcl⟩)
             unfold BlockPartition.mark_backward_closure_loop0.body
             rw [hnext, hsome]
-            simp [hi2, hit, hblkq, hitgeN, hhas', hchk]
+            simp [hi2, hit, hblkq, hhas']
         · -- every marked element has been scanned
           have hcl := cclosed_of_scan (LTSInst := LTSInst) (sys := sys) (p := p) hqinv
             (fun s => by rw [hmono.e2bAt_eq]) (by rw [hEq]) hscan hm (by omega)
-          have hchk := bc_chk_range_b hs hqinv bT ⟨(blkAt p b).marked_split, (blkAt p b).«end»⟩
-            (fun pos h1 h2 => hrange q hmono hcl pos h1 h2)
-          have hchk3 : BlockPartition.mark_backward_closure_loop0_loop3
-              (⟨(blkAt p b).marked_split, (blkAt p b).«end»⟩ : core.ops.range.Range Std.Usize)
-              q.elements q.blocks q.element_to_block q.element_offset bT incoming = ok () := hchk
           have hitltN : ¬ (blkAt q b).marked_split.val ≤ it.val := by omega
           refine (congrArg (Std.WP.spec · _) (show _ = ok (done q) from ?_)).mpr
             ((Std.WP.spec_ok _).2 ⟨hmono, hsound, hmarks, hcl⟩)
           unfold BlockPartition.mark_backward_closure_loop0.body
           rw [hnext, hsome]
-          simp [hi2, hit, hblkq, hitltN, hchk3]
+          simp [hi2, hit, hblkq, hitltN]
       · -- the range is exhausted
         have hge : iter.start.val ≥ iter.«end».val := by omega
         obtain ⟨o, it1, hnext, hnone, hid⟩ := next_range_none iter hge
@@ -740,13 +661,11 @@ private theorem bc_outer {L Label : Type} {LTSInst : LTS L Label} {sys : L} {n :
             have hbv := congrArg UScalar.val hBq
             omega
           exact cclosed_of_all hqinv hbq (fun s => by rw [hmono.e2bAt_eq]) (by omega)
-        have hchk := bc_chk_range_a hs hqinv bT ⟨(blkAt p b).marked_split, (blkAt p b).«end»⟩
-          (fun pos h1 h2 => hrange q hmono hcl pos h1 h2)
         refine (congrArg (Std.WP.spec · _) (show _ = ok (done q) from ?_)).mpr
           ((Std.WP.spec_ok _).2 ⟨hmono, hsound, hmarks, hcl⟩)
         unfold BlockPartition.mark_backward_closure_loop0.body
         rw [hnext, hnone]
-        simp [hchk]
+        simp
     · refine ⟨rfl, by simp, Mono.refl hp b, ?_, ⟨fun t _ h => h, fun t _ _ => Iff.rfl⟩, ?_⟩
       · intro t ht htb hm
         exact ⟨t, ht, htb, hm, Relation.ReflTransGen.refl⟩
@@ -757,7 +676,13 @@ private theorem bc_outer {L Label : Type} {LTSInst : LTS L Label} {sys : L} {n :
   obtain ⟨y, hy, hpost⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ := ⟨_, rfl, hspec⟩
   cases y <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hpost
   rename_i y
-  exact ⟨y, hy, hpost⟩
+  obtain ⟨hmono, hsound, hmarks, hcl⟩ := hpost
+  have hchk := bc_chk_range_a hs hmono.inv bT ⟨(blkAt p b).marked_split, (blkAt p b).«end»⟩
+    (fun pos h1 h2 => hrange y hmono hcl pos h1 h2)
+  refine ⟨y, ?_, hmono, hsound, hmarks, hcl⟩
+  rw [hy]
+  simp only [bind_ok]
+  exact hchk
 
 private theorem tr_tau_iff {L Label : Type} (LTSInst : LTS L Label) (sys : L) (n : Nat) (_hn : n ≤ Usize.max)
     (u v : Fin n) :

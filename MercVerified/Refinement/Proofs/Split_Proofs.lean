@@ -364,7 +364,7 @@ private theorem strong_partition_marked_spec {L Label : Type}
     (hmark : (blkAt p b.index.val).marked_split.val < (blkAt p b.index.val).«end».val)
     (id : InternMap)
     (hid : ∀ q, std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-      internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst internEqInst id q = ok none)
+      internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst internEqInst id q = ok none)
     (kts : VecTy SigKey) (hkts : kts.val = []) (sigb : SigKey) (sb : BlockPartitionBuilder)
     (stk : VecTy BT) (hstk : stk.val.length = nU.val) :
     ∃ nbi p' id1 kts1 sigb1 sb1 stk1,

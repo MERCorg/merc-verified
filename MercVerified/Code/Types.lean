@@ -21,14 +21,6 @@ set_option maxRecDepth 2048
 
 namespace verified
 
-/-- Trait declaration: [core::borrow::Borrow]
-    Source: '/rustc/library/core/src/borrow.rs', lines 158:0-158:40
-    Name pattern: [core::borrow::Borrow]
-    Visibility: public -/
-@[rust_trait "core::borrow::Borrow"]
-structure core.borrow.Borrow (Self : Type _) (Borrowed : Type _) where
-  borrow : Self → Result Borrowed
-
 /-- Trait declaration: [core::hash::BuildHasher]
     Source: '/rustc/library/core/src/hash/mod.rs', lines 637:0-637:21
     Name pattern: [core::hash::BuildHasher]
@@ -39,7 +31,7 @@ structure core.hash.BuildHasher (Self : Type _) (Self_Hasher : Type _) where
   build_hasher : Self → Result Self_Hasher
 
 /-- [core::marker::PhantomData]
-    Source: '/rustc/library/core/src/marker.rs', lines 811:0-811:39
+    Source: '/rustc/library/core/src/marker.rs', lines 812:0-812:39
     Name pattern: [core::marker::PhantomData]
     Visibility: public -/
 @[reducible, rust_type "core::marker::PhantomData"]

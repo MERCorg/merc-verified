@@ -931,7 +931,7 @@ private theorem order_to_permutation_spec (order : Slice ST) (n : Nat) (hlen : o
   have hnew0 : verified.merc_utilities.tagged_index.TagIndex.new StateTag 0#usize =
       ok ({ index := 0#usize, marker := () } : ST) := by simp
   obtain ⟨reorder, hre, hres⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
-    ⟨_, rfl, alloc.vec.from_elem_spec (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone StateTag core.clone.CloneUsize) ({ index := 0#usize, marker := () } : ST) (Slice.len order) (hcl _)⟩
+    ⟨_, rfl, alloc.vec.from_elem_global_spec (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone StateTag core.clone.CloneUsize) ({ index := 0#usize, marker := () } : ST) (Slice.len order) (hcl _)⟩
   cases reorder <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hres
   rename_i reorder
   obtain ⟨hrev, hrel⟩ := hres

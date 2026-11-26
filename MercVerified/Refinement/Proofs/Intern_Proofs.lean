@@ -41,7 +41,7 @@ namespace MercVerified.Refinement.Proofs
 /-- Lookup in the interning map. -/
 private noncomputable abbrev internGet (id : InternMap) (q : SigKey) :=
   std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst internBuildHasher
-    (verified.core.borrow.Borrow.Blanket SigKey) internHashInst internEqInst id q
+    (core.borrow.Borrow.Blanket SigKey) internHashInst internEqInst id q
 
 private theorem sigKey_eq_false {a b : SigKey} (h : a ≠ b) :
     internEqInst.partialEqInst.eq a b = ok false := by

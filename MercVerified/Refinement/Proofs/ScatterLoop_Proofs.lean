@@ -26,7 +26,7 @@ import all Init.Data.List.Control
 /-!
 # The scatter loop of `finish_partition_marked`
 
-`finish_partition_marked_loop0_loop0` walks the marked elements (in sorted order, with their
+`finish_partition_marked_loop1` walks the marked elements (in sorted order, with their
 class `cls[t]` from `index_to_block`) and writes each into the next free slot of its class:
 `elements[posOf t] := old[t]`, `offset[old[t]] := posOf t`, `element_to_block[old[t]] :=
 label (cls[t])`, bumping the class cursor. This file proves what the loop does, pointwise.
@@ -110,7 +110,7 @@ private theorem scatter_body_step
       (B' : alloc.vec.Vec (TagIndex Std.Usize BlockTag)) (O' bo' : alloc.vec.Vec Std.Usize),
       cnt'.val = cnt.val + 1 ∧
       i1.val = (bo.val[(s.val[cnt.val]'hm).index.val]'hobi).val + 1 ∧
-      verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0.body
+      verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1.body
         block_index old block nbi
         ({ iter := { slice := s, i := cnt.val }, count := cnt } :
           core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (TagIndex Std.Usize BlockTag)))
@@ -180,7 +180,7 @@ private theorem scatter_body_step
     have hEm' : E.index_mut_usize (bo.slice.val[(s.val[cnt.val]'hm).index.val]'hobi)
         = ok (E.val[(bo.val[(s.val[cnt.val]'hm).index.val]'hobi).val]'hi,
           E.set (bo.val[(s.val[cnt.val]'hm).index.val]'hobi)) := hEm
-    unfold verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0.body
+    unfold verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1.body
     have hlab : scatterLabel block_index (decide (block.begin.val < block.marked_split.val)) nbi
         (s.val[cnt.val]'hm).index z =
         (if (s.val[cnt.val]'hm).index.val = 0 ∧ ¬ (block.begin.val < block.marked_split.val)
@@ -421,12 +421,12 @@ private theorem scatter_loop_spec {ms : Nat} {szs cls : List Nat} {K : Nat} (hK 
     (hpos : ms + cls.length ≤ n) (hn : n < 2 ^ UScalarTy.Usize.numBits) (hn' : n ≤ Usize.max)
     (hoidx : ∀ x ∈ old.val, x.index.val < n)
     (hnbi : nbi.val + K ≤ Usize.max) :
-    ∃ E' B' O' bo', verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0
+    ∃ E' B' O' bo', verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1
         { iter := { slice := alloc.vec.Vec.deref idxv, i := 0 }, count := 0#usize }
         E0 B0 O0 block_index old block nbi bo0 = ok (E', B', O', bo') ∧
       ScInv ms szs cls K old.val block_index (decide (block.begin.val < block.marked_split.val))
         nbi n cls.length E0.val B0.val O0.val E'.val B'.val O'.val bo'.val := by
-  unfold verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0
+  unfold verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1
   set s : Slice (TagIndex Std.Usize BlockTag) := alloc.vec.Vec.deref idxv with hs
   have hsval : s.val = idxv.val := by rw [hs]; simp [alloc.vec.Vec.deref]
   have hlenidx : idxv.val.length = cls.length := by
@@ -435,7 +435,7 @@ private theorem scatter_loop_spec {ms : Nat} {szs cls : List Nat} {K : Nat} (hK 
       (fun x : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (TagIndex Std.Usize BlockTag)) ×
         alloc.vec.Vec (TagIndex Std.Usize StateTag) × alloc.vec.Vec (TagIndex Std.Usize BlockTag) ×
         alloc.vec.Vec Std.Usize × alloc.vec.Vec Std.Usize =>
-        verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0.body
+        verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1.body
           block_index old block nbi x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2)
       ({ iter := { slice := s, i := 0 }, count := 0#usize }, E0, B0, O0, bo0) ⦃ y =>
       ScInv ms szs cls K old.val block_index (decide (block.begin.val < block.marked_split.val))
@@ -528,11 +528,11 @@ private theorem scatter_loop_spec {ms : Nat} {szs cls : List Nat} {K : Nat} (hK 
           simp [Slice.len] at hnm ⊢
           simp [hnm]
         rw [hmeq] at hI
-        have hbody : verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0.body
+        have hbody : verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1.body
             block_index old block nbi ({ iter := { slice := s, i := cnt.val }, count := cnt } :
               core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (TagIndex Std.Usize BlockTag)))
             E B O bo = ok (done (E, B, O, bo)) := by
-          unfold verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0.body
+          unfold verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1.body
           simp [core.iter.adapters.enumerate.IteratorEnumerate.next, hnext]
         exact (congrArg (Std.WP.spec · _) hbody).mpr ((Std.WP.spec_ok _).2 hI)
     · refine ⟨0, 0#usize, rfl, rfl, Nat.zero_le _, ?_⟩

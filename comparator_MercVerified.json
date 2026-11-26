@@ -39,7 +39,6 @@
     "alloc.vec.Vec.pop_nil_spec",
     "alloc.vec.Vec.resize_with",
     "alloc.vec.Vec.resize_with_spec",
-    "core.borrow.Borrow.Blanket.borrow",
     "core.slice.Slice.sort_unstable",
     "core.slice.Slice.sort_unstable_spec",
     "merc_collections.compressed_vec.ByteCompressedVec",

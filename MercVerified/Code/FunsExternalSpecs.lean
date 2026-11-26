@@ -221,7 +221,7 @@ axiom std.collections.hash.map.HashMap.insert_spec
     std.collections.hash.map.HashMap.insert corecmpEqInst corehashHashInst
       corehashBuildHasherInst m k v = ok (old, m') ∧
     std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
-      corehashBuildHasherInst (verified.core.borrow.Borrow.Blanket K)
+      corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
       corehashHashInst corecmpEqInst m' k = ok (some (k, v))
 
 /-- Every value a lookup can return satisfies `P` (lookups through the map's own
@@ -233,7 +233,7 @@ def std.collections.hash.map.HashMap.AllValues
     (m : std.collections.hash.map.HashMap K V S A) (P : V → Prop) : Prop :=
   ∀ (q : K) (k : K) (v : V),
     std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
-      corehashBuildHasherInst (verified.core.borrow.Borrow.Blanket K)
+      corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
       corehashHashInst corecmpEqInst m q = ok (some (k, v)) → P v
 
 /-- `HashMap::insert` only ever *adds* the inserted value to what lookups can return: every
@@ -265,7 +265,7 @@ axiom std.collections.hash.map.HashMap.get_key_value_ok
   (m : std.collections.hash.map.HashMap K V S A) (q : K) :
   ∃ o : Option (K × V),
     std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
-      corehashBuildHasherInst (verified.core.borrow.Borrow.Blanket K)
+      corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
       corehashHashInst corecmpEqInst m q = ok o
 
 /-- A lookup that finds an entry returns a stored key that the map's own equality test reports
@@ -276,7 +276,7 @@ axiom std.collections.hash.map.HashMap.get_key_value_eq
   (corehashBuildHasherInst : verified.core.hash.BuildHasher S Clause2_Hasher)
   (m : std.collections.hash.map.HashMap K V S A) (q k : K) (v : V)
   (h : std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
-      corehashBuildHasherInst (verified.core.borrow.Borrow.Blanket K)
+      corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
       corehashHashInst corecmpEqInst m q = ok (some (k, v))) :
   corecmpEqInst.partialEqInst.eq q k = ok true
 
@@ -291,7 +291,7 @@ axiom std.collections.hash.map.HashMapKVSGlobal.default_spec
       (_hHash : core.hash.Hash.IsTotal corehashHashInst)
       (_hBH : verified.core.hash.BuildHasher.IsTotal corehashBuildHasherInst) (q : K),
       std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
-        corehashBuildHasherInst (verified.core.borrow.Borrow.Blanket K)
+        corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
         corehashHashInst corecmpEqInst m q = ok none
 
 /-- Inserting `k ↦ v` leaves all lookups of keys the map's own equality test
@@ -308,8 +308,8 @@ axiom std.collections.hash.map.HashMap.insert_get_key_value_other
     std.collections.hash.map.HashMap.insert corecmpEqInst corehashHashInst
       corehashBuildHasherInst m k v = ok (old, m') ∧
     std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
-      corehashBuildHasherInst (verified.core.borrow.Borrow.Blanket K)
+      corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
       corehashHashInst corecmpEqInst m' q =
     std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
-      corehashBuildHasherInst (verified.core.borrow.Borrow.Blanket K)
+      corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
       corehashHashInst corecmpEqInst m q

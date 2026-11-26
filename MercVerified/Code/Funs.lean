@@ -25,16 +25,8 @@ noncomputable section
 
 namespace verified
 
-/-- Trait implementation: [core::borrow::{impl core::borrow::Borrow<T> for T}]
-    Source: '/rustc/library/core/src/borrow.rs', lines 212:0-212:37
-    Name pattern: [core::borrow::Borrow<@T, @T>] -/
-@[reducible, rust_trait_impl "core::borrow::Borrow<@T, @T>"]
-def core.borrow.Borrow.Blanket (T : Type _) : core.borrow.Borrow T T := {
-  borrow := core.borrow.Borrow.Blanket.borrow
-}
-
 /-- Trait implementation: [core::fmt::num::imp::{impl core::fmt::Display for usize}]
-    Source: '/rustc/library/core/src/fmt/num.rs', lines 134:8-134:39; this code is generated from a macro invocation at: '/rustc/library/core/src/fmt/num.rs', lines 606:4-606:94
+    Source: '/rustc/library/core/src/fmt/num.rs', lines 134:8-134:39; this code is generated from a macro invocation at: '/rustc/library/core/src/fmt/num.rs', lines 622:4-622:94
     Name pattern: [core::fmt::Display<usize>] -/
 @[reducible, rust_trait_impl "core::fmt::Display<usize>"]
 def Usize.Insts.CoreFmtDisplay : core.fmt.Display Std.Usize := {
@@ -62,7 +54,7 @@ def Pair.Insts.CoreHashHash {T : Type _} {B : Type _} (HashInst :
 }
 
 /-- Trait implementation: [core::tuple::{impl core::cmp::PartialEq<(U, T)> for (U, T)}]
-    Source: '/rustc/library/core/src/tuple.rs', lines 28:12-28:74; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 238:0-238:37
+    Source: '/rustc/library/core/src/tuple.rs', lines 28:12-28:74; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 231:0-231:37
     Name pattern: [core::cmp::PartialEq<(@U, @T), (@U, @T)>] -/
 @[reducible, rust_trait_impl "core::cmp::PartialEq<(@U, @T), (@U, @T)>"]
 def Pair.Insts.CoreCmpPartialEqPair {U : Type _} {T : Type _} (cmpPartialEqInst
@@ -73,7 +65,7 @@ def Pair.Insts.CoreCmpPartialEqPair {U : Type _} {T : Type _} (cmpPartialEqInst
 }
 
 /-- Trait implementation: [core::tuple::{impl core::cmp::PartialOrd<(U, T)> for (U, T)}]
-    Source: '/rustc/library/core/src/tuple.rs', lines 66:12-66:76; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 238:0-238:37
+    Source: '/rustc/library/core/src/tuple.rs', lines 66:12-66:76; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 231:0-231:37
     Name pattern: [core::cmp::PartialOrd<(@U, @T), (@U, @T)>] -/
 @[reducible, rust_trait_impl "core::cmp::PartialOrd<(@U, @T), (@U, @T)>"]
 def Pair.Insts.CoreCmpPartialOrdPair {U : Type _} {T : Type _}
@@ -86,7 +78,7 @@ def Pair.Insts.CoreCmpPartialOrdPair {U : Type _} {T : Type _}
 }
 
 /-- Trait implementation: [core::tuple::{impl core::cmp::Eq for (U, T)}]
-    Source: '/rustc/library/core/src/tuple.rs', lines 44:12-44:60; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 238:0-238:37
+    Source: '/rustc/library/core/src/tuple.rs', lines 44:12-44:60; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 231:0-231:37
     Name pattern: [core::cmp::Eq<(@U, @T)>] -/
 @[reducible, rust_trait_impl "core::cmp::Eq<(@U, @T)>"]
 def Pair.Insts.CoreCmpEq {U : Type _} {T : Type _} (cmpEqInst : core.cmp.Eq U)
@@ -96,7 +88,7 @@ def Pair.Insts.CoreCmpEq {U : Type _} {T : Type _} (cmpEqInst : core.cmp.Eq U)
 }
 
 /-- Trait implementation: [core::tuple::{impl core::cmp::Ord for (U, T)}]
-    Source: '/rustc/library/core/src/tuple.rs', lines 111:12-111:62; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 238:0-238:37
+    Source: '/rustc/library/core/src/tuple.rs', lines 103:12-103:62; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 231:0-231:37
     Name pattern: [core::cmp::Ord<(@U, @T)>] -/
 @[reducible, rust_trait_impl "core::cmp::Ord<(@U, @T)>"]
 impl_def Pair.Insts.CoreCmpOrd {U : Type _} {T : Type _} (cmpOrdInst :
@@ -110,7 +102,7 @@ impl_def Pair.Insts.CoreCmpOrd {U : Type _} {T : Type _} (cmpOrdInst :
 }
 
 /-- Trait implementation: [alloc::vec::{impl core::hash::Hash for alloc::vec::Vec<T>}]
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3963:0-3963:46
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4160:0-4160:46
     Name pattern: [core::hash::Hash<alloc::vec::Vec<@T>>] -/
 @[reducible, rust_trait_impl "core::hash::Hash<alloc::vec::Vec<@T>>"]
 def alloc.vec.Vec.Insts.CoreHashHash {T : Type _} (A : Type _)
@@ -120,7 +112,7 @@ def alloc.vec.Vec.Insts.CoreHashHash {T : Type _} (A : Type _)
 }
 
 /-- Trait implementation: [alloc::vec::{impl core::cmp::Eq for alloc::vec::Vec<T>}]
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4383:0-4383:42
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4582:0-4582:42
     Name pattern: [core::cmp::Eq<alloc::vec::Vec<@T>>] -/
 @[reducible, rust_trait_impl "core::cmp::Eq<alloc::vec::Vec<@T>>"]
 def alloc.vec.Vec.Insts.CoreCmpEq {T : Type _} (A : Type _) (corecmpEqInst :
@@ -225,7 +217,7 @@ def merc_collections.indexed_partition.IndexedPartition.new
     merc_utilities.tagged_index.TagIndex.new
       merc_collections.indexed_partition.BlockTag 0#usize
   let v ←
-    alloc.vec.from_elem
+    alloc.vec.from_elem_global
       (merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone
       merc_collections.indexed_partition.BlockTag core.clone.CloneUsize) ti
       num_of_elements
@@ -1406,7 +1398,7 @@ def merc_lts.labelled_transition_system.invert_permutation
     merc_utilities.tagged_index.TagIndex.new merc_lts.lts.StateTag 0#usize
   let i := Slice.len permutation
   let inverse ←
-    alloc.vec.from_elem
+    alloc.vec.from_elem_global
       (merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone
       merc_lts.lts.StateTag core.clone.CloneUsize) ti i
   let i1 := Slice.len permutation
@@ -3074,12 +3066,70 @@ def merc_utilities.tagged_index.TagIndex.Insts.CoreCmpPartialEq.eq
   := do
   corecmpPartialEqInst.eq self.index other
 
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks]: loop body 0:
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 886:8-888:9
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks] -/
+@[rust_loop_body, rust_fun
+  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks"]
+def merc_reduction.block_partition.BlockPartition.swap_blocks_loop0.body
+  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_lts.lts.StateTag))
+  (left_index : merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag)
+  (iter : core.ops.range.Range Std.Usize)
+  (v1 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag)) :
+  Result (ControlFlow ((core.ops.range.Range Std.Usize) × (alloc.vec.Vec
+    (merc_utilities.tagged_index.TagIndex Std.Usize
+    merc_collections.indexed_partition.BlockTag))) (alloc.vec.Vec
+    (merc_utilities.tagged_index.TagIndex Std.Usize
+    merc_collections.indexed_partition.BlockTag)))
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done v1)
+  | some i =>
+    let ti ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+        (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag))
+        v i
+    let (_, index_mut_back) ←
+      alloc.vec.Vec.Insts.CoreOpsIndexIndexMutTagIndexU.index_mut
+        core.marker.CopyUsize (core.slice.index.SliceIndexUsizeSlice
+        (merc_utilities.tagged_index.TagIndex Std.Usize
+        merc_collections.indexed_partition.BlockTag)) v1 ti
+    let v2 := index_mut_back left_index
+    ok (cont (iter1, v2))
+
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks]: loop 0:
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 886:8-888:9
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks] -/
+@[rust_loop, rust_fun
+  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks"]
+def merc_reduction.block_partition.BlockPartition.swap_blocks_loop0
+  (iter : core.ops.range.Range Std.Usize)
+  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_lts.lts.StateTag))
+  (v1 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag))
+  (left_index : merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag) :
+  Result (alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
+    merc_collections.indexed_partition.BlockTag))
+  := do
+  loop
+    (fun (iter1, v2) =>
+      merc_reduction.block_partition.BlockPartition.swap_blocks_loop0.body v
+      left_index iter1 v2)
+    (iter, v1)
+
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks]: loop body 1:
     Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 891:8-893:9
     Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks] -/
 @[rust_loop_body, rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks"]
-def merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0.body
+def merc_reduction.block_partition.BlockPartition.swap_blocks_loop1.body
   (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
   merc_lts.lts.StateTag))
   (right_index : merc_utilities.tagged_index.TagIndex Std.Usize
@@ -3115,7 +3165,7 @@ def merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0.body
     Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks] -/
 @[rust_loop, rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks"]
-def merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0
+def merc_reduction.block_partition.BlockPartition.swap_blocks_loop1
   (iter : core.ops.range.Range Std.Usize)
   (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
   merc_lts.lts.StateTag))
@@ -3128,91 +3178,9 @@ def merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0
   := do
   loop
     (fun (iter1, v2) =>
-      merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0.body
-      v right_index iter1 v2)
+      merc_reduction.block_partition.BlockPartition.swap_blocks_loop1.body v
+      right_index iter1 v2)
     (iter, v1)
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks]: loop body 0:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 870:90-896:5
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks] -/
-@[rust_loop_body, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks"]
-def merc_reduction.block_partition.BlockPartition.swap_blocks_loop0.body
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec Std.Usize)
-  (left_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (right_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (iter : core.ops.range.Range Std.Usize)
-  (v3 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) :
-  Result (ControlFlow ((core.ops.range.Range Std.Usize) × (alloc.vec.Vec
-    (merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_collections.indexed_partition.BlockTag))) (alloc.vec.Vec
-    (merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_collections.indexed_partition.BlockTag)))
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none =>
-    let right_block ←
-      alloc.vec.Vec.Insts.CoreOpsIndexIndexTagIndexU.index
-        core.marker.CopyUsize (core.slice.index.SliceIndexUsizeSlice
-        merc_reduction.block_partition.Block) v1 right_index
-    let v4 ←
-      merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0
-        { start := right_block.begin, «end» := right_block.end } v v3
-        right_index
-    let _ ←
-      merc_reduction.block_partition.BlockPartition.assert_consistent
-        {
-          elements := v,
-          blocks := v1,
-          element_to_block := v4,
-          element_offset := v2
-        }
-    ok (done v4)
-  | some i =>
-    let ti ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-        (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag))
-        v i
-    let (_, index_mut_back) ←
-      alloc.vec.Vec.Insts.CoreOpsIndexIndexMutTagIndexU.index_mut
-        core.marker.CopyUsize (core.slice.index.SliceIndexUsizeSlice
-        (merc_utilities.tagged_index.TagIndex Std.Usize
-        merc_collections.indexed_partition.BlockTag)) v3 ti
-    let v4 := index_mut_back left_index
-    ok (cont (iter1, v4))
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks]: loop 0:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 870:90-896:5
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks] -/
-@[rust_loop, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks"]
-def merc_reduction.block_partition.BlockPartition.swap_blocks_loop0
-  (iter : core.ops.range.Range Std.Usize)
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (left_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (right_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag) :
-  Result (alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_collections.indexed_partition.BlockTag))
-  := do
-  loop
-    (fun (iter1, v4) =>
-      merc_reduction.block_partition.BlockPartition.swap_blocks_loop0.body v v1
-      v3 left_index right_index iter1 v4)
-    (iter, v2)
 
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::swap_blocks]:
     Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 870:4-870:89
@@ -3258,17 +3226,70 @@ def merc_reduction.block_partition.BlockPartition.swap_blocks
     let v2 ←
       merc_reduction.block_partition.BlockPartition.swap_blocks_loop0
         { start := left_block1.begin, «end» := left_block1.end }
-        self.elements v1 self.element_to_block self.element_offset left_index
-        right_index
-    ok { self with blocks := v1, element_to_block := v2 }
+        self.elements self.element_to_block left_index
+    let right_block ←
+      alloc.vec.Vec.Insts.CoreOpsIndexIndexTagIndexU.index
+        core.marker.CopyUsize (core.slice.index.SliceIndexUsizeSlice
+        merc_reduction.block_partition.Block) v1 right_index
+    let v3 ←
+      merc_reduction.block_partition.BlockPartition.swap_blocks_loop1
+        { start := right_block.begin, «end» := right_block.end }
+        self.elements v2 right_index
+    let _ ←
+      merc_reduction.block_partition.BlockPartition.assert_consistent
+        { self with blocks := v1, element_to_block := v3 }
+    ok { self with blocks := v1, element_to_block := v3 }
+
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap]: loop body 0:
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 851:8-853:9
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap] -/
+@[rust_loop_body, rust_fun
+  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap"]
+def merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
+  (iter : core.ops.range.Range Std.Usize)
+  (new_block_indices : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex
+  Std.Usize merc_collections.indexed_partition.BlockTag)) :
+  Result (ControlFlow ((core.ops.range.Range Std.Usize) × (alloc.vec.Vec
+    (merc_utilities.tagged_index.TagIndex Std.Usize
+    merc_collections.indexed_partition.BlockTag))) (alloc.vec.Vec
+    (merc_utilities.tagged_index.TagIndex Std.Usize
+    merc_collections.indexed_partition.BlockTag)))
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done new_block_indices)
+  | some i =>
+    let ti ←
+      merc_utilities.tagged_index.TagIndex.new
+        merc_collections.indexed_partition.BlockTag i
+    let new_block_indices1 ← alloc.vec.Vec.push new_block_indices ti
+    ok (cont (iter1, new_block_indices1))
+
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap]: loop 0:
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 851:8-853:9
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap] -/
+@[rust_loop, rust_fun
+  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap"]
+def merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0
+  (iter : core.ops.range.Range Std.Usize)
+  (new_block_indices : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex
+  Std.Usize merc_collections.indexed_partition.BlockTag)) :
+  Result (alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
+    merc_collections.indexed_partition.BlockTag))
+  := do
+  loop
+    (fun (iter1, new_block_indices1) =>
+      merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
+      iter1 new_block_indices1)
+    (iter, new_block_indices)
 
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap]: loop body 1:
     Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 857:8-864:9
     Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap] -/
 @[rust_loop_body, rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap"]
-def
-  merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0_loop0.body
+def merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop1.body
   (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
   merc_lts.lts.StateTag))
   (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
@@ -3312,7 +3333,7 @@ def
     Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap] -/
 @[rust_loop, rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap"]
-def merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0_loop0
+def merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop1
   (iter : core.ops.range.Range Std.Usize)
   (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
   merc_lts.lts.StateTag))
@@ -3328,86 +3349,9 @@ def merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0_loop0
   := do
   loop
     (fun (iter1, max_block_index1, max_len1) =>
-      merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0_loop0.body
+      merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop1.body
       v v1 v2 v3 new_block_indices iter1 max_block_index1 max_len1)
     (iter, max_block_index, max_len)
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap]: loop body 0:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 851:8-867:5
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap] -/
-@[rust_loop_body, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap"]
-def merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (iter : core.ops.range.Range Std.Usize)
-  (new_block_indices : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex
-  Std.Usize merc_collections.indexed_partition.BlockTag)) :
-  Result (ControlFlow ((core.ops.range.Range Std.Usize) × (alloc.vec.Vec
-    (merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_collections.indexed_partition.BlockTag)))
-    ((merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_collections.indexed_partition.BlockTag) × (alloc.vec.Vec
-    (merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_collections.indexed_partition.BlockTag))))
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none =>
-    let max_block_index ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-        (merc_utilities.tagged_index.TagIndex Std.Usize
-        merc_collections.indexed_partition.BlockTag)) new_block_indices 0#usize
-    let b ←
-      merc_reduction.block_partition.BlockPartition.block
-        {
-          elements := v,
-          blocks := v1,
-          element_to_block := v2,
-          element_offset := v3
-        } max_block_index
-    let max_len ← merc_reduction.block_partition.Block.len b
-    let i := alloc.vec.Vec.len new_block_indices
-    let max_block_index1 ←
-      merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0_loop0
-        { start := 1#usize, «end» := i } v v1 v2 v3 new_block_indices
-        max_block_index max_len
-    ok (done (max_block_index1, new_block_indices))
-  | some i =>
-    let ti ←
-      merc_utilities.tagged_index.TagIndex.new
-        merc_collections.indexed_partition.BlockTag i
-    let new_block_indices1 ← alloc.vec.Vec.push new_block_indices ti
-    ok (cont (iter1, new_block_indices1))
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap]: loop 0:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 851:8-867:5
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap] -/
-@[rust_loop, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap"]
-def merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0
-  (iter : core.ops.range.Range Std.Usize)
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (new_block_indices : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex
-  Std.Usize merc_collections.indexed_partition.BlockTag)) :
-  Result ((merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_collections.indexed_partition.BlockTag) × (alloc.vec.Vec
-    (merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_collections.indexed_partition.BlockTag)))
-  := do
-  loop
-    (fun (iter1, new_block_indices1) =>
-      merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
-      v v1 v2 v3 iter1 new_block_indices1)
-    (iter, new_block_indices)
 
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::new_block_to_swap]:
     Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 844:4-848:38
@@ -3431,9 +3375,117 @@ def merc_reduction.block_partition.BlockPartition.new_block_to_swap
       merc_collections.indexed_partition.BlockTag) i2
   let new_block_indices1 ← alloc.vec.Vec.push new_block_indices block_index
   let i3 := alloc.vec.Vec.len self.blocks
-  merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0
-    { start := end_of_blocks, «end» := i3 } self.elements self.blocks
-    self.element_to_block self.element_offset new_block_indices1
+  let new_block_indices2 ←
+    merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0
+      { start := end_of_blocks, «end» := i3 } new_block_indices1
+  let max_block_index ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+      (merc_utilities.tagged_index.TagIndex Std.Usize
+      merc_collections.indexed_partition.BlockTag)) new_block_indices2 0#usize
+  let b ←
+    merc_reduction.block_partition.BlockPartition.block self max_block_index
+  let max_len ← merc_reduction.block_partition.Block.len b
+  let i4 := alloc.vec.Vec.len new_block_indices2
+  let max_block_index1 ←
+    merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop1
+      { start := 1#usize, «end» := i4 } self.elements self.blocks
+      self.element_to_block self.element_offset new_block_indices2
+      max_block_index max_len
+  ok (max_block_index1, new_block_indices2)
+
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked]: loop body 0:
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 778:8-804:9
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked] -/
+@[rust_loop_body, rust_fun
+  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked"]
+def
+  merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
+  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag)
+  (iter : core.slice.iter.IterMut Std.Usize)
+  (back : core.slice.iter.IterMut Std.Usize → core.slice.iter.IterMut
+  Std.Usize) (v : alloc.vec.Vec merc_reduction.block_partition.Block)
+  (block : merc_reduction.block_partition.Block) (current : Std.Usize) :
+  Result (ControlFlow ((core.slice.iter.IterMut Std.Usize) ×
+    (core.slice.iter.IterMut Std.Usize → core.slice.iter.IterMut Std.Usize)
+    × (alloc.vec.Vec merc_reduction.block_partition.Block) ×
+    merc_reduction.block_partition.Block × Std.Usize) ((alloc.vec.Vec
+    merc_reduction.block_partition.Block) ×
+    merc_reduction.block_partition.Block × (core.slice.iter.IterMut
+    Std.Usize)))
+  := do
+  let (o, iter1, next_back) ← core.slice.iter.IteratorIterMut.next iter
+  match o with
+  | none => ok (done (v, block, let im := next_back iter1 none
+                                back im))
+  | some size =>
+    massert (size > 0#usize)
+    let (v1, block1, iter2, new_current, back1) ←
+      if current = 0#usize
+      then
+        do
+        let b ← merc_reduction.block_partition.Block.has_unmarked block
+        let (v2, i, back2) ←
+          if b
+          then
+            do
+            let b1 ←
+              merc_reduction.block_partition.Block.new_unmarked block.begin
+                block.marked_split
+            let (_, index_mut_back) ←
+              alloc.vec.Vec.Insts.CoreOpsIndexIndexMutTagIndexU.index_mut
+                core.marker.CopyUsize (core.slice.index.SliceIndexUsizeSlice
+                merc_reduction.block_partition.Block) v block_index
+            let v3 := index_mut_back b1
+            let i1 ← block.marked_split + size
+            let b2 ←
+              merc_reduction.block_partition.Block.new_unmarked
+                block.marked_split i1
+            let v4 ← alloc.vec.Vec.push v3 b2
+            ok (v4, block.marked_split, fun i2 im => next_back im (some i2))
+          else
+            do
+            let i1 ← block.begin + size
+            let b1 ←
+              merc_reduction.block_partition.Block.new_unmarked block.begin i1
+            let (_, index_mut_back) ←
+              alloc.vec.Vec.Insts.CoreOpsIndexIndexMutTagIndexU.index_mut
+                core.marker.CopyUsize (core.slice.index.SliceIndexUsizeSlice
+                merc_reduction.block_partition.Block) v block_index
+            let v3 := index_mut_back b1
+            ok (v3, block.begin, fun i2 im => next_back im (some i2))
+        ok (v2, block, iter1, i, back2)
+      else
+        do
+        let i ← current + size
+        let b ← merc_reduction.block_partition.Block.new_unmarked current i
+        let v2 ← alloc.vec.Vec.push v b
+        ok (v2, block, iter1, current, fun i1 im => next_back im (some i1))
+    let offset ← new_current + size
+    ok (cont (iter2, fun im => let im1 := back1 new_current im
+                               back im1, v1, block1, offset))
+
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked]: loop 0:
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 778:8-804:9
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked] -/
+@[rust_loop, rust_fun
+  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked"]
+def merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0
+  (iter : core.slice.iter.IterMut Std.Usize)
+  (back : core.slice.iter.IterMut Std.Usize → core.slice.iter.IterMut
+  Std.Usize) (v : alloc.vec.Vec merc_reduction.block_partition.Block)
+  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag)
+  (block : merc_reduction.block_partition.Block) (current : Std.Usize) :
+  Result ((alloc.vec.Vec merc_reduction.block_partition.Block) ×
+    merc_reduction.block_partition.Block × (core.slice.iter.IterMut
+    Std.Usize))
+  := do
+  loop
+    (fun (iter1, back1, v1, block1, current1) =>
+      merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
+      block_index iter1 back1 v1 block1 current1)
+    (iter, back, v, block, current)
 
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked]: loop body 1:
     Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 807:8-820:9
@@ -3441,7 +3493,7 @@ def merc_reduction.block_partition.BlockPartition.new_block_to_swap
 @[rust_loop_body, rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked"]
 def
-  merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0.body
+  merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1.body
   (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
   merc_collections.indexed_partition.BlockTag)
   (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
@@ -3550,8 +3602,7 @@ def
     Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked] -/
 @[rust_loop, rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked"]
-def
-  merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0
+def merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter
   (merc_utilities.tagged_index.TagIndex Std.Usize
   merc_collections.indexed_partition.BlockTag)))
@@ -3572,158 +3623,9 @@ def
   := do
   loop
     (fun (iter1, v4, v5, v6, block_offsets1) =>
-      merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0.body
+      merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1.body
       block_index v3 block new_block_index iter1 v4 v5 v6 block_offsets1)
     (iter, v, v1, v2, block_offsets)
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked]: loop body 0:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 778:8-834:5
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked] -/
-@[rust_loop_body, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked"]
-def
-  merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
-  (deref_mut_back : Slice Std.Usize → alloc.vec.Vec Std.Usize)
-  (iter_mut_back : core.slice.iter.IterMut Std.Usize → Slice Std.Usize)
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v2 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (v3 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag))
-  (v4 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag)) (end_of_blocks : Std.Usize)
-  (new_block_index : Std.Usize) (iter : core.slice.iter.IterMut Std.Usize)
-  (back : core.slice.iter.IterMut Std.Usize → core.slice.iter.IterMut
-  Std.Usize) (v5 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (block : merc_reduction.block_partition.Block) (current : Std.Usize) :
-  Result (ControlFlow ((core.slice.iter.IterMut Std.Usize) ×
-    (core.slice.iter.IterMut Std.Usize → core.slice.iter.IterMut Std.Usize)
-    × (alloc.vec.Vec merc_reduction.block_partition.Block) ×
-    merc_reduction.block_partition.Block × Std.Usize) ((alloc.vec.Vec
-    (merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_collections.indexed_partition.BlockTag)) ×
-    merc_reduction.block_partition.BlockPartition × (alloc.vec.Vec
-    Std.Usize)))
-  := do
-  let (o, iter1, next_back) ← core.slice.iter.IteratorIterMut.next iter
-  match o with
-  | none =>
-    let iter2 := next_back iter1 none
-    let s := iter_mut_back (back iter2)
-    let block_offsets := deref_mut_back s
-    let s1 := alloc.vec.Vec.deref v3
-    let i ← core.slice.Slice.iter s1
-    let iter3 ←
-      core.iter.traits.iterator.Iterator.enumerate.trait_default
-        (core.iter.traits.iterator.IteratorSliceIter
-        (merc_utilities.tagged_index.TagIndex Std.Usize
-        merc_collections.indexed_partition.BlockTag)) i
-    let (v6, v7, v8, block_offsets1) ←
-      merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0_loop0
-        iter3 v v1 v2 block_index v4 block new_block_index block_offsets
-    let (max_block_index, new_block_indices) ←
-      merc_reduction.block_partition.BlockPartition.new_block_to_swap
-        {
-          elements := v6,
-          blocks := v5,
-          element_to_block := v7,
-          element_offset := v8
-        } block_index end_of_blocks
-    let self ←
-      merc_reduction.block_partition.BlockPartition.swap_blocks
-        {
-          elements := v6,
-          blocks := v5,
-          element_to_block := v7,
-          element_offset := v8
-        } block_index max_block_index
-    let _ ←
-      merc_reduction.block_partition.BlockPartition.assert_consistent self
-    ok (done (new_block_indices, self, block_offsets1))
-  | some size =>
-    massert (size > 0#usize)
-    let (v6, block1, iter2, new_current, back1) ←
-      if current = 0#usize
-      then
-        do
-        let b ← merc_reduction.block_partition.Block.has_unmarked block
-        let (v7, i, back2) ←
-          if b
-          then
-            do
-            let b1 ←
-              merc_reduction.block_partition.Block.new_unmarked block.begin
-                block.marked_split
-            let (_, index_mut_back) ←
-              alloc.vec.Vec.Insts.CoreOpsIndexIndexMutTagIndexU.index_mut
-                core.marker.CopyUsize (core.slice.index.SliceIndexUsizeSlice
-                merc_reduction.block_partition.Block) v5 block_index
-            let v8 := index_mut_back b1
-            let i1 ← block.marked_split + size
-            let b2 ←
-              merc_reduction.block_partition.Block.new_unmarked
-                block.marked_split i1
-            let v9 ← alloc.vec.Vec.push v8 b2
-            ok (v9, block.marked_split, fun i2 im => next_back im (some i2))
-          else
-            do
-            let i1 ← block.begin + size
-            let b1 ←
-              merc_reduction.block_partition.Block.new_unmarked block.begin i1
-            let (_, index_mut_back) ←
-              alloc.vec.Vec.Insts.CoreOpsIndexIndexMutTagIndexU.index_mut
-                core.marker.CopyUsize (core.slice.index.SliceIndexUsizeSlice
-                merc_reduction.block_partition.Block) v5 block_index
-            let v8 := index_mut_back b1
-            ok (v8, block.begin, fun i2 im => next_back im (some i2))
-        ok (v7, block, iter1, i, back2)
-      else
-        do
-        let i ← current + size
-        let b ← merc_reduction.block_partition.Block.new_unmarked current i
-        let v7 ← alloc.vec.Vec.push v5 b
-        ok (v7, block, iter1, current, fun i1 im => next_back im (some i1))
-    let offset ← new_current + size
-    ok (cont (iter2, fun im => let im1 := back1 new_current im
-                               back im1, v6, block1, offset))
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked]: loop 0:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 778:8-834:5
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked] -/
-@[rust_loop, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked"]
-def merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0
-  (deref_mut_back : Slice Std.Usize → alloc.vec.Vec Std.Usize)
-  (iter_mut_back : core.slice.iter.IterMut Std.Usize → Slice Std.Usize)
-  (iter : core.slice.iter.IterMut Std.Usize)
-  (back : core.slice.iter.IterMut Std.Usize → core.slice.iter.IterMut
-  Std.Usize)
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (v4 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag))
-  (v5 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag)) (block : merc_reduction.block_partition.Block)
-  (end_of_blocks : Std.Usize) (new_block_index : Std.Usize)
-  (current : Std.Usize) :
-  Result ((alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_collections.indexed_partition.BlockTag)) ×
-    merc_reduction.block_partition.BlockPartition × (alloc.vec.Vec Std.Usize))
-  := do
-  loop
-    (fun (iter1, back1, v6, block1, current1) =>
-      merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
-      deref_mut_back iter_mut_back v v2 v3 block_index v4 v5 end_of_blocks
-      new_block_index iter1 back1 v6 block1 current1)
-    (iter, back, v1, block, current)
 
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::finish_partition_marked]:
     Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 763:4-763:133
@@ -3754,148 +3656,49 @@ def merc_reduction.block_partition.BlockPartition.finish_partition_marked
   let (s, deref_mut_back) ←
     lift (alloc.vec.Vec.deref_mut builder.block_sizes)
   let (iter, iter_mut_back) ← core.slice.Slice.iter_mut s
-  let (v, self1, v1) ←
+  let (v, block1, back) ←
     merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0
-      deref_mut_back iter_mut_back iter (fun im => im) self.elements
-      self.blocks self.element_to_block self.element_offset block_index
-      builder.index_to_block builder.old_elements block end_of_blocks
-      new_block_index 0#usize
-  ok (v, self1, { builder with block_sizes := v1 })
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop body 2:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 943:16-949:17
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop_body, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0_loop0.body
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (iter : alloc.vec.into_iter.IntoIter
-  merc_lts.incoming_transitions.FromTransition) :
-  Result (ControlFlow (alloc.vec.into_iter.IntoIter
-    merc_lts.incoming_transitions.FromTransition) Unit)
-  := do
-  let (o, iter1) ← alloc.vec.into_iter.IteratorIntoIter.next iter
-  match o with
-  | none => ok (done ())
-  | some transition =>
-    let ti ←
-      merc_reduction.block_partition.BlockPartition.Insts.Merc_reductionPartitionPartition.block_number
-        {
-          elements := v,
-          blocks := v1,
-          element_to_block := v2,
-          element_offset := v3
-        } transition.from
-    let b ←
-      core.cmp.PartialEq.ne.trait_default
-        (merc_utilities.tagged_index.TagIndex.Insts.CoreCmpPartialEqTagIndex
-        merc_collections.indexed_partition.BlockTag core.cmp.PartialEqUsize) ti
-        block_index
-    if b
-    then ok (cont iter1)
-    else
-      let b1 ←
-        merc_reduction.block_partition.BlockPartition.is_element_marked
-          {
-            elements := v,
-            blocks := v1,
-            element_to_block := v2,
-            element_offset := v3
-          } transition.from
-      massert b1
-      ok (cont iter1)
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 2:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 943:16-949:17
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0_loop0
-  (iter : alloc.vec.into_iter.IntoIter
-  merc_lts.incoming_transitions.FromTransition)
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag) :
-  Result Unit
-  := do
-  loop
-    (fun iter1 =>
-      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0_loop0.body
-      v v1 v2 v3 block_index iter1)
-    iter
+      iter (fun im => im) self.blocks block_index block 0#usize
+  let s1 := iter_mut_back back
+  let block_offsets := deref_mut_back s1
+  let s2 := alloc.vec.Vec.deref builder.index_to_block
+  let i ← core.slice.Slice.iter s2
+  let iter1 ←
+    core.iter.traits.iterator.Iterator.enumerate.trait_default
+      (core.iter.traits.iterator.IteratorSliceIter
+      (merc_utilities.tagged_index.TagIndex Std.Usize
+      merc_collections.indexed_partition.BlockTag)) i
+  let (v1, v2, v3, block_offsets1) ←
+    merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1
+      iter1 self.elements self.element_to_block self.element_offset block_index
+      builder.old_elements block1 new_block_index block_offsets
+  let (max_block_index, new_block_indices) ←
+    merc_reduction.block_partition.BlockPartition.new_block_to_swap
+      {
+        elements := v1,
+        blocks := v,
+        element_to_block := v2,
+        element_offset := v3
+      } block_index end_of_blocks
+  let self1 ←
+    merc_reduction.block_partition.BlockPartition.swap_blocks
+      {
+        elements := v1,
+        blocks := v,
+        element_to_block := v2,
+        element_offset := v3
+      } block_index max_block_index
+  let _ ←
+    merc_reduction.block_partition.BlockPartition.assert_consistent self1
+  ok (new_block_indices, self1, { builder with block_sizes := block_offsets1 })
 
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop body 1:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 941:12-950:13
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop_body, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body
-  (self : merc_reduction.block_partition.BlockPartition)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (incoming_transitions : merc_lts.incoming_transitions.IncomingTransitions)
-  (iter : core.ops.range.Range Std.Usize) :
-  Result (ControlFlow (core.ops.range.Range Std.Usize)
-    merc_reduction.block_partition.BlockPartition)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none => ok (done self)
-  | some offset =>
-    let element ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-        (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag))
-        self.elements offset
-    let v ←
-      merc_lts.incoming_transitions.IncomingTransitions.incoming_silent_transitions
-        incoming_transitions element
-    let iter2 ← alloc.vec.IntoIteratorVec.into_iter v
-    merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0_loop0
-      iter2 self.elements self.blocks self.element_to_block self.element_offset
-      block_index
-    ok (cont iter1)
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 1:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 941:12-950:13
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0
-  (iter : core.ops.range.Range Std.Usize)
-  (self : merc_reduction.block_partition.BlockPartition)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (incoming_transitions : merc_lts.incoming_transitions.IncomingTransitions) :
-  Result merc_reduction.block_partition.BlockPartition
-  := do
-  loop
-    (fun iter1 =>
-      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body
-      self block_index incoming_transitions iter1)
-    iter
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop body 3:
     Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 929:12-933:13
     Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
 @[rust_loop_body, rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
 def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1.body
+  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body
   (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
   merc_collections.indexed_partition.BlockTag)
   (iter : alloc.vec.into_iter.IntoIter
@@ -3924,13 +3727,13 @@ def
       ok (cont (iter1, self1))
     else ok (cont (iter1, self))
 
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 3:
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 1:
     Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 929:12-933:13
     Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
 @[rust_loop, rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
 def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1
+  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0
   (iter : alloc.vec.into_iter.IntoIter
   merc_lts.incoming_transitions.FromTransition)
   (self : merc_reduction.block_partition.BlockPartition)
@@ -3940,278 +3743,12 @@ def
   := do
   loop
     (fun (iter1, self1) =>
-      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1.body
+      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0.body
       block_index iter1 self1)
     (iter, self)
 
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop body 5:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 943:16-949:17
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop_body, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop2_loop0.body
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (iter : alloc.vec.into_iter.IntoIter
-  merc_lts.incoming_transitions.FromTransition) :
-  Result (ControlFlow (alloc.vec.into_iter.IntoIter
-    merc_lts.incoming_transitions.FromTransition) Unit)
-  := do
-  let (o, iter1) ← alloc.vec.into_iter.IteratorIntoIter.next iter
-  match o with
-  | none => ok (done ())
-  | some transition =>
-    let ti ←
-      merc_reduction.block_partition.BlockPartition.Insts.Merc_reductionPartitionPartition.block_number
-        {
-          elements := v,
-          blocks := v1,
-          element_to_block := v2,
-          element_offset := v3
-        } transition.from
-    let b ←
-      core.cmp.PartialEq.ne.trait_default
-        (merc_utilities.tagged_index.TagIndex.Insts.CoreCmpPartialEqTagIndex
-        merc_collections.indexed_partition.BlockTag core.cmp.PartialEqUsize) ti
-        block_index
-    if b
-    then ok (cont iter1)
-    else
-      let b1 ←
-        merc_reduction.block_partition.BlockPartition.is_element_marked
-          {
-            elements := v,
-            blocks := v1,
-            element_to_block := v2,
-            element_offset := v3
-          } transition.from
-      massert b1
-      ok (cont iter1)
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 5:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 943:16-949:17
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop2_loop0
-  (iter : alloc.vec.into_iter.IntoIter
-  merc_lts.incoming_transitions.FromTransition)
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag) :
-  Result Unit
-  := do
-  loop
-    (fun iter1 =>
-      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop2_loop0.body
-      v v1 v2 v3 block_index iter1)
-    iter
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop body 4:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 941:12-950:13
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop_body, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop2.body
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (incoming_transitions : merc_lts.incoming_transitions.IncomingTransitions)
-  (iter : core.ops.range.Range Std.Usize) :
-  Result (ControlFlow (core.ops.range.Range Std.Usize) Unit)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none => ok (done ())
-  | some offset =>
-    let element ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-        (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag))
-        v offset
-    let v4 ←
-      merc_lts.incoming_transitions.IncomingTransitions.incoming_silent_transitions
-        incoming_transitions element
-    let iter2 ← alloc.vec.IntoIteratorVec.into_iter v4
-    merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop2_loop0
-      iter2 v v1 v2 v3 block_index
-    ok (cont iter1)
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 4:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 941:12-950:13
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop2
-  (iter : core.ops.range.Range Std.Usize)
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (incoming_transitions : merc_lts.incoming_transitions.IncomingTransitions) :
-  Result Unit
-  := do
-  loop
-    (fun iter1 =>
-      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop2.body
-      v v1 v2 v3 block_index incoming_transitions iter1)
-    iter
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop body 7:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 943:16-949:17
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop_body, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop3_loop0.body
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (iter : alloc.vec.into_iter.IntoIter
-  merc_lts.incoming_transitions.FromTransition) :
-  Result (ControlFlow (alloc.vec.into_iter.IntoIter
-    merc_lts.incoming_transitions.FromTransition) Unit)
-  := do
-  let (o, iter1) ← alloc.vec.into_iter.IteratorIntoIter.next iter
-  match o with
-  | none => ok (done ())
-  | some transition =>
-    let ti ←
-      merc_reduction.block_partition.BlockPartition.Insts.Merc_reductionPartitionPartition.block_number
-        {
-          elements := v,
-          blocks := v1,
-          element_to_block := v2,
-          element_offset := v3
-        } transition.from
-    let b ←
-      core.cmp.PartialEq.ne.trait_default
-        (merc_utilities.tagged_index.TagIndex.Insts.CoreCmpPartialEqTagIndex
-        merc_collections.indexed_partition.BlockTag core.cmp.PartialEqUsize) ti
-        block_index
-    if b
-    then ok (cont iter1)
-    else
-      let b1 ←
-        merc_reduction.block_partition.BlockPartition.is_element_marked
-          {
-            elements := v,
-            blocks := v1,
-            element_to_block := v2,
-            element_offset := v3
-          } transition.from
-      massert b1
-      ok (cont iter1)
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 7:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 943:16-949:17
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop3_loop0
-  (iter : alloc.vec.into_iter.IntoIter
-  merc_lts.incoming_transitions.FromTransition)
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag) :
-  Result Unit
-  := do
-  loop
-    (fun iter1 =>
-      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop3_loop0.body
-      v v1 v2 v3 block_index iter1)
-    iter
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop body 6:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 941:12-950:13
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop_body, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop3.body
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (incoming_transitions : merc_lts.incoming_transitions.IncomingTransitions)
-  (iter : core.ops.range.Range Std.Usize) :
-  Result (ControlFlow (core.ops.range.Range Std.Usize) Unit)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none => ok (done ())
-  | some offset =>
-    let element ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-        (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag))
-        v offset
-    let v4 ←
-      merc_lts.incoming_transitions.IncomingTransitions.incoming_silent_transitions
-        incoming_transitions element
-    let iter2 ← alloc.vec.IntoIteratorVec.into_iter v4
-    merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop3_loop0
-      iter2 v v1 v2 v3 block_index
-    ok (cont iter1)
-
-/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 6:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 941:12-950:13
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
-@[rust_loop, rust_fun
-  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
-def
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop3
-  (iter : core.ops.range.Range Std.Usize)
-  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_lts.lts.StateTag))
-  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
-  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
-  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
-  merc_collections.indexed_partition.BlockTag)
-  (incoming_transitions : merc_lts.incoming_transitions.IncomingTransitions) :
-  Result Unit
-  := do
-  loop
-    (fun iter1 =>
-      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop3.body
-      v v1 v2 v3 block_index incoming_transitions iter1)
-    iter
-
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop body 0:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 923:8-952:5
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 923:8-934:9
     Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
 @[rust_loop_body, rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
@@ -4220,7 +3757,7 @@ def
   (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
   merc_collections.indexed_partition.BlockTag)
   (incoming_transitions : merc_lts.incoming_transitions.IncomingTransitions)
-  (i : Std.Usize) (i1 : Std.Usize) (iter : core.ops.range.Range Std.Usize)
+  (i : Std.Usize) (iter : core.ops.range.Range Std.Usize)
   (self : merc_reduction.block_partition.BlockPartition) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
     merc_reduction.block_partition.BlockPartition)
@@ -4229,14 +3766,10 @@ def
   let (o, iter1) ←
     core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
   match o with
-  | none =>
-    let self1 ←
-      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0
-        { start := i, «end» := i1 } self block_index incoming_transitions
-    ok (done self1)
+  | none => ok (done self)
   | some offset =>
-    let i2 ← i1 - 1#usize
-    let it ← i2 - offset
+    let i1 ← i - 1#usize
+    let it ← i1 - offset
     let b ←
       alloc.vec.Vec.Insts.CoreOpsIndexIndexTagIndexU.index
         core.marker.CopyUsize (core.slice.index.SliceIndexUsizeSlice
@@ -4255,24 +3788,14 @@ def
             incoming_transitions ti
         let iter2 ← alloc.vec.IntoIteratorVec.into_iter v
         let self1 ←
-          merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop1
+          merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop0
             iter2 self block_index
         ok (cont (iter1, self1))
-      else
-        merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop2
-          { start := i, «end» := i1 } self.elements self.blocks
-          self.element_to_block self.element_offset block_index
-          incoming_transitions
-        ok (done self)
-    else
-      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0_loop3
-        { start := i, «end» := i1 } self.elements self.blocks
-        self.element_to_block self.element_offset block_index
-        incoming_transitions
-      ok (done self)
+      else ok (done self)
+    else ok (done self)
 
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 0:
-    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 923:8-952:5
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 923:8-934:9
     Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
 @[rust_loop, rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
@@ -4282,14 +3805,140 @@ def merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0
   (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
   merc_collections.indexed_partition.BlockTag)
   (incoming_transitions : merc_lts.incoming_transitions.IncomingTransitions)
-  (i : Std.Usize) (i1 : Std.Usize) :
+  (i : Std.Usize) :
   Result merc_reduction.block_partition.BlockPartition
   := do
   loop
     (fun (iter1, self1) =>
       merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0.body
-      block_index incoming_transitions i i1 iter1 self1)
+      block_index incoming_transitions i iter1 self1)
     (iter, self)
+
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop body 3:
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 943:16-949:17
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
+@[rust_loop_body, rust_fun
+  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
+def
+  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1_loop0.body
+  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_lts.lts.StateTag))
+  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
+  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
+  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag)
+  (iter : alloc.vec.into_iter.IntoIter
+  merc_lts.incoming_transitions.FromTransition) :
+  Result (ControlFlow (alloc.vec.into_iter.IntoIter
+    merc_lts.incoming_transitions.FromTransition) Unit)
+  := do
+  let (o, iter1) ← alloc.vec.into_iter.IteratorIntoIter.next iter
+  match o with
+  | none => ok (done ())
+  | some transition =>
+    let ti ←
+      merc_reduction.block_partition.BlockPartition.Insts.Merc_reductionPartitionPartition.block_number
+        {
+          elements := v,
+          blocks := v1,
+          element_to_block := v2,
+          element_offset := v3
+        } transition.from
+    let b ←
+      core.cmp.PartialEq.ne.trait_default
+        (merc_utilities.tagged_index.TagIndex.Insts.CoreCmpPartialEqTagIndex
+        merc_collections.indexed_partition.BlockTag core.cmp.PartialEqUsize) ti
+        block_index
+    if b
+    then ok (cont iter1)
+    else
+      let b1 ←
+        merc_reduction.block_partition.BlockPartition.is_element_marked
+          {
+            elements := v,
+            blocks := v1,
+            element_to_block := v2,
+            element_offset := v3
+          } transition.from
+      massert b1
+      ok (cont iter1)
+
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 3:
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 943:16-949:17
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
+@[rust_loop, rust_fun
+  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
+def
+  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1_loop0
+  (iter : alloc.vec.into_iter.IntoIter
+  merc_lts.incoming_transitions.FromTransition)
+  (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_lts.lts.StateTag))
+  (v1 : alloc.vec.Vec merc_reduction.block_partition.Block)
+  (v2 : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag)) (v3 : alloc.vec.Vec Std.Usize)
+  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag) :
+  Result Unit
+  := do
+  loop
+    (fun iter1 =>
+      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1_loop0.body
+      v v1 v2 v3 block_index iter1)
+    iter
+
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop body 2:
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 941:12-950:13
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
+@[rust_loop_body, rust_fun
+  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
+def
+  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1.body
+  (self : merc_reduction.block_partition.BlockPartition)
+  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag)
+  (incoming_transitions : merc_lts.incoming_transitions.IncomingTransitions)
+  (iter : core.ops.range.Range Std.Usize) :
+  Result (ControlFlow (core.ops.range.Range Std.Usize)
+    merc_reduction.block_partition.BlockPartition)
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done self)
+  | some offset =>
+    let element ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+        (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag))
+        self.elements offset
+    let v ←
+      merc_lts.incoming_transitions.IncomingTransitions.incoming_silent_transitions
+        incoming_transitions element
+    let iter2 ← alloc.vec.IntoIteratorVec.into_iter v
+    merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1_loop0
+      iter2 self.elements self.blocks self.element_to_block self.element_offset
+      block_index
+    ok (cont iter1)
+
+/-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]: loop 2:
+    Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 941:12-950:13
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure] -/
+@[rust_loop, rust_fun
+  "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure"]
+def merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1
+  (iter : core.ops.range.Range Std.Usize)
+  (self : merc_reduction.block_partition.BlockPartition)
+  (block_index : merc_utilities.tagged_index.TagIndex Std.Usize
+  merc_collections.indexed_partition.BlockTag)
+  (incoming_transitions : merc_lts.incoming_transitions.IncomingTransitions) :
+  Result merc_reduction.block_partition.BlockPartition
+  := do
+  loop
+    (fun iter1 =>
+      merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1.body
+      self block_index incoming_transitions iter1)
+    iter
 
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::mark_backward_closure]:
     Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 907:4-911:5
@@ -4308,9 +3957,13 @@ def merc_reduction.block_partition.BlockPartition.mark_backward_closure
       (core.slice.index.SliceIndexUsizeSlice
       merc_reduction.block_partition.Block) self.blocks block_index
   let span ← block.end - block.begin
-  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0
-    { start := 0#usize, «end» := span } self block_index incoming_transitions
-    block.marked_split block.end
+  let self1 ←
+    merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop0
+      { start := 0#usize, «end» := span } self block_index
+      incoming_transitions block.end
+  merc_reduction.block_partition.BlockPartition.mark_backward_closure_loop1
+    { start := block.marked_split, «end» := block.end } self1 block_index
+    incoming_transitions
 
 /-- [merc_reduction::block_partition::{impl core::default::Default for merc_reduction::block_partition::BlockPartitionBuilder}::default]:
     Source: '3rd-party/merc/crates/reduction/src/block_partition.rs', lines 1004:9-1004:16
@@ -4969,12 +4622,60 @@ def merc_reduction.quotient.quotient_build
     merc_ltsltsLTSInst.TransitionLabelInst ti2 states2 transition_labels1
     transition_to1 v
 
+/-- [merc_reduction::quotient::quotient_collect_transitions]: loop body 0:
+    Source: '3rd-party/merc/crates/reduction/src/quotient.rs', lines 111:4-113:5
+    Name pattern: [merc_reduction::quotient::quotient_collect_transitions] -/
+@[rust_loop_body, rust_fun
+  "merc_reduction::quotient::quotient_collect_transitions"]
+def merc_reduction.quotient.quotient_collect_transitions_loop0.body
+  (iter : core.ops.range.Range Std.Usize)
+  (outgoing : alloc.vec.Vec (alloc.vec.Vec
+  ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag) ×
+  (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag)))) :
+  Result (ControlFlow ((core.ops.range.Range Std.Usize) × (alloc.vec.Vec
+    (alloc.vec.Vec ((merc_utilities.tagged_index.TagIndex Std.Usize
+    merc_lts.lts.LabelTag) × (merc_utilities.tagged_index.TagIndex Std.Usize
+    merc_lts.lts.StateTag))))) (alloc.vec.Vec (alloc.vec.Vec
+    ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag) ×
+    (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag)))))
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done outgoing)
+  | some _ =>
+    let outgoing1 ←
+      alloc.vec.Vec.push outgoing (alloc.vec.Vec.new
+        ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag)
+        × (merc_utilities.tagged_index.TagIndex Std.Usize
+        merc_lts.lts.StateTag)))
+    ok (cont (iter1, outgoing1))
+
+/-- [merc_reduction::quotient::quotient_collect_transitions]: loop 0:
+    Source: '3rd-party/merc/crates/reduction/src/quotient.rs', lines 111:4-113:5
+    Name pattern: [merc_reduction::quotient::quotient_collect_transitions] -/
+@[rust_loop, rust_fun "merc_reduction::quotient::quotient_collect_transitions"]
+def merc_reduction.quotient.quotient_collect_transitions_loop0
+  (iter : core.ops.range.Range Std.Usize)
+  (outgoing : alloc.vec.Vec (alloc.vec.Vec
+  ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag) ×
+  (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag)))) :
+  Result (alloc.vec.Vec (alloc.vec.Vec ((merc_utilities.tagged_index.TagIndex
+    Std.Usize merc_lts.lts.LabelTag) × (merc_utilities.tagged_index.TagIndex
+    Std.Usize merc_lts.lts.StateTag))))
+  := do
+  loop
+    (fun (iter1, outgoing1) =>
+      merc_reduction.quotient.quotient_collect_transitions_loop0.body iter1
+      outgoing1)
+    (iter, outgoing)
+
 /-- [merc_reduction::quotient::quotient_collect_transitions]: loop body 2:
     Source: '3rd-party/merc/crates/reduction/src/quotient.rs', lines 116:8-129:9
     Name pattern: [merc_reduction::quotient::quotient_collect_transitions] -/
 @[rust_loop_body, rust_fun
   "merc_reduction::quotient::quotient_collect_transitions"]
-def merc_reduction.quotient.quotient_collect_transitions_loop0_loop0_loop0.body
+def merc_reduction.quotient.quotient_collect_transitions_loop1_loop0.body
   {L : Type _} {P : Type _} {Clause0_Label : Type _} (merc_ltsltsLTSInst :
   merc_lts.lts.LTS L Clause0_Label) (partitionPartitionInst :
   merc_reduction.partition.Partition P) (lts : L) (partition : P)
@@ -5281,7 +4982,7 @@ def merc_reduction.quotient.quotient_collect_transitions_loop0_loop0_loop0.body
     Source: '3rd-party/merc/crates/reduction/src/quotient.rs', lines 116:8-129:9
     Name pattern: [merc_reduction::quotient::quotient_collect_transitions] -/
 @[rust_loop, rust_fun "merc_reduction::quotient::quotient_collect_transitions"]
-def merc_reduction.quotient.quotient_collect_transitions_loop0_loop0_loop0
+def merc_reduction.quotient.quotient_collect_transitions_loop1_loop0
   {L : Type _} {P : Type _} {Clause0_Label : Type _} (merc_ltsltsLTSInst :
   merc_lts.lts.LTS L Clause0_Label) (partitionPartitionInst :
   merc_reduction.partition.Partition P)
@@ -5298,7 +4999,7 @@ def merc_reduction.quotient.quotient_collect_transitions_loop0_loop0_loop0
   := do
   loop
     (fun (iter1, outgoing1) =>
-      merc_reduction.quotient.quotient_collect_transitions_loop0_loop0_loop0.body
+      merc_reduction.quotient.quotient_collect_transitions_loop1_loop0.body
       merc_ltsltsLTSInst partitionPartitionInst lts partition
       eliminate_inert_taus eliminate_tau_loops state_index iter1 outgoing1)
     (iter, outgoing)
@@ -5308,7 +5009,7 @@ def merc_reduction.quotient.quotient_collect_transitions_loop0_loop0_loop0
     Name pattern: [merc_reduction::quotient::quotient_collect_transitions] -/
 @[rust_loop_body, rust_fun
   "merc_reduction::quotient::quotient_collect_transitions"]
-def merc_reduction.quotient.quotient_collect_transitions_loop0_loop0.body
+def merc_reduction.quotient.quotient_collect_transitions_loop1.body
   {L : Type _} {P : Type _} {Clause0_Label : Type _} (merc_ltsltsLTSInst :
   merc_lts.lts.LTS L Clause0_Label) (partitionPartitionInst :
   merc_reduction.partition.Partition P) (lts : L) (partition : P)
@@ -5333,7 +5034,7 @@ def merc_reduction.quotient.quotient_collect_transitions_loop0_loop0.body
     let v ← merc_ltsltsLTSInst.outgoing_transitions lts state_index
     let iter2 ← alloc.vec.IntoIteratorVec.into_iter v
     let outgoing1 ←
-      merc_reduction.quotient.quotient_collect_transitions_loop0_loop0_loop0
+      merc_reduction.quotient.quotient_collect_transitions_loop1_loop0
         merc_ltsltsLTSInst partitionPartitionInst iter2 lts partition
         eliminate_inert_taus eliminate_tau_loops outgoing state_index
     ok (cont (iter1, outgoing1))
@@ -5342,7 +5043,7 @@ def merc_reduction.quotient.quotient_collect_transitions_loop0_loop0.body
     Source: '3rd-party/merc/crates/reduction/src/quotient.rs', lines 115:4-130:5
     Name pattern: [merc_reduction::quotient::quotient_collect_transitions] -/
 @[rust_loop, rust_fun "merc_reduction::quotient::quotient_collect_transitions"]
-def merc_reduction.quotient.quotient_collect_transitions_loop0_loop0
+def merc_reduction.quotient.quotient_collect_transitions_loop1
   {L : Type _} {P : Type _} {Clause0_Label : Type _} (merc_ltsltsLTSInst :
   merc_lts.lts.LTS L Clause0_Label) (partitionPartitionInst :
   merc_reduction.partition.Partition P)
@@ -5358,71 +5059,7 @@ def merc_reduction.quotient.quotient_collect_transitions_loop0_loop0
   := do
   loop
     (fun (iter1, outgoing1) =>
-      merc_reduction.quotient.quotient_collect_transitions_loop0_loop0.body
-      merc_ltsltsLTSInst partitionPartitionInst lts partition
-      eliminate_inert_taus eliminate_tau_loops iter1 outgoing1)
-    (iter, outgoing)
-
-/-- [merc_reduction::quotient::quotient_collect_transitions]: loop body 0:
-    Source: '3rd-party/merc/crates/reduction/src/quotient.rs', lines 111:4-133:1
-    Name pattern: [merc_reduction::quotient::quotient_collect_transitions] -/
-@[rust_loop_body, rust_fun
-  "merc_reduction::quotient::quotient_collect_transitions"]
-def merc_reduction.quotient.quotient_collect_transitions_loop0.body
-  {L : Type _} {P : Type _} {Clause0_Label : Type _} (merc_ltsltsLTSInst :
-  merc_lts.lts.LTS L Clause0_Label) (partitionPartitionInst :
-  merc_reduction.partition.Partition P) (lts : L) (partition : P)
-  (eliminate_inert_taus : Bool) (eliminate_tau_loops : Bool)
-  (iter : core.ops.range.Range Std.Usize)
-  (outgoing : alloc.vec.Vec (alloc.vec.Vec
-  ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag) ×
-  (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag)))) :
-  Result (ControlFlow ((core.ops.range.Range Std.Usize) × (alloc.vec.Vec
-    (alloc.vec.Vec ((merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_lts.lts.LabelTag) × (merc_utilities.tagged_index.TagIndex Std.Usize
-    merc_lts.lts.StateTag))))) (alloc.vec.Vec (alloc.vec.Vec
-    ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag) ×
-    (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag)))))
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none =>
-    let v ← merc_ltsltsLTSInst.iter_states lts
-    let iter2 ← alloc.vec.IntoIteratorVec.into_iter v
-    let outgoing1 ←
-      merc_reduction.quotient.quotient_collect_transitions_loop0_loop0
-        merc_ltsltsLTSInst partitionPartitionInst iter2 lts partition
-        eliminate_inert_taus eliminate_tau_loops outgoing
-    ok (done outgoing1)
-  | some _ =>
-    let outgoing1 ←
-      alloc.vec.Vec.push outgoing (alloc.vec.Vec.new
-        ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag)
-        × (merc_utilities.tagged_index.TagIndex Std.Usize
-        merc_lts.lts.StateTag)))
-    ok (cont (iter1, outgoing1))
-
-/-- [merc_reduction::quotient::quotient_collect_transitions]: loop 0:
-    Source: '3rd-party/merc/crates/reduction/src/quotient.rs', lines 111:4-133:1
-    Name pattern: [merc_reduction::quotient::quotient_collect_transitions] -/
-@[rust_loop, rust_fun "merc_reduction::quotient::quotient_collect_transitions"]
-def merc_reduction.quotient.quotient_collect_transitions_loop0
-  {L : Type _} {P : Type _} {Clause0_Label : Type _} (merc_ltsltsLTSInst :
-  merc_lts.lts.LTS L Clause0_Label) (partitionPartitionInst :
-  merc_reduction.partition.Partition P) (iter : core.ops.range.Range Std.Usize)
-  (lts : L) (partition : P) (eliminate_inert_taus : Bool)
-  (eliminate_tau_loops : Bool)
-  (outgoing : alloc.vec.Vec (alloc.vec.Vec
-  ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag) ×
-  (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag)))) :
-  Result (alloc.vec.Vec (alloc.vec.Vec ((merc_utilities.tagged_index.TagIndex
-    Std.Usize merc_lts.lts.LabelTag) × (merc_utilities.tagged_index.TagIndex
-    Std.Usize merc_lts.lts.StateTag))))
-  := do
-  loop
-    (fun (iter1, outgoing1) =>
-      merc_reduction.quotient.quotient_collect_transitions_loop0.body
+      merc_reduction.quotient.quotient_collect_transitions_loop1.body
       merc_ltsltsLTSInst partitionPartitionInst lts partition
       eliminate_inert_taus eliminate_tau_loops iter1 outgoing1)
     (iter, outgoing)
@@ -5441,11 +5078,17 @@ def merc_reduction.quotient.quotient_collect_transitions
     Std.Usize merc_lts.lts.StateTag))))
   := do
   let i ← partitionPartitionInst.num_of_blocks partition
-  merc_reduction.quotient.quotient_collect_transitions_loop0 merc_ltsltsLTSInst
-    partitionPartitionInst { start := 0#usize, «end» := i } lts partition
-    eliminate_inert_taus eliminate_tau_loops (alloc.vec.Vec.new (alloc.vec.Vec
-    ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag) ×
-    (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag))))
+  let outgoing ←
+    merc_reduction.quotient.quotient_collect_transitions_loop0
+      { start := 0#usize, «end» := i } (alloc.vec.Vec.new (alloc.vec.Vec
+      ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag)
+      × (merc_utilities.tagged_index.TagIndex Std.Usize
+      merc_lts.lts.StateTag))))
+  let v ← merc_ltsltsLTSInst.iter_states lts
+  let iter ← alloc.vec.IntoIteratorVec.into_iter v
+  merc_reduction.quotient.quotient_collect_transitions_loop1 merc_ltsltsLTSInst
+    partitionPartitionInst iter lts partition eliminate_inert_taus
+    eliminate_tau_loops outgoing
 
 /-- [merc_reduction::quotient::quotient_lts_naive]:
     Source: '3rd-party/merc/crates/reduction/src/quotient.rs', lines 91:0-96:39
@@ -5930,9 +5573,9 @@ def merc_reduction.scc_decomposition.tau_scc_decomposition_iterative
   let n ← merc_ltsltsLTSInst.num_of_states lts
   let ip ← merc_collections.indexed_partition.IndexedPartition.new n
   let v ←
-    alloc.vec.from_elem core.clone.CloneUsize
+    alloc.vec.from_elem_global core.clone.CloneUsize
       merc_reduction.scc_decomposition.SCC_UNVISITED n
-  let v1 ← alloc.vec.from_elem core.clone.CloneBool false n
+  let v1 ← alloc.vec.from_elem_global core.clone.CloneBool false n
   let ctx ←
     merc_reduction.scc_decomposition.scc_visit_roots merc_ltsltsLTSInst lts
       {
@@ -6018,7 +5661,7 @@ def merc_reduction.sort_topological.order_to_permutation
     merc_utilities.tagged_index.TagIndex.new merc_lts.lts.StateTag 0#usize
   let i := Slice.len order
   let reorder ←
-    alloc.vec.from_elem
+    alloc.vec.from_elem_global
       (merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone
       merc_lts.lts.StateTag core.clone.CloneUsize) ti i
   let i1 := Slice.len order
@@ -8962,7 +8605,7 @@ def merc_reduction.signatures.branching_bisim_signature
   := do
   let builder1 ← alloc.vec.Vec.clear alloc.alloc.Global builder
   let visited1 ← std.collections.hash.set.HashSet.clear visited
-  let b ← alloc.vec.Vec.is_empty alloc.alloc.Global stack
+  let b ← alloc.vec.Vec.is_empty stack
   massert b
   let stack1 ← alloc.vec.Vec.push stack state_index
   let (builder2, visited2, stack2) ←

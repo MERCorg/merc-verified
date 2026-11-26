@@ -21,13 +21,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open verified
 
-/-- [core::borrow::{impl core::borrow::Borrow<T> for T}::borrow]:
-    Source: '/rustc/library/core/src/borrow.rs', lines 214:4-214:26
-    Name pattern: [core::borrow::{core::borrow::Borrow<@T, @T>}::borrow]
-    Visibility: public -/
-@[rust_fun "core::borrow::{core::borrow::Borrow<@T, @T>}::borrow"]
-axiom core.borrow.Borrow.Blanket.borrow {T : Type _} : T → Result T
-
 /-- [core::hash::impls::{impl core::hash::Hash for usize}::hash]:
     Source: '/rustc/library/core/src/hash/mod.rs', lines 813:16-813:56; this code is generated from a macro invocation at: '/rustc/library/core/src/hash/mod.rs', lines 831:4-844:5
     Name pattern: [core::hash::impls::{core::hash::Hash<usize>}::hash]
@@ -47,7 +40,7 @@ axiom Pair.Insts.CoreHashHash.hash
   (T × B) → S → Result S
 
 /-- [core::slice::{[T]}::sort_unstable]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 3150:4-3152:15
+    Source: '/rustc/library/core/src/slice/mod.rs', lines 3164:4-3166:15
     Name pattern: [core::slice::{[@T]}::sort_unstable]
     Visibility: public -/
 @[rust_fun "core::slice::{[@T]}::sort_unstable"]
@@ -55,7 +48,7 @@ axiom core.slice.Slice.sort_unstable
   {T : Type _} (cmpOrdInst : core.cmp.Ord T) : Slice T → Result (Slice T)
 
 /-- [core::tuple::{impl core::cmp::Ord for (U, T)}::cmp]:
-    Source: '/rustc/library/core/src/tuple.rs', lines 114:16-114:60; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 238:0-238:37
+    Source: '/rustc/library/core/src/tuple.rs', lines 106:16-106:60; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 231:0-231:37
     Name pattern: [core::tuple::{core::cmp::Ord<(@U, @T)>}::cmp]
     Visibility: public -/
 @[rust_fun "core::tuple::{core::cmp::Ord<(@U, @T)>}::cmp"]
@@ -65,7 +58,7 @@ axiom Pair.Insts.CoreCmpOrd.cmp
   (U × T) → (U × T) → Result Ordering
 
 /-- [core::tuple::{impl core::cmp::PartialOrd<(U, T)> for (U, T)}::partial_cmp]:
-    Source: '/rustc/library/core/src/tuple.rs', lines 69:16-69:76; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 238:0-238:37
+    Source: '/rustc/library/core/src/tuple.rs', lines 69:16-69:76; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 231:0-231:37
     Name pattern: [core::tuple::{core::cmp::PartialOrd<(@U, @T), (@U, @T)>}::partial_cmp]
     Visibility: public -/
 @[rust_fun
@@ -76,7 +69,7 @@ axiom Pair.Insts.CoreCmpPartialOrdPair.partial_cmp
   (U × T) → (U × T) → Result (Option Ordering)
 
 /-- [core::tuple::{impl core::cmp::PartialEq<(U, T)> for (U, T)}::ne]:
-    Source: '/rustc/library/core/src/tuple.rs', lines 34:16-34:55; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 238:0-238:37
+    Source: '/rustc/library/core/src/tuple.rs', lines 34:16-34:55; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 231:0-231:37
     Name pattern: [core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::ne]
     Visibility: public -/
 @[rust_fun "core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::ne"]
@@ -86,7 +79,7 @@ axiom Pair.Insts.CoreCmpPartialEqPair.ne
   (U × T) → (U × T) → Result Bool
 
 /-- [core::tuple::{impl core::cmp::PartialEq<(U, T)> for (U, T)}::eq]:
-    Source: '/rustc/library/core/src/tuple.rs', lines 30:16-30:55; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 238:0-238:37
+    Source: '/rustc/library/core/src/tuple.rs', lines 30:16-30:55; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 231:0-231:37
     Name pattern: [core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::eq]
     Visibility: public -/
 @[rust_fun "core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::eq"]
@@ -173,7 +166,7 @@ axiom std.collections.hash.set.HashSet.insert
     (std.collections.hash.set.HashSet T S A))
 
 /-- [alloc::vec::{alloc::vec::Vec<T>}::pop]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2901:4-2901:38
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2927:4-2927:38
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::pop]
     Visibility: public -/
 @[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::pop"]
@@ -182,23 +175,15 @@ axiom alloc.vec.Vec.pop
   alloc.vec.Vec T → Result ((Option T) × (alloc.vec.Vec T))
 
 /-- [alloc::vec::{alloc::vec::Vec<T>}::clear]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3103:4-3103:27
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3133:4-3133:27
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::clear]
     Visibility: public -/
 @[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::clear"]
 axiom alloc.vec.Vec.clear
   {T : Type _} (A : Type _) : alloc.vec.Vec T → Result (alloc.vec.Vec T)
 
-/-- [alloc::vec::{alloc::vec::Vec<T>}::is_empty]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3160:4-3160:40
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::is_empty]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::is_empty"]
-axiom alloc.vec.Vec.is_empty
-  {T : Type _} (A : Type _) : alloc.vec.Vec T → Result Bool
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::resize_with]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3255:4-3257:24
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3286:4-3288:24
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::resize_with]
     Visibility: public -/
 @[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::resize_with"]
@@ -208,7 +193,7 @@ axiom alloc.vec.Vec.resize_with
   alloc.vec.Vec T → Std.Usize → F → Result (alloc.vec.Vec T)
 
 /-- [alloc::vec::{alloc::vec::Vec<T>}::dedup]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3802:4-3802:27
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3863:4-3863:27
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::dedup]
     Visibility: public -/
 @[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::dedup"]
@@ -217,7 +202,7 @@ axiom alloc.vec.Vec.dedup
   alloc.vec.Vec T → Result (alloc.vec.Vec T)
 
 /-- [alloc::vec::{impl core::hash::Hash for alloc::vec::Vec<T>}::hash]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3965:4-3965:44
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4162:4-4162:44
     Name pattern: [alloc::vec::{core::hash::Hash<alloc::vec::Vec<@T>>}::hash]
     Visibility: public -/
 @[rust_fun "alloc::vec::{core::hash::Hash<alloc::vec::Vec<@T>>}::hash"]
@@ -227,7 +212,7 @@ axiom alloc.vec.Vec.Insts.CoreHashHash.hash
   alloc.vec.Vec T → H → Result H
 
 /-- [alloc::vec::{impl core::iter::traits::collect::Extend<T> for alloc::vec::Vec<T>}::extend]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4107:4-4107:60
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4304:4-4304:60
     Name pattern: [alloc::vec::{core::iter::traits::collect::Extend<alloc::vec::Vec<@T>, @T>}::extend]
     Visibility: public -/
 @[rust_fun
@@ -239,7 +224,7 @@ axiom alloc.vec.Vec.Insts.CoreIterTraitsCollectExtend.extend
   alloc.vec.Vec T → I → Result (alloc.vec.Vec T)
 
 /-- [alloc::vec::{impl core::default::Default for alloc::vec::Vec<T>}::default]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4417:4-4417:26
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4616:4-4616:26
     Name pattern: [alloc::vec::{core::default::Default<alloc::vec::Vec<@T>>}::default]
     Visibility: public -/
 @[rust_fun

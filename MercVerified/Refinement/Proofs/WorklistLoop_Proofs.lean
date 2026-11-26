@@ -956,7 +956,7 @@ private theorem internBuildHasher_total : verified.core.hash.BuildHasher.IsTotal
 private lemma strong_intern_signature_found (id : InternMap) (kts : alloc.vec.Vec SigKey)
     (sb : SigKey) (idx : BT)
     (hget : std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-      internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+      internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
       internEqInst id sb = ok (some (sb, idx))) :
     verified.merc_reduction.signature_refinement.strong_intern_signature id kts sb
       = ok (idx, id, kts) := by
@@ -969,7 +969,7 @@ private lemma strong_intern_signature_found (id : InternMap) (kts : alloc.vec.Ve
 private lemma strong_intern_signature_found' (id : InternMap) (kts : alloc.vec.Vec SigKey)
     (sb k : SigKey) (idx : BT)
     (hget : std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-      internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+      internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
       internEqInst id sb = ok (some (k, idx))) :
     verified.merc_reduction.signature_refinement.strong_intern_signature id kts sb
       = ok (idx, id, kts) := by
@@ -983,7 +983,7 @@ private lemma strong_intern_signature_found' (id : InternMap) (kts : alloc.vec.V
 private lemma strong_intern_signature_absent (id : InternMap) (kts : alloc.vec.Vec SigKey)
     (sb : SigKey)
     (hget : std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-      internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+      internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
       internEqInst id sb = ok none)
     (hlen : kts.val.length < Usize.max) :
     ∃ id' : InternMap, ∃ kts' : alloc.vec.Vec SigKey,
@@ -991,7 +991,7 @@ private lemma strong_intern_signature_absent (id : InternMap) (kts : alloc.vec.V
         ok (({ index := alloc.vec.Vec.len kts, marker := () } : BT), id', kts') ∧
       kts'.val = kts.val ++ [sb] ∧
       std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-        internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+        internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
         internEqInst id' sb = ok (some (sb, ({ index := alloc.vec.Vec.len kts, marker := () } : BT))) ∧
       (∀ P : BT → Prop,
         std.collections.hash.map.HashMap.AllValues internEqInst internHashInst internBuildHasher id P →
@@ -999,10 +999,10 @@ private lemma strong_intern_signature_absent (id : InternMap) (kts : alloc.vec.V
         std.collections.hash.map.HashMap.AllValues internEqInst internHashInst internBuildHasher id' P) ∧
       (∀ q : SigKey, internEqInst.partialEqInst.eq sb q = ok false →
         std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-          internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+          internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
           internEqInst id' q =
         std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-          internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+          internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
           internEqInst id q) := by
   unfold verified.merc_reduction.signature_refinement.strong_intern_signature
   rw [hget]
@@ -1034,10 +1034,10 @@ private lemma strong_intern_signature_absent (id : InternMap) (kts : alloc.vec.V
   subst hid12
   have hother : ∀ q : SigKey, internEqInst.partialEqInst.eq sb q = ok false →
       std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-        internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+        internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
         internEqInst id2 q =
       std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-        internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+        internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
         internEqInst id q := by
     intro q hq
     obtain ⟨old, m', hins', hget'⟩ := std.collections.hash.map.HashMap.insert_get_key_value_other
@@ -1068,10 +1068,10 @@ private lemma strong_intern_signature_total (id : InternMap) (kts : alloc.vec.Ve
     (sb : SigKey) :
     (∃ idx : BT,
       std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-        internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+        internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
         internEqInst id sb = ok (some (sb, idx))) ∨
       (std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-        internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+        internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
         internEqInst id sb = ok none ∧ kts.val.length < Usize.max) →
       ∃ index : BT, ∃ id1 : InternMap, ∃ kts1 : alloc.vec.Vec SigKey,
         verified.merc_reduction.signature_refinement.strong_intern_signature id kts sb =
@@ -1652,10 +1652,10 @@ private theorem loopElementOk_of_reach {L : Type} {Label : Type}
     (hintern : ∀ (id : InternMap) (kts : VecTy SigKey) (sb : SigKey),
         (∃ idx : BT,
           std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-            internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+            internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
             internEqInst id sb = ok (some (sb, idx))) ∨
         (std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-          internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst
+          internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst
           internEqInst id sb = ok none ∧ kts.val.length < Usize.max))
     (hbt : ∀ b : BT, b.index.val < Usize.max)
     (hcnt : ∀ (bs : VecTy Sz) (i : Nat) (hi : i < bs.val.length),

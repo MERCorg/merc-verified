@@ -889,7 +889,7 @@ private theorem invert_permutation_spec (perm : Slice (TagIndex Std.Usize StateT
   have hnew0 : verified.merc_utilities.tagged_index.TagIndex.new StateTag 0#usize =
       ok ({ index := 0#usize, marker := () } : TagIndex Std.Usize StateTag) := by simp
   obtain ⟨inverse, hinv, hres⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
-    ⟨_, rfl, alloc.vec.from_elem_spec (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone StateTag core.clone.CloneUsize) ({ index := 0#usize, marker := () } : TagIndex Std.Usize StateTag) (Slice.len perm) (hcl _)⟩
+    ⟨_, rfl, alloc.vec.from_elem_global_spec (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone StateTag core.clone.CloneUsize) ({ index := 0#usize, marker := () } : TagIndex Std.Usize StateTag) (Slice.len perm) (hcl _)⟩
   cases inverse <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hres
   rename_i inverse
   obtain ⟨hinvv, _⟩ := hres

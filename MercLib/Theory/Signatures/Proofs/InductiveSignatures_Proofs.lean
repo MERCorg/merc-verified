@@ -175,7 +175,7 @@ private def brSetoid [Cslib.HasTau Label] (lts : Cslib.LTS State Label) : Setoid
 the existential is rephrased as `∃ p : Subtype …` so that the recursive call to `sigFn` (with
 its required `lts.Tr` proof) is well-typed inside the predicate. The two existentials are
 propositionally equivalent — see `buildSig_eq_Sig` below. -/
-private def sigStep [Cslib.HasTau Label] (lts : Cslib.LTS State Label)
+private noncomputable def sigStep [Cslib.HasTau Label] (lts : Cslib.LTS State Label)
     {Block : Type _} (partition : State → Block)
     (s : State) (ih : ∀ s', lts.Tr s Cslib.HasTau.τ s' → Set (Label × (Block ⊕ Block))) :
     Set (Label × (Block ⊕ Block)) :=

@@ -980,7 +980,7 @@ private theorem branching_process_marked_elements_dense {L Label : Type} (LTSIns
       ((e2bAt p x.index.val = b ∧ IsMarked p x.index.val) ↔ x ∈ olds.val))
     (id : InternMap)
     (hid : ∀ q, std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-      internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst internEqInst id q
+      internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst internEqInst id q
         = ok none)
     (kts : VecTy SigKey) (hkts : kts.val = []) (sigb : SigKey) (spb : BlockPartitionBuilder)
     (stk : VecTy BT) (hstk : stk.val.length = nU.val)

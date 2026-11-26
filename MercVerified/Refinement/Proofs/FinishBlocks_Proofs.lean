@@ -63,13 +63,7 @@ private theorem new_unmarked_ok (bg e : Std.Usize) (h : bg.val < e.val) :
     the block has an unmarked part: the old block keeps the unmarked part, class `0` becomes a new
     block. -/
 private theorem finish0_step_first_unmarked
-    (deref_mut_back : Slice Std.Usize → alloc.vec.Vec Std.Usize)
-    (iter_mut_back : core.slice.iter.IterMut Std.Usize → Slice Std.Usize)
-    (E : alloc.vec.Vec (TagIndex Std.Usize StateTag))
-    (B : alloc.vec.Vec (TagIndex Std.Usize BlockTag)) (O : alloc.vec.Vec Std.Usize)
     (block_index : TagIndex Std.Usize BlockTag)
-    (idxv : alloc.vec.Vec (TagIndex Std.Usize BlockTag))
-    (old : alloc.vec.Vec (TagIndex Std.Usize StateTag)) (end_of_blocks new_block_index : Std.Usize)
     (S : Slice Std.Usize) (m : Nat)
     (back : core.slice.iter.IterMut Std.Usize → core.slice.iter.IterMut Std.Usize)
     (v5 : alloc.vec.Vec Block) (block : Block)
@@ -84,8 +78,7 @@ private theorem finish0_step_first_unmarked
       v6.val = v5.val.set block_index.index.val (unmRec block.begin block.marked_split) ++
         [unmRec block.marked_split i1] ∧
       verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
-        deref_mut_back iter_mut_back E B O block_index idxv old end_of_blocks new_block_index
-        ({ slice := S, i := m } : core.slice.iter.IterMut Std.Usize) back v5 block 0#usize
+        block_index ({ slice := S, i := m } : core.slice.iter.IterMut Std.Usize) back v5 block 0#usize
       = ok (cont ({ slice := S, i := m + 1 },
           fun im => back { im with slice := im.slice.setAtNat m block.marked_split },
           v6, block, i1)) := by
@@ -127,13 +120,7 @@ private theorem finish0_step_first_unmarked
 
 /-- First class, block without an unmarked part: the old block itself becomes class `0`'s block. -/
 private theorem finish0_step_first_plain
-    (deref_mut_back : Slice Std.Usize → alloc.vec.Vec Std.Usize)
-    (iter_mut_back : core.slice.iter.IterMut Std.Usize → Slice Std.Usize)
-    (E : alloc.vec.Vec (TagIndex Std.Usize StateTag))
-    (B : alloc.vec.Vec (TagIndex Std.Usize BlockTag)) (O : alloc.vec.Vec Std.Usize)
     (block_index : TagIndex Std.Usize BlockTag)
-    (idxv : alloc.vec.Vec (TagIndex Std.Usize BlockTag))
-    (old : alloc.vec.Vec (TagIndex Std.Usize StateTag)) (end_of_blocks new_block_index : Std.Usize)
     (S : Slice Std.Usize) (m : Nat)
     (back : core.slice.iter.IterMut Std.Usize → core.slice.iter.IterMut Std.Usize)
     (v5 : alloc.vec.Vec Block) (block : Block)
@@ -146,8 +133,7 @@ private theorem finish0_step_first_plain
       i1.val = block.begin.val + (S.val[m]'hm).val ∧
       v6.val = v5.val.set block_index.index.val (unmRec block.begin i1) ∧
       verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
-        deref_mut_back iter_mut_back E B O block_index idxv old end_of_blocks new_block_index
-        ({ slice := S, i := m } : core.slice.iter.IterMut Std.Usize) back v5 block 0#usize
+        block_index ({ slice := S, i := m } : core.slice.iter.IterMut Std.Usize) back v5 block 0#usize
       = ok (cont ({ slice := S, i := m + 1 },
           fun im => back { im with slice := im.slice.setAtNat m block.begin },
           v6, block, i1)) := by
@@ -181,13 +167,7 @@ private theorem finish0_step_first_plain
 
 /-- Later classes: a fresh block `[current, current + size)` is appended. -/
 private theorem finish0_step_later
-    (deref_mut_back : Slice Std.Usize → alloc.vec.Vec Std.Usize)
-    (iter_mut_back : core.slice.iter.IterMut Std.Usize → Slice Std.Usize)
-    (E : alloc.vec.Vec (TagIndex Std.Usize StateTag))
-    (B : alloc.vec.Vec (TagIndex Std.Usize BlockTag)) (O : alloc.vec.Vec Std.Usize)
     (block_index : TagIndex Std.Usize BlockTag)
-    (idxv : alloc.vec.Vec (TagIndex Std.Usize BlockTag))
-    (old : alloc.vec.Vec (TagIndex Std.Usize StateTag)) (end_of_blocks new_block_index : Std.Usize)
     (S : Slice Std.Usize) (m : Nat)
     (back : core.slice.iter.IterMut Std.Usize → core.slice.iter.IterMut Std.Usize)
     (v5 : alloc.vec.Vec Block) (block : Block)
@@ -199,8 +179,7 @@ private theorem finish0_step_later
       i1.val = current.val + (S.val[m]'hm).val ∧
       v6.val = v5.val ++ [unmRec current i1] ∧
       verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
-        deref_mut_back iter_mut_back E B O block_index idxv old end_of_blocks new_block_index
-        ({ slice := S, i := m } : core.slice.iter.IterMut Std.Usize) back v5 block current
+        block_index ({ slice := S, i := m } : core.slice.iter.IterMut Std.Usize) back v5 block current
       = ok (cont ({ slice := S, i := m + 1 },
           fun im => back { im with slice := im.slice.setAtNat m current },
           v6, block, i1)) := by
@@ -353,13 +332,7 @@ private theorem blkSeq_succ (blocks : List Block) (b : Nat) (u : Bool) (block : 
   rw [this]; simp
 
 private theorem loop0_inv_step
-    (deref_mut_back : Slice Std.Usize → alloc.vec.Vec Std.Usize)
-    (iter_mut_back : core.slice.iter.IterMut Std.Usize → Slice Std.Usize)
-    (E : alloc.vec.Vec (TagIndex Std.Usize StateTag))
-    (B : alloc.vec.Vec (TagIndex Std.Usize BlockTag)) (O : alloc.vec.Vec Std.Usize)
     (block_index : TagIndex Std.Usize BlockTag)
-    (idxv : alloc.vec.Vec (TagIndex Std.Usize BlockTag))
-    (old : alloc.vec.Vec (TagIndex Std.Usize StateTag)) (eob nbiU : Std.Usize)
     (S : Slice Std.Usize) (block : Block)
     (hblock : merc_reduction.block_partition.Block.WellFormed block)
     (ms : Nat) (szs : List Nat) (blocks : List Block)
@@ -376,8 +349,7 @@ private theorem loop0_inv_step
     (m : Nat) (hm : m < K) (x : Lp0State)
     (hI : Loop0Inv S block ms szs blocks b u K m x) :
     ∃ x', verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
-        deref_mut_back iter_mut_back E B O block_index idxv old eob nbiU x.1 x.2.1 x.2.2.1
-        x.2.2.2.1 x.2.2.2.2 = ok (cont x') ∧
+        block_index x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 = ok (cont x') ∧
       Loop0Inv S block ms szs blocks b u K (m + 1) x' := by
   rcases x with ⟨iter, back, v5, bl, cur⟩
   obtain ⟨vals, h1, h2, h3, h4, h5, h6, h7, h8⟩ := hI
@@ -415,8 +387,7 @@ private theorem loop0_inv_step
     subst hv0
     by_cases hun : block.begin.val < block.marked_split.val
     · have hu1 : u = true := by rw [hu]; simp [hun]
-      obtain ⟨i1, v6, hi1, hv6, hbody⟩ := finish0_step_first_unmarked deref_mut_back iter_mut_back E B
-        O block_index idxv old eob nbiU S 0 back v5 block hblock hSm hpos hb' hun hadd
+      obtain ⟨i1, v6, hi1, hv6, hbody⟩ := finish0_step_first_unmarked block_index S 0 back v5 block hblock hSm hpos hb' hun hadd
         (by rw [hlenv5]; simp; omega)
       refine ⟨_, hbody, [block.marked_split], rfl, by omega, ?_, rfl, ?_, by simp, ?_, ?_⟩
       · show v6.val = _
@@ -432,8 +403,7 @@ private theorem loop0_inv_step
       · exact back_step back [] 0 block.marked_split rfl h8
     · have hu0 : u = false := by rw [hu]; simp [hun]
       have hbg : block.begin.val = ms := by omega
-      obtain ⟨i1, v6, hi1, hv6, hbody⟩ := finish0_step_first_plain deref_mut_back iter_mut_back E B O
-        block_index idxv old eob nbiU S 0 back v5 block hblock hSm hpos hb' hun (by
+      obtain ⟨i1, v6, hi1, hv6, hbody⟩ := finish0_step_first_plain block_index S 0 back v5 block hblock hSm hpos hb' hun (by
           rw [hbg]; rw [hms] at hadd; exact hadd)
       refine ⟨_, hbody, [block.begin], rfl, by omega, ?_, rfl, ?_, by simp, ?_, ?_⟩
       · show v6.val = _
@@ -459,8 +429,7 @@ private theorem loop0_inv_step
     have hadd : cur.val + (S.val[m]'hSm).val ≤ Usize.max := by
       have := hcumle (m + 1) (by omega); rw [hcm] at this
       rw [h5, ite_eq_right hm0]; exact this
-    obtain ⟨i1, v6, hi1, hv6, hbody⟩ := finish0_step_later deref_mut_back iter_mut_back E B O
-      block_index idxv old eob nbiU S m back v5 block hSm hpos cur hcur hadd
+    obtain ⟨i1, v6, hi1, hv6, hbody⟩ := finish0_step_later block_index S m back v5 block hSm hpos cur hcur hadd
       (by rw [hlenv5, ite_eq_right hm0]; omega)
     refine ⟨_, hbody, vals ++ [cur], rfl, by omega, ?_, rfl, ?_, by simp [h6], ?_, ?_⟩
     · show v6.val = _
@@ -517,8 +486,38 @@ private def FinishSem (n : Nat) (p : BlockPartition) (b : TagIndex Std.Usize Blo
     (∀ s, s < n → (∀ t, t < cls.length → (old.getD t zST).index.val ≠ s) →
       e2bAt p3 s = swapIdx b.index.val mx (e2bAt p s) ∧ offAt p3 s = offAt p s)
 
-/-- The exhausted-iterator branch of `finish_partition_marked_loop0.body`: scatter the marked
-    elements, pick and swap the largest piece, and return the new block indices. -/
+/-- The part of `finish_partition_marked` after its block-creation loop
+    (`finish_partition_marked_loop0`): scatter the marked elements
+    (`finish_partition_marked_loop1`), pick and swap the largest piece, and check consistency. It
+    mirrors the generated code (so that `finish_unfold` holds by `rfl`), with the slice write-back
+    closures and the construction `mk` of the returned builder as parameters. -/
+private noncomputable def finishTail {β : Type} (mk : alloc.vec.Vec Std.Usize → β)
+    (deref_mut_back : Slice Std.Usize → alloc.vec.Vec Std.Usize)
+    (iter_mut_back : core.slice.iter.IterMut Std.Usize → Slice Std.Usize) (p : BlockPartition)
+    (b : TagIndex Std.Usize BlockTag) (idxv : alloc.vec.Vec (TagIndex Std.Usize BlockTag))
+    (old : alloc.vec.Vec (TagIndex Std.Usize StateTag)) (eob nbiU : Std.Usize) :
+    alloc.vec.Vec Block × Block × core.slice.iter.IterMut Std.Usize →
+      Result (alloc.vec.Vec (TagIndex Std.Usize BlockTag) × BlockPartition × β)
+  | (v, block1, back) => do
+    let s1 := iter_mut_back back
+    let block_offsets := deref_mut_back s1
+    let s2 := alloc.vec.Vec.deref idxv
+    let i ← core.slice.Slice.iter s2
+    let iter1 ← core.iter.traits.iterator.Iterator.enumerate.trait_default
+      (core.iter.traits.iterator.IteratorSliceIter (TagIndex Std.Usize BlockTag)) i
+    let (v1, v2, v3, block_offsets1) ←
+      verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop1
+        iter1 p.elements p.element_to_block p.element_offset b old block1 nbiU block_offsets
+    let (max_block_index, new_block_indices) ←
+      verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap
+        { elements := v1, blocks := v, element_to_block := v2, element_offset := v3 } b eob
+    let self1 ← verified.merc_reduction.block_partition.BlockPartition.swap_blocks
+        { elements := v1, blocks := v, element_to_block := v2, element_offset := v3 } b
+        max_block_index
+    let _ ← merc_reduction.block_partition.BlockPartition.assert_consistent self1
+    ok (new_block_indices, self1, mk block_offsets1)
+
+/-- `finishTail` on the state the block-creation loop leaves behind. -/
 private theorem finish0_tail
     {n : Nat} {p : BlockPartition} (hp : PartInv n p)
     (b : TagIndex Std.Usize BlockTag) (hb : b.index.val < p.blocks.val.length)
@@ -537,6 +536,7 @@ private theorem finish0_tail
     (hNK : p.blocks.val.length + K ≤ Usize.max)
     (eob nbiU : Std.Usize) (heob : eob.val = p.blocks.val.length)
     (hnbi : nbiU.val = if u then p.blocks.val.length else p.blocks.val.length - 1)
+    {β : Type} (mk : alloc.vec.Vec Std.Usize → β)
     (deref_mut_back : Slice Std.Usize → alloc.vec.Vec Std.Usize)
     (iter_mut_back : core.slice.iter.IterMut Std.Usize → Slice Std.Usize)
     (hdm : ∀ s, deref_mut_back s = ({ slice := s } : alloc.vec.Vec Std.Usize))
@@ -550,10 +550,9 @@ private theorem finish0_tail
         blkAt p b.index.val, cur)) :
     ∃ (nbi : alloc.vec.Vec (TagIndex Std.Usize BlockTag)) (p3 : BlockPartition)
       (bo1 : alloc.vec.Vec Std.Usize),
-      verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
-        deref_mut_back iter_mut_back p.elements p.element_to_block p.element_offset b idxv old eob nbiU
-        ({ slice := S, i := K } : core.slice.iter.IterMut Std.Usize) back v5 (blkAt p b.index.val) cur
-      = ok (done (nbi, p3, bo1)) ∧
+      finishTail mk deref_mut_back iter_mut_back p b idxv old eob nbiU
+        (v5, blkAt p b.index.val, back ({ slice := S, i := K } : core.slice.iter.IterMut Std.Usize))
+      = ok (nbi, p3, mk bo1) ∧
       PartInv n p3 ∧ p3.blocks.val.length = p.blocks.val.length + (K - firstNew u) ∧
       nbi.val = b :: (List.range' p.blocks.val.length (K - firstNew u)).map uTag ∧
       (∀ j, j < p.blocks.val.length → j ≠ b.index.val → blkAt p3 j = blkAt p j) ∧
@@ -573,8 +572,8 @@ private theorem finish0_tail
   have hback : (back ({ slice := S, i := K } : core.slice.iter.IterMut Std.Usize)).slice.val = vals := by
     have := (h8 ({ slice := S, i := K } : core.slice.iter.IterMut Std.Usize) (by simp; omega)).1
     rw [this]; simp [hSlen]
-  unfold verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
-  simp [hnextnone, him, hdm, core.iter.traits.iterator.Iterator.enumerate.trait_default,
+  unfold finishTail
+  simp [him, hdm, core.iter.traits.iterator.Iterator.enumerate.trait_default,
     core.iter.traits.iterator.Iterator.enumerate.default, core.slice.Slice.iter,
     alloc.vec.Vec.deref]
   -- facts about the block being split
@@ -733,34 +732,34 @@ private def FinishPost (n : Nat) (p : BlockPartition) (b : TagIndex Std.Usize Bl
     (blkAt y.2.1 j).marked_split.val = (blkAt y.2.1 j).«end».val) ∧
   FinishSem n p b K u cls old y.2.1
 
+/-- What the block-creation loop returns: the loop invariant after all `K` classes, with the
+    loop's result `(blocks, block, iterator)` read off the final state. -/
+private def Loop0Post (S : Slice Std.Usize) (block : Block) (ms : Nat) (szs : List Nat)
+    (blocks : List Block) (b : Nat) (u : Bool) (K : Nat)
+    (y : alloc.vec.Vec Block × Block × core.slice.iter.IterMut Std.Usize) : Prop :=
+  ∃ (back : core.slice.iter.IterMut Std.Usize → core.slice.iter.IterMut Std.Usize) (cur : Std.Usize),
+    Loop0Inv S block ms szs blocks b u K K
+      (({ slice := S, i := K } : core.slice.iter.IterMut Std.Usize), back, y.1, block, cur) ∧
+    y.2.1 = block ∧ y.2.2 = back ({ slice := S, i := K } : core.slice.iter.IterMut Std.Usize)
+
 /-- The block-creation loop of `finish_partition_marked` as a whole. -/
 private theorem finish0_loop_spec
     {n : Nat} {p : BlockPartition} (hp : PartInv n p)
     (b : TagIndex Std.Usize BlockTag) (hb : b.index.val < p.blocks.val.length)
-    (hmark : (blkAt p b.index.val).marked_split.val < (blkAt p b.index.val).«end».val)
     (szs cls : List Nat) (K : Nat) (hK : szs.length = K)
     (hcnt : ∀ j, j < K → szs.getD j 0 = cls.count j) (hlt : ∀ x ∈ cls, x < K)
     (hszpos : ∀ j, j < K → 0 < szs.getD j 0)
     (hlen : cls.length = (blkAt p b.index.val).«end».val - (blkAt p b.index.val).marked_split.val)
-    (idxv : alloc.vec.Vec (TagIndex Std.Usize BlockTag))
-    (hidx : idxv.val.map (fun x => x.index.val) = cls)
-    (old : alloc.vec.Vec (TagIndex Std.Usize StateTag)) (hold : old.val.length = cls.length)
-    (hperm : old.val.Perm (regionElems p (blkAt p b.index.val).marked_split.val cls.length))
     (u : Bool)
     (hu : u = decide ((blkAt p b.index.val).begin.val < (blkAt p b.index.val).marked_split.val))
     (hn : n < 2 ^ UScalarTy.Usize.numBits) (hn' : n ≤ Usize.max)
     (hNK : p.blocks.val.length + K ≤ Usize.max)
-    (eob nbiU : Std.Usize) (heob : eob.val = p.blocks.val.length)
-    (hnbi : nbiU.val = if u then p.blocks.val.length else p.blocks.val.length - 1)
-    (deref_mut_back : Slice Std.Usize → alloc.vec.Vec Std.Usize)
-    (iter_mut_back : core.slice.iter.IterMut Std.Usize → Slice Std.Usize)
-    (hdm : ∀ s, deref_mut_back s = ({ slice := s } : alloc.vec.Vec Std.Usize))
-    (him : ∀ it, iter_mut_back it = it.slice)
     (S : Slice Std.Usize) (hS : S.val.map (fun z => z.val) = szs) :
     ∃ y, verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0
-        deref_mut_back iter_mut_back ({ slice := S } : core.slice.iter.IterMut Std.Usize)
-        (fun im => im) p.elements p.blocks p.element_to_block p.element_offset b idxv old
-        (blkAt p b.index.val) eob nbiU 0#usize = ok y ∧ FinishPost n p b K u cls old.val y := by
+        ({ slice := S } : core.slice.iter.IterMut Std.Usize) (fun im => im) p.blocks b
+        (blkAt p b.index.val) 0#usize = ok y ∧
+      Loop0Post S (blkAt p b.index.val) (blkAt p b.index.val).marked_split.val szs p.blocks.val
+        b.index.val u K y := by
   set bk := blkAt p b.index.val with hbk
   set ms := bk.marked_split.val with hms
   set en := bk.«end».val with hen
@@ -779,18 +778,17 @@ private theorem finish0_loop_spec
   obtain ⟨y, hy, hQ⟩ := loop_nat_spec
     (fun x : Lp0State =>
       verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
-        deref_mut_back iter_mut_back p.elements p.element_to_block p.element_offset b idxv old eob nbiU
-        x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2)
-    (fun x => x.1.i) (Loop0Inv S bk ms szs p.blocks.val b.index.val u K) (FinishPost n p b K u cls old.val) K
+        b x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2)
+    (fun x => x.1.i) (Loop0Inv S bk ms szs p.blocks.val b.index.val u K)
+    (Loop0Post S bk ms szs p.blocks.val b.index.val u K) K
     (by
       rintro m x ⟨vals, h1, -⟩
       rw [h1])
     (by rintro m x ⟨vals, h1, h2, -⟩; exact h2)
     (by
       intro m x hm hI
-      exact loop0_inv_step deref_mut_back iter_mut_back p.elements p.element_to_block p.element_offset
-        b idxv old eob nbiU S bk ⟨hbkr.1, hbkr.2.2.1, hbkr.2.2.2⟩ ms szs p.blocks.val b.index.val u K rfl hb hS hK hszpos rfl hu
-        hbkr.2.2.1 hcumle hNK hbnd m hm x hI)
+      exact loop0_inv_step b S bk ⟨hbkr.1, hbkr.2.2.1, hbkr.2.2.2⟩ ms szs p.blocks.val b.index.val
+        u K rfl hb hS hK hszpos rfl hu hbkr.2.2.1 hcumle hNK hbnd m hm x hI)
     (by
       rintro ⟨iter, back, v5, bl, cur⟩ hI
       have hI' := hI
@@ -798,16 +796,22 @@ private theorem finish0_loop_spec
       simp only at h1 h4
       subst h1
       subst h4
-      obtain ⟨nbi, p3, bo1, hbody, hp3, hlen3, hnbi3, hold3, hmk3, hsem3⟩ := finish0_tail hp b hb hmark szs cls K hK
-        hcnt hlt hszpos hlen idxv hidx old hold hperm u hu hn hn' hNK eob nbiU heob hnbi
-        deref_mut_back iter_mut_back hdm him S hS back v5 cur hI
-      exact ⟨(nbi, p3, bo1), hbody, hp3, hlen3, hnbi3, hold3, hmk3, hsem3⟩)
+      have hnextnone : core.slice.iter.IteratorIterMut.next
+          ({ slice := S, i := K } : core.slice.iter.IterMut Std.Usize)
+          = ok (none, ({ slice := S, i := K } : core.slice.iter.IterMut Std.Usize),
+            fun it _ => it) := by
+        unfold core.slice.iter.IteratorIterMut.next
+        rw [dite_eq_right (by simp [Slice.len]; omega)]
+      refine ⟨(v5, bk, back ({ slice := S, i := K } : core.slice.iter.IterMut Std.Usize)), ?_,
+        back, cur, hI, rfl, rfl⟩
+      unfold verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0.body
+      simp [hnextnone])
     (({ slice := S, i := 0 } : core.slice.iter.IterMut Std.Usize), (fun im => im), p.blocks, bk, 0#usize)
     ⟨[], rfl, by omega, by simp [blkSeq], rfl, by simp, rfl, fun j hj => by omega,
       fun im _ => by simp⟩
   exact ⟨y, hy, hQ⟩
 
-/-- Unfolding of `finish_partition_marked` down to its main loop. -/
+/-- Unfolding of `finish_partition_marked` into its block-creation loop and `finishTail`. -/
 private theorem finish_unfold (p : BlockPartition) (b : TagIndex Std.Usize BlockTag)
     (sb : verified.merc_reduction.block_partition.BlockPartitionBuilder)
     (hb : b.index.val < p.blocks.val.length)
@@ -817,17 +821,16 @@ private theorem finish_unfold (p : BlockPartition) (b : TagIndex Std.Usize Block
         then p.blocks.val.length else p.blocks.val.length - 1) ∧
       verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked p b sb =
         (do
-          let y ← verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0
-            (fun s => ({ slice := s } : alloc.vec.Vec Std.Usize)) (fun it => it.slice)
+          let r ← verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked_loop0
             ({ slice := sb.block_sizes.slice } : core.slice.iter.IterMut Std.Usize)
-            (fun im => im) p.elements p.blocks p.element_to_block p.element_offset b
-            sb.index_to_block sb.old_elements (blkAt p b.index.val) (alloc.vec.Vec.len p.blocks)
-            nbiU 0#usize
-          ok (y.1, y.2.1, { sb with block_sizes := y.2.2 })) := by
+            (fun im => im) p.blocks b (blkAt p b.index.val) 0#usize
+          finishTail (fun bo => { sb with block_sizes := bo })
+            (fun s => ({ slice := s } : alloc.vec.Vec Std.Usize)) (fun it => it.slice)
+            p b sb.index_to_block sb.old_elements (alloc.vec.Vec.len p.blocks) nbiU r) := by
   have hlen : (alloc.vec.Vec.len p.blocks).val = p.blocks.val.length := by simp [alloc.vec.Vec.len]
   have hhas := block_has_unmarked_contract (blkAt p b.index.val) hblkWF
   have hbk : p.blocks.slice.val[b.index.val]'hb = blkAt p b.index.val := (blkAt_eq_getElem hb).symm
-  unfold verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked
+  unfold verified.merc_reduction.block_partition.BlockPartition.finish_partition_marked finishTail
   by_cases hun : (blkAt p b.index.val).begin.val < (blkAt p b.index.val).marked_split.val
   · refine ⟨alloc.vec.Vec.len p.blocks, by simp [hun, hlen], ?_⟩
     simp [hun, hbk, hhas, vec_tagged_index_val p.blocks b hb, alloc.vec.Vec.deref_mut,
@@ -887,13 +890,20 @@ private theorem finish_partition_marked_spec
     omega
   have hlenU : (alloc.vec.Vec.len p.blocks).val = p.blocks.val.length := by
     simp [alloc.vec.Vec.len]
-  obtain ⟨y, hy, hpost⟩ := finish0_loop_spec hp b hb hmark szs cls szs.length rfl hcnt hlt hszpos hlen
-    sb.index_to_block hidx sb.old_elements hold hperm _ rfl hn hn' (by omega)
+  obtain ⟨y, hy, back, cur, hI, hy1, hy2⟩ := finish0_loop_spec hp b hb szs cls szs.length rfl hcnt
+    hlt hszpos hlen _ rfl hn hn' (by omega) sb.block_sizes.slice hS
+  obtain ⟨nbi, p3, bo1, htail, hpost⟩ := finish0_tail hp b hb hmark szs cls szs.length rfl hcnt hlt
+    hszpos hlen sb.index_to_block hidx sb.old_elements hold hperm _ rfl hn hn' (by omega)
     (alloc.vec.Vec.len p.blocks) nbiU hlenU (by rw [hnbiUv])
+    (fun bo => { sb with block_sizes := bo })
     (fun s => { slice := s }) (fun it => it.slice) (fun s => rfl) (fun it => rfl)
-    sb.block_sizes.slice hS
-  refine ⟨y.1, y.2.1, y.2.2, ?_, hpost⟩
+    sb.block_sizes.slice hS back y.1 cur hI
+  refine ⟨nbi, p3, bo1, ?_, hpost⟩
+  have hyeq : y = (y.1, blkAt p b.index.val,
+      back ({ slice := sb.block_sizes.slice, i := szs.length } : core.slice.iter.IterMut Std.Usize)) := by
+    rw [← hy1, ← hy2]
   rw [hunf, hy]
   simp only [bind_ok]
+  rw [hyeq, htail]
 
 end MercVerified.Refinement.Proofs

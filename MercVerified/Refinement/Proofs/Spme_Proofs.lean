@@ -467,7 +467,7 @@ private theorem strong_process_marked_elements_dense {L Label : Type}
     (hold : ∀ x ∈ olds.val, x.index.val < nU.val) (holdn : olds.val.length ≤ nU.val)
     (id : InternMap)
     (hid : ∀ q, std.collections.hash.map.HashMap.get_key_value internEqInst internHashInst
-      internBuildHasher (verified.core.borrow.Borrow.Blanket SigKey) internHashInst internEqInst id q = ok none)
+      internBuildHasher (core.borrow.Borrow.Blanket SigKey) internHashInst internEqInst id q = ok none)
     (kts : VecTy SigKey) (hkts : kts.val = []) (sigb : SigKey) (spb : BlockPartitionBuilder)
     (stk : VecTy BT) (hstk : stk.val.length = nU.val)
     (hspb : spb.old_elements = olds) (hi2b : ∀ x ∈ spb.index_to_block.val, x.index.val = 0)

@@ -1224,7 +1224,7 @@ private theorem tau_scc_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys) (n0
     intro x
     simp [TagIndex.Insts.CoreCloneClone.clone]
   obtain ⟨vp, hvp, hres⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
-    ⟨_, rfl, alloc.vec.from_elem_spec (TagIndex.Insts.CoreCloneClone BlockTag core.clone.CloneUsize) ({ index := 0#usize, marker := () } : TagIndex Std.Usize BlockTag) n0 (hclb _)⟩
+    ⟨_, rfl, alloc.vec.from_elem_global_spec (TagIndex.Insts.CoreCloneClone BlockTag core.clone.CloneUsize) ({ index := 0#usize, marker := () } : TagIndex Std.Usize BlockTag) n0 (hclb _)⟩
   cases vp <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hres
   rename_i vp
   obtain ⟨hvpv, _⟩ := hres
@@ -1238,12 +1238,12 @@ private theorem tau_scc_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys) (n0
   have hclu : ∀ x : Std.Usize, core.clone.CloneUsize.clone x = ok x := by intro x; simp
   have hclbo : ∀ x : Bool, core.clone.CloneBool.clone x = ok x := by intro x; simp
   obtain ⟨vl, hvl, hres⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
-    ⟨_, rfl, alloc.vec.from_elem_spec core.clone.CloneUsize SCC_UNVISITED n0 (hclu _)⟩
+    ⟨_, rfl, alloc.vec.from_elem_global_spec core.clone.CloneUsize SCC_UNVISITED n0 (hclu _)⟩
   cases vl <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hres
   rename_i vl
   obtain ⟨hvlv, _⟩ := hres
   obtain ⟨vo, hvo, hres⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
-    ⟨_, rfl, alloc.vec.from_elem_spec core.clone.CloneBool false n0 (hclbo _)⟩
+    ⟨_, rfl, alloc.vec.from_elem_global_spec core.clone.CloneBool false n0 (hclbo _)⟩
   cases vo <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hres
   rename_i vo
   obtain ⟨hvov, _⟩ := hres

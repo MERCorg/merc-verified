@@ -44,19 +44,19 @@ namespace MercVerified.Refinement.Proofs
 set_option maxHeartbeats 800000
 set_option maxRecDepth 10000
 
-/-- The inner (max-search) loop of `new_block_to_swap` succeeds and returns one of the candidate
+/-- The max-search loop (`new_block_to_swap_loop1`) of `new_block_to_swap` succeeds and returns one of the candidate
     block indices. -/
 private theorem nbts_inner_spec {n : Nat} {p : BlockPartition} (hp : PartInv n p)
     (nbi : alloc.vec.Vec (TagIndex Std.Usize BlockTag))
     (hall : ∀ x ∈ nbi.val, x.index.val < p.blocks.val.length)
     (hne : 1 ≤ nbi.val.length) (mx : TagIndex Std.Usize BlockTag) (ml : Std.Usize)
     (hmx : mx ∈ nbi.val) :
-    ∃ r, verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0_loop0
+    ∃ r, verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop1
         { start := 1#usize, «end» := alloc.vec.Vec.len nbi } p.elements p.blocks
         p.element_to_block p.element_offset nbi mx ml = ok r ∧ r ∈ nbi.val := by
-  unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0_loop0
+  unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop1
   refine range_loop_spec
-    (fun x => verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0_loop0.body
+    (fun x => verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop1.body
       p.elements p.blocks p.element_to_block p.element_offset nbi x.1 x.2.1 x.2.2)
     (fun _ st => st.1 ∈ nbi.val) (fun r => r ∈ nbi.val) (alloc.vec.Vec.len nbi) ?_ ?_ 1#usize
     (mx, ml) ?_ hmx
@@ -93,7 +93,7 @@ private theorem nbts_inner_spec {n : Nat} {p : BlockPartition} (hp : PartInv n p
     generalize alloc.vec.Vec.len nbi = E at hi hnext hend ⊢
     have hit1 : it1 = ({ start := it1.start, «end» := E } : core.ops.range.Range Std.Usize) := by
       cases it1; simp only at hend ⊢; simp [hend]
-    unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0_loop0.body
+    unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop1.body
     subst ho
     by_cases hge : cl ≥ ml'
     · have hge' : ml'.val ≤ cl.val := hge
@@ -109,7 +109,7 @@ private theorem nbts_inner_spec {n : Nat} {p : BlockPartition} (hp : PartInv n p
       ({ start := i, «end» := alloc.vec.Vec.len nbi } : core.ops.range.Range Std.Usize)
       (by simp [hi])
     refine ⟨st.1, ?_, hst⟩
-    unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0_loop0.body
+    unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop1.body
     subst ho
     simp [hnext]
   · simp [alloc.vec.Vec.len]; omega
@@ -133,97 +133,53 @@ private theorem block_lit_ok (p : BlockPartition) (c : TagIndex Std.Usize BlockT
   congr 1
   exact (blkAt_eq_getElem hc).symm
 
-/-- The outer loop of `new_block_to_swap`: pushes the new block indices `[es, ee)` after the
-    ones in `nbi0` and then picks the largest block. -/
-private theorem nbts_outer_spec {n : Nat} {p : BlockPartition} (hp : PartInv n p)
-    (es ee : Std.Usize) (nbi0 : alloc.vec.Vec (TagIndex Std.Usize BlockTag))
-    (hle : es.val ≤ ee.val) (hee : ee.val ≤ p.blocks.val.length)
-    (hne : nbi0.val ≠ []) (hall : ∀ x ∈ nbi0.val, x.index.val < p.blocks.val.length)
+/-- The collecting loop (`new_block_to_swap_loop0`) of `new_block_to_swap`: pushes the new block
+    indices `[es, ee)` after the ones in `nbi0`. -/
+private theorem nbts_outer_spec (es ee : Std.Usize) (nbi0 : alloc.vec.Vec (TagIndex Std.Usize BlockTag))
+    (hle : es.val ≤ ee.val)
     (hlen : nbi0.val.length + (ee.val - es.val) ≤ Usize.max) :
-    ∃ mx nbi', verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0
-        { start := es, «end» := ee } p.elements p.blocks p.element_to_block p.element_offset nbi0
-        = ok (mx, nbi') ∧
-      nbi'.val = nbi0.val ++ (List.range' es.val (ee.val - es.val)).map uTag ∧
-      mx ∈ nbi'.val := by
+    ∃ nbi', verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0
+        { start := es, «end» := ee } nbi0 = ok nbi' ∧
+      nbi'.val = nbi0.val ++ (List.range' es.val (ee.val - es.val)).map uTag := by
   unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0
-  obtain ⟨r, hr, hrpost⟩ : ∃ r, loop
-      (fun x : core.ops.range.Range Std.Usize × alloc.vec.Vec (TagIndex Std.Usize BlockTag) =>
-        verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
-          p.elements p.blocks p.element_to_block p.element_offset x.1 x.2)
-      ({ start := es, «end» := ee }, nbi0) = ok r ∧
-      (r.2.val = nbi0.val ++ (List.range' es.val (ee.val - es.val)).map uTag ∧
-        r.1 ∈ r.2.val) := by
-    refine range_loop_spec
-      (fun x => verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
-        p.elements p.blocks p.element_to_block p.element_offset x.1 x.2)
-      (fun i cur => es.val ≤ i ∧
-        cur.val = nbi0.val ++ (List.range' es.val (i - es.val)).map uTag)
-      (fun r => r.2.val = nbi0.val ++ (List.range' es.val (ee.val - es.val)).map uTag ∧
-        r.1 ∈ r.2.val) ee ?_ ?_ es nbi0 hle ⟨le_refl _, by simp⟩
-    · rintro i cur hi ⟨hrs, hcur⟩
-      obtain ⟨o, it1, hnext, ho, hstart, hend⟩ := next_range_some
-        ({ start := i, «end» := ee } : core.ops.range.Range Std.Usize) hi
-      have hclen : cur.val.length = nbi0.val.length + (i.val - es.val) := by
-        rw [hcur]; simp
-      have hpushlen : cur.val.length < Usize.max := by
-        have : i.val < ee.val := hi
-        omega
-      obtain ⟨v', hpush, hv'⟩ := vec_push_val cur ({ index := i, marker := () } : TagIndex Std.Usize BlockTag) hpushlen
-      have hit1 : it1 = ({ start := it1.start, «end» := ee } : core.ops.range.Range Std.Usize) := by
-        cases it1; simp only at hend ⊢; simp [hend]
-      refine ⟨it1.start, v', hstart, ?_, ?_, ?_⟩
-      · unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
-        subst ho
-        simp [hnext, verified.merc_utilities.tagged_index.TagIndex.new, hpush]
-        exact hit1
-      · omega
-      · rw [hv', hcur, tag_new_eq_uTag]
-        have h1 : i.val + 1 - es.val = (i.val - es.val) + 1 := by omega
-        rw [h1, List.range'_concat]
-        have h2 : es.val + 1 * (i.val - es.val) = i.val := by omega
-        rw [h2]
-        simp
-    · rintro i cur hi ⟨hrs, hcur⟩
-      obtain ⟨o, it1, hnext, ho, hid⟩ := next_range_none
-        ({ start := i, «end» := ee } : core.ops.range.Range Std.Usize) (by simp [hi])
-      have hallcur : ∀ x ∈ cur.val, x.index.val < p.blocks.val.length := by
-        intro x hx
-        rw [hcur] at hx
-        simp only [List.mem_append, List.mem_map, List.mem_range'_1] at hx
-        rcases hx with hx | ⟨j, hj, rfl⟩
-        · exact hall x hx
-        · have hjlt : j < ee.val := by omega
-          have : (uTag (Tag := BlockTag) j).index.val = j :=
-            uTotal_val_of_lt (lt_trans hjlt (sz_val_lt_two_pow ee))
-          rw [this]; omega
-      have hne' : 0 < cur.val.length := by
-        rw [hcur]
-        have : 0 < nbi0.val.length := List.length_pos_of_ne_nil hne
-        simp; omega
-      have hidx0 : cur.index_usize 0#usize = ok (cur.val[0]'hne') := by
-        obtain ⟨x, hx, hxe⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
-          ⟨_, rfl, alloc.vec.Vec.index_usize_spec cur 0#usize (by simpa using hne')⟩
-        cases x <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hxe
-        rename_i x
-        rw [hx, hxe]; rfl
-      have hc0mem : cur.val[0]'hne' ∈ cur.val := List.getElem_mem hne'
-      have hc0 := hallcur _ hc0mem
-      have hbk := hp.blk _ hc0
-      have hbkWF : merc_reduction.block_partition.Block.WellFormed (blkAt p (cur.val[0]'hne').index.val) :=
-        partInv_blockWF hp hc0
-      obtain ⟨ml, hml, hres⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
-        ⟨_, rfl, Usize.sub_spec (x := (blkAt p (cur.val[0]'hne').index.val).«end»)
-          (y := (blkAt p (cur.val[0]'hne').index.val).begin) (by omega)⟩
-      cases ml <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hres
-      rename_i ml
-      obtain ⟨-, -⟩ := hres
-      obtain ⟨mx, hmx, hmxmem⟩ := nbts_inner_spec hp cur hallcur (by omega) _ ml hc0mem
-      refine ⟨(mx, cur), ?_, ?_, hmxmem⟩
-      · unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
-        subst ho
-        simp [hnext, hidx0, block_lit_ok p _ hc0, block_len_contract _ hbkWF, hml, hmx]
-      · rw [hcur, hi]
-  exact ⟨r.1, r.2, hr, hrpost⟩
+  refine range_loop_spec
+    (fun x => verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
+      x.1 x.2)
+    (fun i cur => es.val ≤ i ∧
+      cur.val = nbi0.val ++ (List.range' es.val (i - es.val)).map uTag)
+    (fun r => r.val = nbi0.val ++ (List.range' es.val (ee.val - es.val)).map uTag)
+    ee ?_ ?_ es nbi0 hle ⟨le_refl _, by simp⟩
+  · rintro i cur hi ⟨hrs, hcur⟩
+    obtain ⟨o, it1, hnext, ho, hstart, hend⟩ := next_range_some
+      ({ start := i, «end» := ee } : core.ops.range.Range Std.Usize) hi
+    have hclen : cur.val.length = nbi0.val.length + (i.val - es.val) := by
+      rw [hcur]; simp
+    have hpushlen : cur.val.length < Usize.max := by
+      have : i.val < ee.val := hi
+      omega
+    obtain ⟨v', hpush, hv'⟩ := vec_push_val cur ({ index := i, marker := () } : TagIndex Std.Usize BlockTag) hpushlen
+    have hit1 : it1 = ({ start := it1.start, «end» := ee } : core.ops.range.Range Std.Usize) := by
+      cases it1; simp only at hend ⊢; simp [hend]
+    refine ⟨it1.start, v', hstart, ?_, ?_, ?_⟩
+    · unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
+      subst ho
+      simp [hnext, verified.merc_utilities.tagged_index.TagIndex.new, hpush]
+      exact hit1
+    · omega
+    · rw [hv', hcur, tag_new_eq_uTag]
+      have h1 : i.val + 1 - es.val = (i.val - es.val) + 1 := by omega
+      rw [h1, List.range'_concat]
+      have h2 : es.val + 1 * (i.val - es.val) = i.val := by omega
+      rw [h2]
+      simp
+  · rintro i cur hi ⟨hrs, hcur⟩
+    obtain ⟨o, it1, hnext, ho, hid⟩ := next_range_none
+      ({ start := i, «end» := ee } : core.ops.range.Range Std.Usize) (by simp [hi])
+    refine ⟨cur, ?_, ?_⟩
+    · unfold verified.merc_reduction.block_partition.BlockPartition.new_block_to_swap_loop0.body
+      subst ho
+      simp [hnext]
+    · rw [hcur, hi]
 
 /-- Contract of `BlockPartition::new_block_to_swap`: it collects `block_index` followed by the
     freshly created block indices `[end_of_blocks, blocks.len)` and returns one of them. -/
@@ -259,13 +215,43 @@ private theorem new_block_to_swap_spec {n : Nat} {p : BlockPartition} (hp : Part
     (alloc.vec.Vec.with_capacity (TagIndex Std.Usize BlockTag) i2) b (by
       rw [hwc]; simpa using hmaxpos)
   have hnbi1' : nbi1.val = [b] := by rw [hnbi1, hwc]; rfl
-  obtain ⟨mx, nbi', hloop, hval, hmem⟩ := nbts_outer_spec hp eb (alloc.vec.Vec.len p.blocks) nbi1
-    (by omega) (by omega) (by rw [hnbi1']; simp) (by
-      intro x hx; rw [hnbi1'] at hx; simp at hx; rw [hx]; exact hb)
-    (by rw [hnbi1']; simp only [List.length_singleton]; omega)
-  refine ⟨mx, nbi', ?_, ?_, hmem⟩
-  · simp [hi1, hi2, hpush, hloop]
-  · rw [hval, hnbi1', hlen]; simp
-
+  obtain ⟨cur, hloop, hcur⟩ := nbts_outer_spec eb (alloc.vec.Vec.len p.blocks) nbi1
+    (by omega) (by rw [hnbi1']; simp only [List.length_singleton]; omega)
+  rw [hnbi1'] at hcur
+  have hallcur : ∀ x ∈ cur.val, x.index.val < p.blocks.val.length := by
+    intro x hx
+    rw [hcur] at hx
+    simp only [List.cons_append, List.nil_append, List.mem_cons, List.mem_map,
+      List.mem_range'_1] at hx
+    rcases hx with rfl | ⟨j, hj, rfl⟩
+    · exact hb
+    · have hjlt : j < (alloc.vec.Vec.len p.blocks).val := by omega
+      have : (uTag (Tag := BlockTag) j).index.val = j :=
+        uTotal_val_of_lt (lt_trans hjlt (sz_val_lt_two_pow _))
+      rw [this, ← hlen]; exact hjlt
+  have hne' : 0 < cur.val.length := by rw [hcur]; simp
+  have hidx0 : cur.index_usize 0#usize = ok (cur.val[0]'hne') := by
+    obtain ⟨x, hx, hxe⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
+      ⟨_, rfl, alloc.vec.Vec.index_usize_spec cur 0#usize (by simpa using hne')⟩
+    cases x <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hxe
+    rename_i x
+    rw [hx, hxe]; rfl
+  have hc0mem : cur.val[0]'hne' ∈ cur.val := List.getElem_mem hne'
+  have hc0 := hallcur _ hc0mem
+  have hbk := hp.blk _ hc0
+  have hbkWF : merc_reduction.block_partition.Block.WellFormed (blkAt p (cur.val[0]'hne').index.val) :=
+    partInv_blockWF hp hc0
+  obtain ⟨ml, hml, hres⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
+    ⟨_, rfl, Usize.sub_spec (x := (blkAt p (cur.val[0]'hne').index.val).«end»)
+      (y := (blkAt p (cur.val[0]'hne').index.val).begin) (by omega)⟩
+  cases ml <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hres
+  rename_i ml
+  obtain ⟨-, -⟩ := hres
+  obtain ⟨mx, hmx, hmxmem⟩ := nbts_inner_spec hp cur hallcur (by omega) _ ml hc0mem
+  refine ⟨mx, cur, ?_, ?_, hmxmem⟩
+  · have hblk : verified.merc_reduction.block_partition.BlockPartition.block p (cur.val[0]'hne') =
+        ok (blkAt p (cur.val[0]'hne').index.val) := block_lit_ok p _ hc0
+    simp [hi1, hi2, hpush, hloop, hidx0, hblk, block_len_contract _ hbkWF, hml, hmx]
+  · rw [hcur, hlen]; simp
 
 end MercVerified.Refinement.Proofs

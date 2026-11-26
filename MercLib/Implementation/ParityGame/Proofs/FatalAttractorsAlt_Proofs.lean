@@ -364,7 +364,7 @@ theorem Game.fatalAttractorsAltSound (G : Game V) [Finite V] (X : Set V) (js : L
         intro v hv ho w hw he
         rw [hY] at hv ⊢
         exact ⟨hw, hcorr.2.2.1 v hv (Player.eq_opp_of_ne ho) w hw he⟩
-      obtain ⟨hinv', hext'⟩ := G.acceptAlt_inv X hsub hs (fun u hu => hu.1.2) hpost hYX hYsub
+      obtain ⟨hinv', hext'⟩ := G.acceptAlt_inv X hsub (U := U) hs (fun u hu => hu.1.2) hpost hYX hYsub
         hYtrap
       exact ⟨hinv', hes.trans hext'⟩
     obtain ⟨hpost, hY⟩ := G.altLoop_post X j T
@@ -514,7 +514,7 @@ theorem Game.fatalAttractorsAltComplete (G : Game V) [Finite V] (X : Set V) (js 
         intro v hv ho w hw he
         rw [hY] at hv ⊢
         exact ⟨hw, hcorr.2.2.1 v hv (Player.eq_opp_of_ne ho) w hw he⟩
-      exact G.acceptAlt_inv X hsub hs (fun u hu => hu.1.2) hpost hYX hYsub hYtrap
+      exact G.acceptAlt_inv X hsub (U := U) hs (fun u hu => hu.1.2) hpost hYX hYsub hYtrap
     obtain ⟨hpost, hY⟩ := G.altLoop_post X j T
       (fun _ st => if G.attrMinRank st.1 α j (T ∩ st.1) ≠ st.2 then
         pure (ForInStep.yield (st.2, X \ G.attr X α.opp (X \ G.attrMinRank st.2 α j (T ∩ st.2))))

@@ -75,8 +75,8 @@ private theorem pw_step {α : Type} (idx : Nat → Nat) (rs i s : Nat) (hrs : rs
       · subst hq; exact hs h3
       · exact hex ⟨q, h1, by omega, h3⟩
 
-/-- The re-labelling loop (`swap_blocks_loop0_loop0`, and the same-shaped first loop of
-    `swap_blocks_loop0`): for each position `q ∈ [rs, re)` the element `v[q]` gets the label
+/-- The re-labelling loop `swap_blocks_loop1` (and the identical `swap_blocks_loop0`, see
+    `swap_blocks_loop0_eq`): for each position `q ∈ [rs, re)` the element `v[q]` gets the label
     `lab` in `element_to_block`. -/
 private theorem relabel_loop_spec (v : alloc.vec.Vec (TagIndex Std.Usize StateTag))
     (lab : TagIndex Std.Usize BlockTag) (rs re : Std.Usize)
@@ -84,15 +84,15 @@ private theorem relabel_loop_spec (v : alloc.vec.Vec (TagIndex Std.Usize StateTa
     (hle : rs.val ≤ re.val) (hre : re.val ≤ v.val.length)
     (hb : ∀ q, rs.val ≤ q → q < re.val →
       (v.val.getD q zST).index.val < e2b0.val.length) :
-    ∃ r, verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0
+    ∃ r, verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop1
         { start := rs, «end» := re } v e2b0 lab = ok r ∧
       r.val.length = e2b0.val.length ∧
       ∀ s, r.val.getD s zBT =
         if (∃ q, rs.val ≤ q ∧ q < re.val ∧ (v.val.getD q zST).index.val = s)
         then lab else e2b0.val.getD s zBT := by
-  unfold verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0
+  unfold verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop1
   refine range_loop_spec
-    (fun x => verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0.body
+    (fun x => verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop1.body
       v lab x.1 x.2)
     (fun i cur => rs.val ≤ i ∧ cur.val.length = e2b0.val.length ∧
       ∀ s, cur.val.getD s zBT =
@@ -114,7 +114,7 @@ private theorem relabel_loop_spec (v : alloc.vec.Vec (TagIndex Std.Usize StateTa
     refine ⟨it1.start, { slice := cur.slice.set (v.val[i.val]'hiv).index lab }, hstart, ?_, ?_⟩
     · have hit1 : it1 = ({ start := it1.start, «end» := re } : core.ops.range.Range Std.Usize) := by
         cases it1; simp only at hend ⊢; simp [hend]
-      unfold verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0.body
+      unfold verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop1.body
       subst ho
       have hidx : v.index_usize i = ok (v.val[i.val]'hiv) := by
         obtain ⟨x, hx, hxe⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
@@ -155,7 +155,7 @@ private theorem relabel_loop_spec (v : alloc.vec.Vec (TagIndex Std.Usize StateTa
     obtain ⟨o, it1, hnext, ho, hid⟩ := next_range_none
       ({ start := i, «end» := re } : core.ops.range.Range Std.Usize) (by simp [hi])
     refine ⟨cur, ?_, hlen, ?_⟩
-    · unfold verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0_loop0.body
+    · unfold verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop1.body
       subst ho
       simp [hnext]
     · intro s
@@ -164,6 +164,17 @@ private theorem relabel_loop_spec (v : alloc.vec.Vec (TagIndex Std.Usize StateTa
     rw [ite_eq_right]
     rintro ⟨q, h1, h2, _⟩
     omega
+
+/-- The two re-labelling loops of `swap_blocks` are the same function. -/
+private theorem swap_blocks_loop0_eq :
+    @verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0 =
+      @verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop1 := by
+  funext it v e lab
+  unfold verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0
+    verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop1
+    verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0.body
+    verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop1.body
+  rfl
 
 /-- The `element_to_block` produced by `swap_blocks`: the elements in `rb`'s range get `r`, then
     those in `[rs1, re1)` get `l` (only where not already overwritten), everything else keeps its
@@ -175,89 +186,28 @@ private noncomputable def swapF (v : alloc.vec.Vec (TagIndex Std.Usize StateTag)
   else if (∃ q, rs1.val ≤ q ∧ q < re1.val ∧ (v.val.getD q zST).index.val = s) then l
   else e2b0.val.getD s zBT
 
-/-- The two `element_to_block` re-labelling loops of `swap_blocks`
-    (`swap_blocks_loop0`, then `swap_blocks_loop0_loop0`), followed by the closing
-    `assert_consistent`. The assertion is an external; its success on the result is a
-    hypothesis, discharged (via `PartInv`) by the caller. -/
-private theorem swap_blocks_loop0_spec (v : alloc.vec.Vec (TagIndex Std.Usize StateTag))
-    (v1 : alloc.vec.Vec Block) (v2 : alloc.vec.Vec (TagIndex Std.Usize BlockTag))
-    (v3 : alloc.vec.Vec Std.Usize) (l r : TagIndex Std.Usize BlockTag)
+/-- The two `element_to_block` re-labelling loops of `swap_blocks` (`swap_blocks_loop0` on
+    `[rs1, re1)` with label `l`, then `swap_blocks_loop1` on `rb`'s range with label `r`). -/
+private theorem swap_blocks_loops_spec (v : alloc.vec.Vec (TagIndex Std.Usize StateTag))
+    (v2 : alloc.vec.Vec (TagIndex Std.Usize BlockTag)) (l r : TagIndex Std.Usize BlockTag)
     (rs1 re1 : Std.Usize) (rb : Block)
     (hle1 : rs1.val ≤ re1.val) (hre1 : re1.val ≤ v.val.length)
-    (hrbN : r.index.val < v1.val.length) (hrb : v1.val.getD r.index.val blk0 = rb)
     (hrbe : rb.begin.val ≤ rb.«end».val) (hrbl : rb.«end».val ≤ v.val.length)
     (hb1 : ∀ q, rs1.val ≤ q → q < re1.val → (v.val.getD q zST).index.val < v2.val.length)
     (hb2 : ∀ q, rb.begin.val ≤ q → q < rb.«end».val →
-      (v.val.getD q zST).index.val < v2.val.length)
-    (hA : ∀ e : alloc.vec.Vec (TagIndex Std.Usize BlockTag), e.val.length = v2.val.length →
-      (∀ s, e.val.getD s zBT = swapF v v2 l r rs1 re1 rb s) →
-      merc_reduction.block_partition.BlockPartition.assert_consistent
-        { elements := v, blocks := v1, element_to_block := e, element_offset := v3 } = ok true) :
-    ∃ res, verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0
-        { start := rs1, «end» := re1 } v v1 v2 v3 l r = ok res ∧
+      (v.val.getD q zST).index.val < v2.val.length) :
+    ∃ w res, verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0
+        { start := rs1, «end» := re1 } v v2 l = ok w ∧
+      verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop1
+        { start := rb.begin, «end» := rb.«end» } v w r = ok res ∧
       res.val.length = v2.val.length ∧ ∀ s, res.val.getD s zBT = swapF v v2 l r rs1 re1 rb s := by
-  unfold verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0
-  refine range_loop_spec
-    (fun x => verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0.body
-      v v1 v3 l r x.1 x.2)
-    (fun i cur => rs1.val ≤ i ∧ cur.val.length = v2.val.length ∧
-      ∀ s, cur.val.getD s zBT =
-        if (∃ q, rs1.val ≤ q ∧ q < i ∧ (v.val.getD q zST).index.val = s)
-        then l else v2.val.getD s zBT)
-    (fun res => res.val.length = v2.val.length ∧
-      ∀ s, res.val.getD s zBT = swapF v v2 l r rs1 re1 rb s) re1 ?_ ?_ rs1 v2 hle1
-    ⟨le_refl _, rfl, ?_⟩
-  · intro i cur hi ⟨hrs, hlen, hpt⟩
-    obtain ⟨o, it1, hnext, ho, hstart, hend⟩ := next_range_some
-      ({ start := i, «end» := re1 } : core.ops.range.Range Std.Usize) hi
-    have hiv : i.val < v.val.length := lt_of_lt_of_le hi hre1
-    have hbi := hb1 i.val hrs hi
-    have hget : v.val.getD i.val zST = v.val[i.val] := by
-      simp [List.getD_eq_getElem?_getD, hiv]
-    rw [hget] at hbi
-    have hbnd : (v.val[i.val]'hiv).index.val < cur.val.length := by rw [hlen]; exact hbi
-    refine ⟨it1.start, { slice := cur.slice.set (v.val[i.val]'hiv).index l }, hstart, ?_, ?_⟩
-    · have hit1 : it1 = ({ start := it1.start, «end» := re1 } : core.ops.range.Range Std.Usize) := by
-        cases it1; simp only at hend ⊢; simp [hend]
-      unfold verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0.body
-      subst ho
-      have hidx : v.index_usize i = ok (v.val[i.val]'hiv) := by
-        obtain ⟨x, hx, hxe⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
-          ⟨_, rfl, alloc.vec.Vec.index_usize_spec v i hiv⟩
-        cases x <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hxe
-        rename_i x
-        rw [hx, hxe]
-      simp [hnext, hidx, vec_tagged_index_mut_ok cur _ hbnd]
-      exact hit1
-    · refine ⟨by omega, ?_, ?_⟩
-      · show (cur.slice.set _ l).val.length = _
-        rw [Slice.set_val_eq, List.length_set]; exact hlen
-      · intro s
-        rw [vec_set_getD cur _ l zBT s hbnd]
-        have := pw_step (fun q => (v.val.getD q zST).index.val) rs1.val i.val s hrs l
-          (fun s => v2.val.getD s zBT) (fun s => cur.val.getD s zBT) hpt
-        simpa only [hget] using this
-  · intro i cur hi ⟨hrs, hlen, hpt⟩
-    obtain ⟨o, it1, hnext, ho, hid⟩ := next_range_none
-      ({ start := i, «end» := re1 } : core.ops.range.Range Std.Usize) (by simp [hi])
-    have hrb' : v1.slice.val[r.index.val]'hrbN = rb := by
-      rw [← hrb]; simp [List.getD_eq_getElem?_getD, hrbN]; rfl
-    obtain ⟨v4, hv4, hv4len, hv4pt⟩ := relabel_loop_spec v r rb.begin rb.«end» cur hrbe hrbl
-      (fun q h1 h2 => by rw [hlen]; exact hb2 q h1 h2)
-    have hpost : v4.val.length = v2.val.length ∧
-        ∀ s, v4.val.getD s zBT = swapF v v2 l r rs1 re1 rb s := by
-      refine ⟨by rw [hv4len, hlen], fun s => ?_⟩
-      rw [hv4pt s, hpt s, hi]
-      rfl
-    refine ⟨v4, ?_, hpost⟩
-    unfold verified.merc_reduction.block_partition.BlockPartition.swap_blocks_loop0.body
-    subst ho
-    simp [hnext, vec_tagged_index_val v1 r hrbN, hrb', hv4,
-      hA v4 hpost.1 hpost.2]
-  · intro s
-    rw [ite_eq_right]
-    rintro ⟨q, h1, h2, _⟩
-    omega
+  obtain ⟨w, hw, hwlen, hwpt⟩ := relabel_loop_spec v l rs1 re1 v2 hle1 hre1 hb1
+  obtain ⟨res, hres, hreslen, hrespt⟩ := relabel_loop_spec v r rb.begin rb.«end» w hrbe hrbl
+    (fun q h1 h2 => by rw [hwlen]; exact hb2 q h1 h2)
+  refine ⟨w, res, by rw [swap_blocks_loop0_eq]; exact hw, hres, by rw [hreslen, hwlen], ?_⟩
+  intro s
+  rw [hrespt s, hwpt s]
+  rfl
 
 /-- The block index permutation induced by exchanging the records at `l` and `r`. -/
 private def swapIdx (l r j : Nat) : Nat := if j = r then l else if j = l then r else j
@@ -486,27 +436,32 @@ private theorem swap_blocks_spec {n : Nat} {p : BlockPartition} (hp : PartInv n 
       rw [h2]; simp [swapIdx]; rfl
     have hlenE : p.elements.val.length = n := hp.len_e
     have hlenB : p.element_to_block.val.length = n := hp.len_e2b
-    obtain ⟨res, hres, hreslen, hrespt⟩ := swap_blocks_loop0_spec p.elements
-      (swapBlocksVec p.blocks l r (blkAt p l.index.val) (blkAt p r.index.val))
-      p.element_to_block p.element_offset l r (blkAt p r.index.val).begin
+    have hrN : r.index.val < (swapBlocksVec p.blocks l r (blkAt p l.index.val)
+        (blkAt p r.index.val)).val.length := by rw [hN1]; exact hr
+    have hrb_read : (swapBlocksVec p.blocks l r (blkAt p l.index.val)
+        (blkAt p r.index.val)).slice.val[r.index.val]'hrN = blkAt p l.index.val := by
+      have h := hrb'; simp [List.getD_eq_getElem?_getD, hrN] at h; exact h
+    have hbE : ∀ q, q < p.elements.val.length →
+        (p.elements.val.getD q zST).index.val < p.element_to_block.val.length := by
+      intro q hq'
+      have hq : q < n := by omega
+      have := (hp.perm q hq).1
+      change (eAt p q).index.val < _ at this ⊢
+      omega
+    obtain ⟨w, res, hw, hres, hreslen, hrespt⟩ := swap_blocks_loops_spec p.elements
+      p.element_to_block l r (blkAt p r.index.val).begin
       (blkAt p r.index.val).«end» (blkAt p l.index.val)
-      (by omega) (by omega) (by rw [hN1]; exact hr) hrb' (by omega) (by omega)
-      (fun q h1 h2 => by
-        have hq : q < n := by omega
-        have := (hp.perm q hq).1
-        change (eAt p q).index.val < _ at this ⊢
-        omega)
-      (fun q h1 h2 => by
-        have hq : q < n := by omega
-        have := (hp.perm q hq).1
-        change (eAt p q).index.val < _ at this ⊢
-        omega)
-      (fun e hlen hpt =>
-        merc_reduction.block_partition.BlockPartition.assert_consistent_ok _
-          (swap_blocks_partInv hp l r hl hr hne e (by rw [hlen]; exact hlenB) hpt))
+      (by omega) (by omega) (by omega) (by omega)
+      (fun q _ h2 => hbE q (by omega)) (fun q _ h2 => hbE q (by omega))
+    rw [hw]
+    simp only [bind_ok]
+    rw [vec_tagged_index_val _ r hrN, hrb_read]
+    simp only [bind_ok]
     rw [hres]
     simp only [bind_ok]
     have hPI := swap_blocks_partInv hp l r hl hr hne res (by rw [hreslen]; exact hlenB) hrespt
+    rw [merc_reduction.block_partition.BlockPartition.assert_consistent_ok _ hPI]
+    simp only [bind_ok]
     have hblkeq : ∀ j, blkAt { p with blocks := swapBlocksVec p.blocks l r (blkAt p l.index.val) (blkAt p r.index.val), element_to_block := res } j = blkAt p (swapIdx l.index.val r.index.val j) := fun j =>
       swapBlocksVec_getD p.blocks l r hl hr hne j
     refine ⟨{ p with blocks := swapBlocksVec p.blocks l r (blkAt p l.index.val) (blkAt p r.index.val), element_to_block := res }, rfl, hPI, rfl, rfl, hN1, hblkeq, ?_⟩
