@@ -465,6 +465,52 @@ from the Rust sources checks their contents.
 * axiom `MercLib.ParityGame.Game.fatalAttractorsAltSound`
 * axiom `MercLib.ParityGame.Game.subgameAttrCorrect`
 
+## `MercLib.Theory.Cleave.Cleave`
+
+* inductive `MercLib.Cleave.Atom`
+* def `MercLib.Cleave.Atom.ctorElimType`
+* def `MercLib.Cleave.Atom.isSync`
+* def `MercLib.Cleave.Atom.isTag`
+* def `MercLib.Cleave.Atom.label`
+* def `MercLib.Cleave.Atom.noConfusionType`
+* def `MercLib.Cleave.Atom.syncData`
+* def `MercLib.Cleave.CleaveValid`
+* def `MercLib.Cleave.CleaveWithoutCoverUnsound`
+* def `MercLib.Cleave.InvariantCleaveValid`
+* inductive `MercLib.Cleave.IsCleave`
+* def `MercLib.Cleave.IsInvariant`
+* inductive `MercLib.Cleave.Label`
+* def `MercLib.Cleave.Label.ctorElimType`
+* def `MercLib.Cleave.Label.noConfusionType`
+* inductive `MercLib.Cleave.Lpe`
+* def `MercLib.Cleave.Lpe.lts`
+* def `MercLib.Cleave.Lpe.noConfusionType`
+* inductive `MercLib.Cleave.SeparationTuple`
+* def `MercLib.Cleave.SeparationTuple.lts`
+* def `MercLib.Cleave.SeparationTuple.noConfusionType`
+* def `MercLib.Cleave.SeparationTuple.restrict`
+* inductive `MercLib.Cleave.Side`
+* def `MercLib.Cleave.Side.ctorElimType`
+* def `MercLib.Cleave.Side.noConfusionType`
+* def `MercLib.Cleave.Side.ofNat`
+* axiom `MercLib.Cleave.Side.ofNat_ctorIdx`
+* def `MercLib.Cleave.allow`
+* def `MercLib.Cleave.allowed`
+* def `MercLib.Cleave.comm`
+* def `MercLib.Cleave.composition`
+* def `MercLib.Cleave.gamma`
+* def `MercLib.Cleave.hide`
+* def `MercLib.Cleave.instDecidableEqSide`
+* def `MercLib.Cleave.par`
+* def `MercLib.Cleave.proj`
+* def `MercLib.Cleave.relabel`
+
+## `MercLib.Theory.Cleave.Proofs.Cleave_Proofs` (proofs)
+
+* axiom `MercLib.Cleave.cleaveValid`
+* axiom `MercLib.Cleave.cleaveWithoutCoverUnsound`
+* axiom `MercLib.Cleave.invariantCleaveValid`
+
 ## `MercLib.Theory.ControlFlow.ControlFlow`
 
 * def `MercLib.ControlFlow.BoundNotFree`

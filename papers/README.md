@@ -21,6 +21,7 @@ one came from, so the folder can be rebuilt.
 | Keiren2012 (structure graphs, ACM TOCL 13(1)) | `Keiren2012.pdf` | arXiv 1002.3222 |
 | Keiren2014 (extended version of the ATVA 2014 paper) | `Keiren2014.pdf` | arXiv 1304.6482v2 |
 | Laveaux2021 | `Laveaux2021.pdf` | arXiv 1902.09880 |
+| Laveaux2021b (lpscleave, ICE 2021) | `Laveaux2021b.pdf` (technical report with the proofs: `Laveaux2021b-TR.pdf`) | arXiv 2110.00147 (technical report arXiv 2012.06468) |
 | Laveaux2022 (on-the-fly solving, TACAS 2022) | `Laveaux2022.pdf` | arXiv 2201.09607 |
 | Laveaux2026 | `Laveaux2026.pdf` | added by the maintainer (doi 10.1007/978-3-032-20684-8_9) |
 | Martens2026 | `Martens2026.pdf` | added by the maintainer (doi 10.1007/978-3-032-22752-2_23) |

@@ -134,7 +134,10 @@
     "MercLib.Evidence.guidedSound",
     "MercLib.Evidence.consistent",
     "MercLib.Evidence.solveWithEvidenceCorrect",
-    "MercLib.Evidence.solveWithEvidenceSucceeds"
+    "MercLib.Evidence.solveWithEvidenceSucceeds",
+    "MercLib.Cleave.invariantCleaveValid",
+    "MercLib.Cleave.cleaveValid",
+    "MercLib.Cleave.cleaveWithoutCoverUnsound"
   ],
   "permitted_axioms": [
     "propext",

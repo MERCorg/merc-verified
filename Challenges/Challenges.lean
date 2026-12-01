@@ -9,3 +9,4 @@ import Challenges.Sigref
 import Challenges.Rewriting
 import Challenges.CoupledSim
 import Challenges.Pbes
+import Challenges.Cleave
