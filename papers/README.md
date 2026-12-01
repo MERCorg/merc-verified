@@ -24,6 +24,7 @@ one came from, so the folder can be rebuilt.
 | Laveaux2022 (on-the-fly solving, TACAS 2022) | `Laveaux2022.pdf` | arXiv 2201.09607 |
 | Laveaux2026 | `Laveaux2026.pdf` | added by the maintainer (doi 10.1007/978-3-032-20684-8_9) |
 | Martens2026 | `Martens2026.pdf` | added by the maintainer (doi 10.1007/978-3-032-22752-2_23) |
+| Stramaglia2025 (TACAS 2025) | `Stramaglia2025.pdf` | added by the maintainer (LNCS 15696, doi 10.1007/978-3-031-90643-5_10; extended version arXiv 2501.15938) |
 | Voege2000 | `Voege2000.pdf` | author copy, dcs.warwick.ac.uk/~mju |
 | Voorhoeve2001 | `Voorhoeve2001.pdf` | added by the maintainer (IPL 80(1), doi 10.1016/S0020-0190(01)00125-3) |
 | Zielonka1998 | `Zielonka1998.pdf` | added by the maintainer (TCS 200(1–2), doi 10.1016/S0304-3975(98)00009-7) |

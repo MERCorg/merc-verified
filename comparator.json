@@ -124,7 +124,17 @@
     "MercLib.Symmetry.agreesWithAct",
     "MercLib.Symmetry.symmetryFromAutomorphism",
     "MercLib.Symmetry.undirectedUnsound",
-    "MercLib.Symmetry.uncolouredUpdatesUnsound"
+    "MercLib.Symmetry.uncolouredUpdatesUnsound",
+    "MercLib.Evidence.corePreserves",
+    "MercLib.Evidence.truePreserves",
+    "MercLib.Evidence.combineExtends",
+    "MercLib.Evidence.guidedExtends",
+    "MercLib.Evidence.combineUnsound",
+    "MercLib.Evidence.combineSound",
+    "MercLib.Evidence.guidedSound",
+    "MercLib.Evidence.consistent",
+    "MercLib.Evidence.solveWithEvidenceCorrect",
+    "MercLib.Evidence.solveWithEvidenceSucceeds"
   ],
   "permitted_axioms": [
     "propext",
