@@ -1,9 +1,11 @@
 import MercLib.Theory.Pbes.SymmetryDetection
+import MercLib.Theory.Pbes.Evidence
+import MercLib.Algorithms.Pbes.Evidence
 
 /-!
-# Comparator challenge: symmetry detection for PBESs (human-vetted)
+# Comparator challenge: symmetry detection and evidence generation for PBESs (human-vetted)
 
-The headline theorems of `MercLib/Theory/Pbes/`, stated with `sorry` against the human-vetted
+The headline theorems of `MercLib/Theory/Pbes/` and `MercLib/Algorithms/Pbes/`, stated with `sorry` against the human-vetted
 spec file only; `lake comparator` checks them against the solution module `MercLib` (see
 `Challenges.Refinement`).
 
@@ -68,3 +70,67 @@ whose restriction to the parameters is not a symmetry. See `UncolouredUpdatesUns
 theorem uncolouredUpdatesUnsound : UncolouredUpdatesUnsound := sorry
 
 end MercLib.Symmetry
+
+namespace MercLib.Evidence
+
+variable {A : Type*}
+
+/-! ## Evidence generation (Section 3 of [Stramaglia2025]) -/
+
+/-- **The core preserves the solution (Lemma 1).** If the evidence equations of `B` are
+`Z⁺ = true` and `Z⁻ = false`, then every instantiation `a` other than an evidence variable holds
+in `B` iff it holds in `core(B)`. See `CorePreserves` (`Theory/Pbes/Evidence.lean`). -/
+theorem corePreserves (B : Bes A) : CorePreserves B := sorry
+
+/-- **Removing the counterexample information preserves the solution (Lemma 2).** If the
+evidence equations of `B` are `Z⁺ = true` and `Z⁻ = false`, then every instantiation `a` other
+than an evidence variable holds in `core(B)` iff it holds in `true(B)`. See `TruePreserves`
+(`Theory/Pbes/Evidence.lean`). -/
+theorem truePreserves (B : Bes A) : TruePreserves B := sorry
+
+/-- **Proof graphs of the core extend (Proposition 1).** If the evidence equations of `B` are
+`Z⁺ = true` and `Z⁻ = false` and `G` is a proof graph of `core(B)`, then there is a proof graph of
+`combine(true(B), G)` that contains the vertices of `G` and the edges of `G` between
+instantiations other than evidence variables. See `CombineExtends`
+(`Theory/Pbes/Evidence.lean`). -/
+theorem combineExtends (B : Bes A) : CombineExtends B := sorry
+
+/-- **Proof graphs of the core extend, for merc's guided PBES.** As `combineExtends`, for
+`guided(true(B), G)`. See `GuidedExtends` (`Theory/Pbes/Evidence.lean`). -/
+theorem guidedExtends (B : Bes A) : GuidedExtends B := sorry
+
+/-- **Theorem 2 fails as stated.** For `µX = X`, the empty graph `G` is a proof graph of the
+core, and the graph with the single vertex `X` is a proof graph of `combine(true(E), G)` but not of
+`E`. See `CombineUnsound` (`Theory/Pbes/Evidence.lean`). -/
+theorem combineUnsound : CombineUnsound := sorry
+
+/-- **Proof graphs of the combined PBES are proof graphs (Theorem 2, restricted).** If the
+evidence equations of `B` are `Z⁺ = true` and `Z⁻ = false`, then every proof graph of
+`combine(true(B), G)` whose vertices other than evidence variables are vertices of `G` is a proof
+graph of `B`. See `CombineSound` (`Theory/Pbes/Evidence.lean`). -/
+theorem combineSound (B : Bes A) : CombineSound B := sorry
+
+/-- **Proof graphs of the guided PBES are proof graphs (Theorem 2, for merc).** For every graph
+`G`, every proof graph of `guided(true(B), G)` is a proof graph of `B`. See `GuidedSound`
+(`Theory/Pbes/Evidence.lean`). -/
+theorem guidedSound (B : Bes A) : GuidedSound B := sorry
+
+/-- **Proof graphs and refutation graphs are consistent.** No instantiation is a vertex of both
+a proof graph and a refutation graph of `B`. See `Consistent` (`Theory/Pbes/Evidence.lean`). -/
+theorem consistent (B : Bes A) : Consistent B := sorry
+
+/-- **Two-phase evidence generation is correct.** If `S` returns a proof graph or a refutation
+graph containing the instantiation for every equation system, and the evidence equations of `B`
+are `Z⁺ = true` and `Z⁻ = false`, then the evidence that `solveWithEvidence S B a` returns
+contains `a`, and is a proof graph of `B` if `a` holds and a refutation graph of `B` otherwise.
+See `SolveWithEvidenceCorrect` (`Algorithms/Pbes/Evidence.lean`). -/
+theorem solveWithEvidenceCorrect (S : Solver A) (B : Bes A) (a : A) :
+    SolveWithEvidenceCorrect S B a := sorry
+
+/-- **The two phases agree.** Under the hypotheses of `solveWithEvidenceCorrect`, if `a` is not
+an evidence variable then `solveWithEvidence S B a` returns evidence. See
+`SolveWithEvidenceSucceeds` (`Algorithms/Pbes/Evidence.lean`). -/
+theorem solveWithEvidenceSucceeds (S : Solver A) (B : Bes A) (a : A) :
+    SolveWithEvidenceSucceeds S B a := sorry
+
+end MercLib.Evidence

@@ -203,6 +203,24 @@ from the Rust sources checks their contents.
 * def `MercLib.ParityGame.Game.zielonkaSym`
 * def `MercLib.ParityGame.Game.zielonkaSymAux`
 
+## `MercLib.Algorithms.Pbes.Evidence`
+
+* inductive `MercLib.Evidence.Answer`
+* def `MercLib.Evidence.Answer.ctorElimType`
+* def `MercLib.Evidence.Answer.noConfusionType`
+* inductive `MercLib.Evidence.Result`
+* def `MercLib.Evidence.Result.noConfusionType`
+* def `MercLib.Evidence.SolveWithEvidenceCorrect`
+* def `MercLib.Evidence.SolveWithEvidenceSucceeds`
+* def `MercLib.Evidence.Solver`
+* def `MercLib.Evidence.SolverCorrect`
+* def `MercLib.Evidence.solveWithEvidence`
+
+## `MercLib.Algorithms.Pbes.Proofs.Evidence_Proofs` (proofs)
+
+* axiom `MercLib.Evidence.solveWithEvidenceCorrect`
+* axiom `MercLib.Evidence.solveWithEvidenceSucceeds`
+
 ## `MercLib.Algorithms.Refinement.Algorithm`
 
 * def `MercLib.Refinement.outgoing`
@@ -748,6 +766,53 @@ from the Rust sources checks their contents.
 * def `MercLib.HybridSI.visitedBefore`
 * def `MercLib.HybridSI.weight`
 * def `MercLib.ParityGame.Game.Relabelled`
+
+## `MercLib.Theory.Pbes.Evidence`
+
+* inductive `MercLib.Evidence.Bes`
+* def `MercLib.Evidence.Bes.Encoded`
+* def `MercLib.Evidence.Bes.core`
+* def `MercLib.Evidence.Bes.coreEnv`
+* def `MercLib.Evidence.Bes.dual`
+* def `MercLib.Evidence.Bes.noConfusionType`
+* def `MercLib.Evidence.Bes.trueE`
+* def `MercLib.Evidence.Bes.withEnv`
+* def `MercLib.Evidence.CombineExtends`
+* def `MercLib.Evidence.CombineSound`
+* def `MercLib.Evidence.CombineUnsound`
+* def `MercLib.Evidence.Consistent`
+* def `MercLib.Evidence.CorePreserves`
+* inductive `MercLib.Evidence.Graph`
+* def `MercLib.Evidence.Graph.IsPath`
+* def `MercLib.Evidence.Graph.noConfusionType`
+* def `MercLib.Evidence.GuidedExtends`
+* def `MercLib.Evidence.GuidedSound`
+* def `MercLib.Evidence.Holds`
+* def `MercLib.Evidence.InfOften`
+* def `MercLib.Evidence.IsProofGraph`
+* def `MercLib.Evidence.IsRefutationGraph`
+* inductive `MercLib.Evidence.Kind`
+* def `MercLib.Evidence.Kind.ctorElimType`
+* def `MercLib.Evidence.Kind.noConfusionType`
+* def `MercLib.Evidence.Kind.ofNat`
+* axiom `MercLib.Evidence.Kind.ofNat_ctorIdx`
+* def `MercLib.Evidence.Kind.swap`
+* def `MercLib.Evidence.MinInf`
+* def `MercLib.Evidence.TruePreserves`
+* def `MercLib.Evidence.combine`
+* def `MercLib.Evidence.guided`
+* def `MercLib.Evidence.instDecidableEqKind`
+
+## `MercLib.Theory.Pbes.Proofs.Evidence_Proofs` (proofs)
+
+* axiom `MercLib.Evidence.combineExtends`
+* axiom `MercLib.Evidence.combineSound`
+* axiom `MercLib.Evidence.combineUnsound`
+* axiom `MercLib.Evidence.consistent`
+* axiom `MercLib.Evidence.corePreserves`
+* axiom `MercLib.Evidence.guidedExtends`
+* axiom `MercLib.Evidence.guidedSound`
+* axiom `MercLib.Evidence.truePreserves`
 
 ## `MercLib.Theory.Pbes.Proofs.SymmetryDetection_Proofs` (proofs)
 
