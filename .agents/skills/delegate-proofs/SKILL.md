@@ -44,7 +44,9 @@ opencode uses its own default. Check `opencode models` for what is available. `-
      *different* files may go in parallel (the script refuses a second run on the same file, and
      serialises the `lake build`s). Lemmas in the same file go one after another.
    - `lean-prover`: one Agent call per file or group of related files. Name the declarations, and
-     give the plan if you have one. Do not give two agents the same file, and do not delegate to
+     give the plan if you have one. For a result from the literature, also name the source (paper
+     key and theorem or page in `papers/`, or the website anchor). Workers given the source proof
+     follow it; workers without it tend to invent machinery. Do not give two agents the same file, and do not delegate to
      opencode a file a `lean-prover` agent is editing.
    - A large proof: first state its helper lemmas with `sorry` yourself and check that the main
      proof compiles from them, then hand the helpers out. The statements are where the thinking
@@ -53,9 +55,8 @@ opencode uses its own default. Check `opencode models` for what is available. `-
    lacks a hypothesis, fix the statement (it is your helper lemma, not a spec) or rethink the
    plan, rather than retrying the same thing. Retry with another model or a hint at most once;
    then give the lemma to `lean-prover` or prove it yourself.
-5. **Check once at the end.** `lake build`, then `lake comparator --config comparator.json` and
-   `lake comparator --config comparator_MercVerified.json`, then
-   `lake env lean --run scripts/CheckExports.lean` (see the `build` skill). Helpers added by
+5. **Check once at the end.** Run `lake build`, both comparator configs and the export check, as
+   listed in the `build` skill. Helpers added by
    workers are `private`, so `EXPORTS.md` should not change; if it does, a worker exported
    something by mistake.
 
@@ -63,6 +64,9 @@ opencode uses its own default. Check `opencode models` for what is available. `-
 
 - Workers only ever edit `Proofs/` files. A change to a spec file, `Challenges/`, a comparator
   config or `EXPORTS.md` is the main session's decision and needs to be reported to the user.
+- Keep the units small and checked. Long unsupervised runs drift: statements change, repairs in
+  one place break another. Each delegated unit is one declaration or one file, and the checks run
+  after each one, not only at the end.
 - Report delegated results as what the checks established (`PROVED` after `lake build`), not what
   a worker said. A worker's `RESULT: PROVED` without the script's `PROVED` means nothing.
 - Leave `.lake/delegate/` logs in place until the work is reported; they are not committed

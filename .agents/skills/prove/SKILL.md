@@ -30,7 +30,7 @@ With several open goals, or a proof that breaks into independent helper lemmas, 
 1. Run `lean_diagnostic_messages` on the target file (absolute path). No diagnostics means it elaborates cleanly.
 2. To check a whole area, run it file-by-file in dependency order (follow the imports; each area's `Basic.lean` is an aggregator that imports everything) — an error upstream usually explains the downstream ones, so fix in that order. Spec files come before their `Proofs/` files.
 3. Interpreting results:
-   - `declaration uses 'sorry'` (warning) — an incomplete proof. Report it; do not treat the file as verified. Outside `Challenges/` (where every theorem is `sorry` by design) the library currently has no `sorry`, so any new one is worth flagging.
+   - `declaration uses 'sorry'` (warning) — an incomplete proof. Report it; do not treat the file as verified. In `Challenges/` every theorem is `sorry` by design; flag any other one.
    - `no goals to be solved` — delete the trailing tactics.
    - `unknown identifier`/`unknown constant` — the name is wrong or not in scope. Try `lean_local_search` first (this repo's own lemmas), then `lean_loogle`/`lean_leansearch` for cslib/Mathlib. A `private` name from another module is only visible through `import all`.
    - Errors that only appear after an import edit may be stale — that's the case for `lean_build`.
@@ -72,6 +72,8 @@ Only scans the given file, not its imports, so run it on the file that actually 
 3. If automation stalls, the missing ingredient is usually an unfolding or a side condition, not a cleverer tactic: supply the equation (`unfold`, `simp [f]`) or the invariant as a hypothesis and retry.
 4. If a supporting lemma might already exist, check `lean_local_search` (this project) before `lean_leansearch`/`lean_loogle`/`lean_hammer_premise` (cslib/Mathlib).
 5. If you suspect the goal is false, test a concrete instance with `lean_run_code` before spending more effort.
+   For a headline you cannot prove, try to disprove it the same way before you plan a longer
+   proof.
 6. Apply the fix, then re-run `lean_diagnostic_messages` on the file.
 
 **File editing policy:** `MercLib/**/Proofs/` and `MercVerified/{Refinement,Lts}/Proofs/` files are machine-generated and can be freely modified. All other `MercLib/`, `MercVerified/Refinement/` and `MercVerified/Lts/` files, `Challenges/`, the comparator configs and `EXPORTS.md` are human-vetted — make only minimal, necessary changes (e.g. adding a spec `def` or a single helper `def`); do not refactor, reorder, or rewrite existing content. See the lean-conventions skill for the spec/Proofs/challenge split these files follow.
@@ -82,16 +84,15 @@ Only scans the given file, not its imports, so run it on the file that actually 
 - When an existing proof is replaced by `sorry` (e.g. a spec change breaks it, or it needs to be reworked later), keep the old proof body as a comment directly above the `sorry` rather than deleting it — it's a hint for whoever reproves it.
 - Do not weaken, restate, or add a hypothesis to a headline theorem's signature to make it provable without saying so explicitly — that's a contract change, not a proof detail (see lean-conventions' spec/Proofs/challenge split). If the proof genuinely needs more than the spec grants, the spec itself needs a deliberate, reviewed edit, not a quiet signature change in the Proofs file.
 - Helper lemmas in `Proofs/` files are `private` (see lean-conventions, "Exports").
+- For a result from the literature, follow the source proof. Read it in `papers/` (see
+  `papers/README.md`) or on the linked website section, and mirror its lemma structure in the
+  helper lemmas. If the source relies on a fact that neither the repository nor Mathlib/cslib has,
+  state it as a helper with `sorry` and report it. Do not invent other machinery to get around it.
+- If a headline closes far more easily than its source proof, or without using a hypothesis the
+  source needs, say so in the report: it may be vacuous (see the `spec-review` skill).
 - Only add an import when a lemma genuinely needs it; after changing imports, run `lean_build` once so the LSP picks up the new dependency.
 - Report per-file: clean / errors (with line numbers) / sorries.
 
-## Key Definitions
+## Finding definitions
 
-| Symbol | File | Description |
-|---|---|---|
-| `Cslib.LTS` | cslib (`Cslib.Foundations.Semantics.LTS.Basic`) | Labelled transition system used by the theory |
-| `IsBranchingBisimulation` / `BranchingBisimilarity` (`≈br[lts]`) | `MercLib/Theory/LTS/BranchingBisimilarity.lean` | Branching bisimulation and bisimilarity |
-| `StrongSignature` / `IsStable` / `FixPoint` | `MercLib/Theory/Signatures/Signature.lean` | Signatures and partition refinement fixpoints |
-| `toLTS` / `WellFormed` / `NonEmpty` | `MercVerified/Lts/Lts.lean` | The Rust `LTS` trait as a `Cslib.LTS`, and well-formedness of a translated system |
-| `StrongBisimSigrefCorrectSpec` / `BranchingBisimSigrefImplCorrectSpec` / `BranchingBisimSigrefCorrectSpec` | `MercVerified/Refinement/Refinement.lean` | Contracts for the translated signature-refinement algorithms |
-| `merc_lts.labelled_transition_system.LabelledTransitionSystem` | `MercVerified/Code/Types.lean` (generated) | The translated Rust LTS structure |
+Search with `lean_local_search`, or in `EXPORTS.md`, which lists the public declarations by module. LTS theory builds on `Cslib.LTS` (`Cslib.Foundations.Semantics.LTS.Basic`). The contracts for translated code are in the spec files of `MercVerified/`, and the translated Rust types in `MercVerified/Code/` (generated).

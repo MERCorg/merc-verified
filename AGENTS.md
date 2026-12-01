@@ -4,26 +4,32 @@
 - **`MercVerified/Code/*External.lean`** — Hand-written stubs for external functions (e.g. HashMap ops). Edit as needed.
 - **`MercLib/`** — The Aeneas-independent library, split into layers. Namespaces follow the area, not the layer (`MercLib.ParityGame`, `MercLib.Sigref`, ...).
   - **`Util/`** — reasoning infrastructure (loop induction for `while`/`for` in `Id.run do`).
-  - **`Theory/`** — definitions and theorems: `Graph` (SCCs), `LTS` (branching bisimilarity), `Signatures`, `Sigref` (abstract strong/branching signature refinement), `ParityGame` (games, attractors, fatal attractors, the Vöge–Jurdziński valuation), `Refinement` (trace/failures/impossible-futures semantics), `Rewriting` (conditional term rewriting).
-  - **`Algorithms/`** — algorithms in pseudocode style, proved against the theory: `Graph/Tarjan`, `Sigref` (worklist, iteration, key computation, τ-SCC, topological sort), `ParityGame` (Zielonka), `Refinement` (antichain refinement checking), `Rewriting` (set automaton construction and matching).
-  - **`Implementation/`** — models of merc's data structures, proved against the algorithms (`ParityGame/Implementation`).
+  - **`Theory/`** — definitions and theorems, one directory per area.
+  - **`Algorithms/`** — algorithms in pseudocode style, proved against the theory.
+  - **`Implementation/`** — models of merc's data structures, proved against the algorithms.
   - In every area, the spec files are human-vetted (each headline claim a named `def ... : Prop`; make only minimal, targeted changes) and the `Proofs/*_Proofs.lean` files next to them are machine-generated (may be freely edited or regenerated). Headline theorems are re-stated with `sorry` in `Challenges/<Area>.lean` and checked by `lake comparator --config comparator.json`.
 - **`MercVerified/Refinement/`** (for the `merc_refinement` crate) and **`MercVerified/Lts/`** (for the `merc_lts` crate; namespace `MercVerified.Lts`) — Human-vetted contract specs and definitions for the translated code (e.g. `Refinement/Refinement.lean`, `Lts/Lts.lean`) Each spec file states a claim as a named `def ... : Prop`, never a theorem; the headline theorems proving them are re-stated with `sorry` in the human-vetted comparator challenge `Challenges/MercVerified.lean` (solution module `MercVerified`, config `comparator_MercVerified.json`). Make only minimal, targeted changes.
 - **`MercVerified/{Refinement,Lts}/Proofs/`** — Machine-generated proofs of the specs above. May be freely edited or regenerated. Each proved "headline" theorem is guarded against drift by its `sorry` challenge in `Challenges/MercVerified.lean`, checked by `lake comparator` (not in this directory). See the lean-conventions skill for the full spec/Proofs/challenge pattern.
 
+## When instructions and code disagree
+
+If these instructions name a file, command or item that does not exist, or describe the code
+differently from how it is, follow the code and list each mismatch in your final reply. This does
+not apply to rules, contracts and specifications: code that violates one of those is a defect to
+report, not a reason to ignore the rule.
+
 ## Skills
 
-Task-specific instructions are skills in the Agent Skills format (YAML frontmatter with `name` and `description`, then Markdown). Before starting a matching task, read the skill file and follow it. When a skill refers to "the `X` skill", it means `.agents/skills/X/SKILL.md`.
+Task-specific instructions are skills in `.agents/skills/<name>/SKILL.md`. At the start of a task, list them with their descriptions, for example `grep -H "^description:" .agents/skills/*/SKILL.md`, read every skill that matches the task, and follow it. When a skill refers to "the `X` skill", it means `.agents/skills/X/SKILL.md`.
 
-| Skill file | Read when |
-|---|---|
-| `build` | Build and test commands |
-| `regenerate` | Regenerate Lean code from Rust sources |
-| `lean-conventions` | Lean 4 coding and proof conventions |
-| `rust-conventions` | Rust coding conventions |
-| `prove` | lean-lsp MCP workflow, tools, and key definitions |
-| `ci` | CI workflow descriptions |
-| `delegate-proofs` | Splitting proofs across `lean-prover` subagents and opencode instances |
+## Trust model
+
+- Humans own the statements: specs, `Challenges/`, comparator configs, `EXPORTS.md`. Agents may
+  draft them, but the `spec-review` skill and a human decide whether they are right.
+- The checkers judge the proofs: `lake build`, `lake comparator`, `CheckExports`. No agent judges
+  its own output, and a worker's "proved" counts only when a check confirms it.
+- A proof that compiles is not a review of its statement. See the `spec-review` skill for the
+  warning signs.
 
 ## Agents
 

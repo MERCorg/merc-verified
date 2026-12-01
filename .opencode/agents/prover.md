@@ -1,5 +1,5 @@
 ---
-description: Proves one named Lean lemma (replaces its `sorry`) in a machine-generated `Proofs/` file. Launched by `scripts/delegate-proof.sh`; edits only `Proofs/` files.
+description: Proves one named Lean lemma (replaces its `sorry`) in a machine-generated `Proofs/` file. Launched by `scripts/delegate_proof.py`; edits only `Proofs/` files.
 mode: all
 steps: 80
 permissions:
