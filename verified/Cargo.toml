@@ -3,13 +3,6 @@ name = "verified"
 edition = "2024"
 version = "1.0.0"
 
-[dependencies]
-merc_collections = { path = "../3rd-party/merc/crates/collections" }
-merc_lts = { path = "../3rd-party/merc/crates/lts", features = ["lean"] }
-merc_reduction = { path = "../3rd-party/merc/crates/reduction", features = ["lean"] }
-merc_utilities = { path = "../3rd-party/merc/crates/utilities" }
-rustc-hash = "2.1"
-
 # The list of foreign functions that charon should actually translate.
 [package.metadata.charon]
 include = [
@@ -39,6 +32,8 @@ include = [
   "merc_reduction::sort_topological::order_to_permutation",
   "merc_collections::indexed_partition",
   "merc_lts::lts::TransitionLabel::is_tau_label",
+  "merc_lts::lts::StateLabels::is_empty",
+  "merc_lts::lts::{impl merc_lts::lts::StateLabels for _}",
   "merc_lts::incoming_transitions",
   "merc_lts::labelled_transition_system",
   "merc_utilities::tagged_index",
@@ -60,3 +55,10 @@ opaque = [
   "merc_reduction::signature_refinement::new_worklist_progress",
   "merc_reduction::block_partition::_::assert_consistent",
 ]
+
+[dependencies]
+merc_collections = { path = "../3rd-party/merc/crates/core/collections" }
+merc_lts = { path = "../3rd-party/merc/crates/transition_systems/lts", features = ["lean"] }
+merc_reduction = { path = "../3rd-party/merc/crates/transition_systems/reduction", features = ["lean"] }
+merc_utilities = { path = "../3rd-party/merc/crates/core/utilities" }
+rustc-hash = "2.1"
