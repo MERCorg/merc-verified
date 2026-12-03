@@ -27,7 +27,7 @@ def merc_reduction.block_partition.Block.WellFormed
     access runs first. It is an Aeneas external (an axiom in
     `MercVerified/Code/FunsExternal_Template.lean`) whose body is three `debug_assert!`s: it
     returns `()` on a well-formed block and panics otherwise, so success is asserted
-    only under `Block.WellFormed`. `MercVerified/Refinement/Proofs/Partition_Proofs.lean` uses this
+    only under `Block.WellFormed`. `MercVerified/Reduction/Proofs/Partition_Proofs.lean` uses this
     to reduce `Block::len` and `Block::has_marked` to plain arithmetic and
     `decide` on their fields. -/
 axiom merc_reduction.block_partition.Block.assert_consistent_ok
@@ -77,7 +77,7 @@ axiom merc_collections.compressed_vec.ByteCompressedVec.index_spec {T : Type}
   merc_collections.compressed_vec.ByteCompressedVec.index I v i =
     ok ((merc_collections.compressed_vec.ByteCompressedVec.toList v)[i.val])
 
-namespace MercVerified.Refinement
+namespace MercVerified.Reduction
 
 open verified.merc_utilities.tagged_index (TagIndex)
 open verified.merc_lts.lts (StateTag)
@@ -127,7 +127,7 @@ structure PartInv (n : Nat) (p : BlockPartition) : Prop where
     (blkAt p j).«end».val ≤ (blkAt p k).begin.val ∨
     (blkAt p k).«end».val ≤ (blkAt p j).begin.val
 
-end MercVerified.Refinement
+end MercVerified.Reduction
 
 /-- `BlockPartition::assert_consistent` (`block_partition.rs`, the `debug_assert!`-based integrity
     check) returns `true` on a consistent partition: it panics only when an invariant is
@@ -136,7 +136,7 @@ end MercVerified.Refinement
     implies every one of its checks. -/
 axiom merc_reduction.block_partition.BlockPartition.assert_consistent_ok
   {n : Nat} (p : merc_reduction.block_partition.BlockPartition)
-  (h : MercVerified.Refinement.PartInv n p) :
+  (h : MercVerified.Reduction.PartInv n p) :
   merc_reduction.block_partition.BlockPartition.assert_consistent p = ok true
 
 /-- `Vec::extend` over a `BlockIter` appends exactly the elements the iterator yields, in order:

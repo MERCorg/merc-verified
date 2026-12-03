@@ -26,7 +26,7 @@ axiom core.slice.Slice.sort_unstable_spec
     List.Pairwise (fun a b => cmpOrdInst.cmp a b ≠ ok Ordering.gt) s'.val
 
 /-- `Vec::clear` never fails, and empties the vector - the only property that
-    `MercVerified/Refinement/` and `MercVerified/Lts/` needs (the initial contents of the reused builder
+    `MercVerified/Reduction/` and `MercVerified/Lts/` needs (the initial contents of the reused builder
     are irrelevant to `strong_bisim_signature`). -/
 axiom alloc.vec.Vec.clear_spec
   {T : Type} (A : Type) (v : alloc.vec.Vec T) :

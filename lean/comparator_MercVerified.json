@@ -2,10 +2,10 @@
   "challenge_module": "Challenges.MercVerified",
   "solution_module": "MercVerified",
   "theorem_names": [
-    "MercVerified.Refinement.Proofs.strong_bisim_sigref_correct",
-    "MercVerified.Refinement.Proofs.strong_bisim_sigref_same_block_iff_bisimilar",
-    "MercVerified.Refinement.Proofs.branching_bisim_sigref_impl_correct",
-    "MercVerified.Refinement.Proofs.branching_bisim_sigref_correct"
+    "MercVerified.Reduction.Proofs.strong_bisim_sigref_correct",
+    "MercVerified.Reduction.Proofs.strong_bisim_sigref_same_block_iff_bisimilar",
+    "MercVerified.Reduction.Proofs.branching_bisim_sigref_impl_correct",
+    "MercVerified.Reduction.Proofs.branching_bisim_sigref_correct"
   ],
   "permitted_axioms": [
     "propext",

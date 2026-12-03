@@ -5,22 +5,9 @@ description: lean-lsp MCP workflow, key tools, and definitions for interactive L
 
 ## AI Agent Workflow (lean-lsp MCP)
 
-The `lean-lsp` MCP server supports interactive proving, check that it is
-available. Key tools:
-
-- `lean_goal` — proof state at a cursor position (`status: complete` = done)
-- `lean_diagnostic_messages` — compiler errors/warnings for a file
-- `lean_multi_attempt` — test a list of tactics at a position without editing
-- `lean_local_search` — find local definitions before guessing names
-- `lean_leansearch` / `lean_loogle` / `lean_leanfinder` / `lean_hammer_premise` — search Mathlib/cslib (rate-limited; try `lean_local_search` first)
-- `lean_verify` — axiom check + source scan for one theorem (see "Verifying a headline theorem" below)
-- `lean_hover_info` / `lean_declaration_file` — type signature and source of a symbol
-- `lean_file_outline` — token-efficient list of imports/declarations for a file
-- `lean_code_actions` — resolved edits for `Try this` suggestions (`simp?`, `exact?`)
-- `lean_run_code` — elaborate a standalone snippet (with its own imports), e.g. to test a counterexample
-- `lean_build` — full `lake build` + LSP restart; slow (see below), use sparingly
-
-This MCP does not edit files — use your own file-editing tools for that. All line/column numbers are 1-indexed, columns count characters.
+Prove interactively with the `lean-lsp` MCP server; check that it is available. Its own
+instructions describe the tools. Search this repository with `lean_local_search` before the
+rate-limited Mathlib/cslib searches.
 
 With several open goals, or a proof that breaks into independent helper lemmas, split the work across `lean-prover` subagents and opencode instances: see the `delegate-proofs` skill.
 
@@ -41,7 +28,7 @@ With several open goals, or a proof that breaks into independent helper lemmas, 
 Per the lean-conventions skill's spec/Proofs/challenge split, headline theorems are re-stated with `sorry` in `Challenges/` and checked in CI by `lake comparator` (statement and axioms). `lean_verify` with the fully qualified name is the interactive-session equivalent — it confirms the theorem depends on no `sorry` or unexpected axiom before you commit to a proof being "done":
 
 ```
-lean_verify(file_path=".../MercVerified/Refinement/Proofs/Refinement_Proofs.lean", theorem_name="MercVerified.Refinement.Proofs.strong_bisim_sigref_correct")
+lean_verify(file_path="<absolute path of the Proofs file>", theorem_name="<fully qualified name, as in the comparator config>")
 ```
 
 Only scans the given file, not its imports, so run it on the file that actually declares the theorem. Permitted axioms are `propext`, `Classical.choice`, `Quot.sound`, and for `MercVerified` the Aeneas boundary axioms listed in `comparator_MercVerified.json`. Before calling a headline done, run the matching `lake comparator --config ...` (see the `build` skill): it also catches a statement that drifted from its challenge.
@@ -66,8 +53,8 @@ not on the worker's report.
 
 ## Proof idioms in this repo
 
-- **Translated-code contracts** (theorems about Aeneas-translated Rust, e.g. `MercVerified/Refinement/Proofs/StrongSignature_Proofs.lean`) go through `Aeneas.Std.WP`: `spec_bind`, `spec_imp_exists`, `loop.spec_decr_nat` with explicit `measure`/`inv`/`post`, and `unfold <def>` before stepping through a `do`-block. Look at an existing loop proof before writing a new one — the shape is fairly fixed.
-- **`while`/`for` loops in `Id.run do` pseudocode** (`MercLib/Algorithms/`): prefer Hoare triples (`Std.Do`, `import Std.Tactic.Do`) and `mvcgen` where the loop has a real invariant. The pattern (see `MercLib/Algorithms/Graph/Proofs/TarjanRunStep_Proofs.lean`, `MercLib/Algorithms/ParityGame/Proofs/Incomplete_Aux.lean`):
+- **Translated-code contracts** (theorems about Aeneas-translated Rust in `MercVerified/`) go through `Aeneas.Std.WP`: `spec_bind`, `spec_imp_exists`, `loop.spec_decr_nat` with explicit `measure`/`inv`/`post`, and `unfold <def>` before stepping through a `do`-block. The shape is fairly fixed: read an existing loop proof first (`grep -rln spec_decr_nat MercVerified`).
+- **`while`/`for` loops in `Id.run do` pseudocode** (`MercLib/Algorithms/`): prefer Hoare triples (`Std.Do`, `import Std.Tactic.Do`) and `mvcgen` where the loop has a real invariant. Examples: `grep -rln mvcgen MercLib`. The pattern:
   ```
   open Std.Do in
   theorem foo_spec ... := by
@@ -80,7 +67,7 @@ not on the worker's report.
         | .inr s => ⌜Inv s ∧ Done s⌝
     case vc1.step.isTrue => ...                      -- one case per verification condition
   ```
-  Close the generated verification conditions with `grind`/`simp_all`/`omega` first. Put `mvcgen` proofs in a private `_Aux` module (or keep the lemmas `private`) so the lemmas it generates are not exported. `whileInduction` / `forInList_induction` from `MercLib/Util/Proofs/While_Proofs.lean` remain available for simple loops or when `mvcgen` produces unwieldy goals.
+  Close the generated verification conditions with `grind`/`simp_all`/`omega` first. Put `mvcgen` proofs in a private `_Aux` module (or keep the lemmas `private`) so the lemmas it generates are not exported. `whileInduction` / `forInList_induction` from `MercLib/Util/` remain available for simple loops or when `mvcgen` produces unwieldy goals.
 - **Pure theory** (`MercLib/Theory/*/Proofs/*.lean`) is mostly `rcases`/`obtain` destructuring, `calc` chains through `↔`/`⊆`, and targeted `simp [...]`/`rw [...]`. See lean-conventions for the general tactic-preference order (`grind`/`simp`/`omega`/`aesop`/`decide` before manual term-mode); `grind` is usually the best first attempt.
 - No `native_decide` anywhere a headline depends on: the comparator cannot load its auxiliary axiom (see the `ci` skill).
 
@@ -105,7 +92,7 @@ violates a correct contract. In the last case, report a discrepancy: the counter
 with `lean_run_code` or a merc test), the violated clause, and a suggested fix in merc. Never
 bend the statement around the bug.
 
-**File editing policy:** `MercLib/**/Proofs/` and `MercVerified/{Refinement,Lts}/Proofs/` files are machine-generated and can be freely modified. All other `MercLib/`, `MercVerified/Refinement/` and `MercVerified/Lts/` files, `Challenges/`, the comparator configs and `EXPORTS.md` are human-vetted — make only minimal, necessary changes (e.g. adding a spec `def` or a single helper `def`); do not refactor, reorder, or rewrite existing content. See the lean-conventions skill for the spec/Proofs/challenge split these files follow.
+**File editing policy:** `Proofs/` files are machine-generated and can be freely modified. All other files in `MercLib/` and `MercVerified/` (except the generated `MercVerified/Code/`), `Challenges/`, the comparator configs and `EXPORTS.md` are human-vetted — make only minimal, necessary changes (e.g. adding a spec `def` or a single helper `def`); do not refactor, reorder, or rewrite existing content.
 
 ## Rules
 
@@ -124,4 +111,4 @@ bend the statement around the bug.
 
 ## Finding definitions
 
-Search with `lean_local_search`, or in `EXPORTS.md`, which lists the public declarations by module. LTS theory builds on `Cslib.LTS` (`Cslib.Foundations.Semantics.LTS.Basic`). The contracts for translated code are in the spec files of `MercVerified/`, and the translated Rust types in `MercVerified/Code/` (generated).
+See "Finding things" in `AGENTS.md`. LTS theory builds on `Cslib.LTS` (`Cslib.Foundations.Semantics.LTS.Basic`).

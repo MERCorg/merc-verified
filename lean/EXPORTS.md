@@ -1318,12 +1318,12 @@ from the Rust sources checks their contents.
 
 ## `MercVerified.Code.FunsExternalSpecs`
 
-* inductive `MercVerified.Refinement.PartInv`
-* def `MercVerified.Refinement.blk0`
-* def `MercVerified.Refinement.blkAt`
-* def `MercVerified.Refinement.e2bAt`
-* def `MercVerified.Refinement.eAt`
-* def `MercVerified.Refinement.offAt`
+* inductive `MercVerified.Reduction.PartInv`
+* def `MercVerified.Reduction.blk0`
+* def `MercVerified.Reduction.blkAt`
+* def `MercVerified.Reduction.e2bAt`
+* def `MercVerified.Reduction.eAt`
+* def `MercVerified.Reduction.offAt`
 * axiom `Pair.Insts.CoreHashHash.isTotal`
 * axiom `Usize.Insts.CoreHashHash.isTotal`
 * axiom `alloc.vec.Vec.Insts.CoreHashHash.isTotal`
@@ -1367,25 +1367,25 @@ from the Rust sources checks their contents.
 * def `MercVerified.Lts.toLTS`
 * def `MercVerified.Lts.tr`
 
-## `MercVerified.Refinement.Proofs.BranchingTop_Proofs` (proofs)
+## `MercVerified.Reduction.Proofs.BranchingTop_Proofs` (proofs)
 
-* axiom `MercVerified.Refinement.Proofs.branching_bisim_sigref_impl_correct`
+* axiom `MercVerified.Reduction.Proofs.branching_bisim_sigref_impl_correct`
 
-## `MercVerified.Refinement.Proofs.PreprocessRust_Proofs` (proofs)
+## `MercVerified.Reduction.Proofs.PreprocessRust_Proofs` (proofs)
 
-* axiom `MercVerified.Refinement.Proofs.branching_bisim_sigref_correct`
+* axiom `MercVerified.Reduction.Proofs.branching_bisim_sigref_correct`
 
-## `MercVerified.Refinement.Proofs.Refinement_Proofs` (proofs)
+## `MercVerified.Reduction.Proofs.Reduction_Proofs` (proofs)
 
-* axiom `MercVerified.Refinement.Proofs.strong_bisim_sigref_correct`
-* axiom `MercVerified.Refinement.Proofs.strong_bisim_sigref_same_block_iff_bisimilar`
+* axiom `MercVerified.Reduction.Proofs.strong_bisim_sigref_correct`
+* axiom `MercVerified.Reduction.Proofs.strong_bisim_sigref_same_block_iff_bisimilar`
 
-## `MercVerified.Refinement.Refinement`
+## `MercVerified.Reduction.Reduction`
 
-* def `MercVerified.Refinement.BranchingBisimSigrefCorrectSpec`
-* def `MercVerified.Refinement.BranchingBisimSigrefImplCorrectSpec`
-* def `MercVerified.Refinement.BranchingLtsAssumptions`
-* def `MercVerified.Refinement.PartitionWellFormed`
-* def `MercVerified.Refinement.PreprocessAssumptions`
-* def `MercVerified.Refinement.StateCountFits`
-* def `MercVerified.Refinement.StrongBisimSigrefCorrectSpec`
+* def `MercVerified.Reduction.BranchingBisimSigrefCorrectSpec`
+* def `MercVerified.Reduction.BranchingBisimSigrefImplCorrectSpec`
+* def `MercVerified.Reduction.BranchingLtsAssumptions`
+* def `MercVerified.Reduction.PartitionWellFormed`
+* def `MercVerified.Reduction.PreprocessAssumptions`
+* def `MercVerified.Reduction.StateCountFits`
+* def `MercVerified.Reduction.StrongBisimSigrefCorrectSpec`

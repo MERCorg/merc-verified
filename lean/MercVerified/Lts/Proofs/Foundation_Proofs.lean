@@ -16,7 +16,7 @@ import all Init.Data.List.Control
 
 `toLTS`/`tr` unfolding, the `TagIndex` and `Vec`-by-`TagIndex` semantics, `usize` construction
 helpers and `Range`/`Vec::push` step lemmas. These are used by the `merc_lts` proofs
-(`IncomingTransitions_Proofs`, `LabelledTransitionSystem_Proofs`) and by the `merc_refinement`
+(`IncomingTransitions_Proofs`, `LabelledTransitionSystem_Proofs`) and by the `merc_reduction`
 proofs, which import this file, mirroring the crate dependency direction.
 
 Machine-generated proofs; may be freely edited or regenerated (see AGENTS.md).

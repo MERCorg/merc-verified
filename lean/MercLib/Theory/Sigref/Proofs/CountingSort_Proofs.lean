@@ -16,7 +16,7 @@ of each processed element `t` and the class sizes `szs`, element `t` is placed a
 `cumS ms szs (cls[t]) + rank t`, where `rank t` counts the earlier elements of the same class.
 The placement is a bijection from element indices onto `[ms, ms + |cls|)`.
 
-Aeneas-independent; moved here from `MercVerified.Refinement.Proofs`. Machine-generated; may be freely
+Aeneas-independent; moved here from `MercVerified.Reduction.Proofs`. Machine-generated; may be freely
 edited or regenerated (see AGENTS.md).
 -/
 
