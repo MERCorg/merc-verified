@@ -11,7 +11,7 @@
 # the root package (this one), which is a symlink to the repository's `references.bib`.
 name = "docbuild"
 reservoir = false
-version = "0.1.0"
+version = "1.0.0"
 packagesDir = "../.lake/packages"
 
 [[require]]
@@ -21,4 +21,4 @@ path = "../"
 [[require]]
 scope = "leanprover"
 name = "doc-gen4"
-rev = "v4.35.0"
+rev = "v4.36.0"
