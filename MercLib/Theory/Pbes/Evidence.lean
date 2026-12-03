@@ -30,8 +30,6 @@ It holds for the proof graphs whose instantiations other than the evidence varia
 outside `G` by `false` instead (`guided`), for which the theorem holds without that restriction
 (`GuidedSound`), and Proposition 1 holds as well (`GuidedExtends`).
 
-See [Evidence generation](https://mercorg.github.io/merc-website/model-checking/pbes/evidence/).
-
 ## Main definitions
 
 - `Kind`, `Bes`, `Bes.Encoded`: an instantiated PBES whose unknowns are an ordinary

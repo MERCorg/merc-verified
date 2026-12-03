@@ -26,8 +26,6 @@ The proof of Lemma 2 in [Keiren2014] uses two facts that the paper does not stat
    The assumption of the paper that a bound variable does not also occur free does not exclude this;
    `shadowedPruningUnsound` shows that Lemma 2 fails under that assumption.
 
-There is no page on the merc website for this theory yet.
-
 ## Main definitions
 
 - `DataLanguage`: data terms with an interpretation, equality and `false` (Section 2).

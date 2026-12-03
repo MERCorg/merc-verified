@@ -31,8 +31,6 @@ paper.
 `V` or `W` (`V ∪ W = univ`): the proof in the technical report rebuilds the state of `P` from the
 states of the two components. Without it the theorem fails (`CleaveWithoutCoverUnsound`).
 
-There is no page on the merc website for this theory yet.
-
 ## Main definitions
 
 - `Lpe`, `Lpe.lts`: a linear process equation and its semantics (Definitions 2.4 and 2.5).

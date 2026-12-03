@@ -13,8 +13,6 @@ of oxidd's `oxidd-rules-ldd`. Both are guided per position by a *meta* descripti
 projection, whether a position is kept; for a relation, whether a position is skipped, read,
 written, or both read and written. The relation only stores the positions it reads or writes.
 
-See [Relations on LDDs](https://mercorg.github.io/merc-website/model-checking/symbolic/ldd-relations/).
-
 **Modelling choices**
 * The meta description is a list of `Bool` or `Access` values. The implementation encodes it as a
   singleton meta-LDD so that it can be part of an operation-cache key, and splits a read-and-write

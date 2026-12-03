@@ -18,8 +18,6 @@ path, so a value absent from a spine means "not in the set", never "don't care".
 The diagram is modelled as a tree; the sharing and the unique table of the implementation do not
 change the represented set.
 
-See [List decision diagrams](https://mercorg.github.io/merc-website/model-checking/symbolic/ldd/#definitions).
-
 ## Main definitions
 
 - `Ldd`: the terminals `zero` (the empty set) and `one` (the set containing the empty vector),

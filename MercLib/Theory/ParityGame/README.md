@@ -5,7 +5,7 @@ A formalisation of standard parity game theory in Lean.
 ## Incomplete parity games ([Laveaux2022])
 
 `Incomplete.lean` formalises Section 3 and §4.1 of M. Laveaux, W. Wesselink and T. A. C. Willemse,
-*On-The-Fly Solving for Symbolic Parity Games*, TACAS 2022 (arXiv 2201.09607, `papers/Laveaux2022.pdf`).
+*On-The-Fly Solving for Symbolic Parity Games*, TACAS 2022 (arXiv 2201.09607).
 Proved: Lemmas 1 to 4, Corollaries 2 and 3, and Theorem 1 (`Challenges/ParityGame.lean`).
 
 *Notation.* This README writes `a` for an incomplete parity game `(G, I)`. The paper writes it as a

@@ -9,8 +9,8 @@ public import Mathlib.Data.Finset.Lattice.Fold
 /-!
 # Zielonka's algorithm on vertex sets
 
-The symbolic formulation of Zielonka's algorithm, as `merc_vpg` runs it on decision diagrams
-(website page *Zielonka's algorithm*): every step is an operation on sets of vertices, and the
+The symbolic formulation of Zielonka's algorithm, as `merc_vpg` runs it on decision diagrams:
+every step is an operation on sets of vertices, and the
 attractor is the least fixed point `μZ. U ∪ cpre_α(Z)`, computed by iterating `cpre` until nothing
 changes. Sets are modelled by `Finset`, so the algorithm is executable; the decision diagrams of
 merc are not modelled.

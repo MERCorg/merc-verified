@@ -4,9 +4,9 @@ public import MercLib.Theory.ParityGame.Valuation
 public import Mathlib.Dynamics.PeriodicPts.Defs
 public import Mathlib.Data.Fintype.Pigeonhole
 
-@[expose] public section HybridSILassoProofs
+@[expose] public section StrategyImprovementLassoProofs
 
-namespace MercLib.HybridSI
+namespace MercLib.ParityGame.StrategyImprovement
 
 /-! Machine-generated; may be freely edited or regenerated (see AGENTS.md).
 
@@ -257,6 +257,6 @@ private theorem bSet_apply_cycMax (x : V) : bSet f (f (cycMax f x)) = ∅ := by
   rw [cycMax_cycMax] at this
   exact absurd this (not_le.2 hlt)
 
-end MercLib.HybridSI
+end MercLib.ParityGame.StrategyImprovement
 
-end HybridSILassoProofs
+end StrategyImprovementLassoProofs

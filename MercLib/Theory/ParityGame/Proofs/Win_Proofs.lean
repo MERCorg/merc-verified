@@ -6,9 +6,9 @@ import all MercLib.Theory.ParityGame.Proofs.Key_Proofs
 import all MercLib.Theory.ParityGame.Proofs.Lasso_Proofs
 import all MercLib.Theory.ParityGame.Proofs.Game_Proofs
 
-@[expose] public section HybridSIWinProofs
+@[expose] public section StrategyImprovementWinProofs
 
-namespace MercLib.HybridSI
+namespace MercLib.ParityGame.StrategyImprovement
 
 /-! Machine-generated; may be freely edited or regenerated (see AGENTS.md).
 
@@ -199,6 +199,6 @@ private theorem winsFrom_of_saddle (hrel : G.Relabelled)
     simp only [g, show N3 + (n - N3) = n by omega, show N3 + (n - N3 + 1) = n + 1 by omega] at e1 e2
     omega
 
-end MercLib.HybridSI
+end MercLib.ParityGame.StrategyImprovement
 
-end HybridSIWinProofs
+end StrategyImprovementWinProofs

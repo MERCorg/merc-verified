@@ -9,7 +9,7 @@ import Mathlib.Dynamics.PeriodicPts.Defs
 
 `key` is faithful to the play-profile order `≺` of Vöge and Jurdziński. -/
 
-namespace MercLib.HybridSI
+namespace MercLib.ParityGame.StrategyImprovement
 
 open Function MercLib.ParityGame
 
@@ -139,4 +139,4 @@ public theorem keyOrderEmbedding : KeyOrderEmbedding G := by
       by_cases he : G.prio (cycMax g y) % 2 = 0 <;> simp [he]
     · simp [hu]
 
-end MercLib.HybridSI
+end MercLib.ParityGame.StrategyImprovement

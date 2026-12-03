@@ -24,10 +24,6 @@ A transition group is an *event*: a relation over the positions it reads or writ
 `top` position on, described by a meta description as in `Relational.lean`. On vectors that start
 at position `p ≤ top`, the event copies the positions before `top`.
 
-See [Symbolic reachability](https://mercorg.github.io/merc-website/model-checking/symbolic/reachability/)
-and, for the node-wise saturation,
-[Saturation](https://mercorg.github.io/merc-website/model-checking/symbolic/saturation/#the-recursion).
-
 **Modelling choices**
 * The loops are `while` loops. The reachable set can be infinite, and then the algorithms do not
   terminate; the contracts assume that it is finite, and the termination contracts state that

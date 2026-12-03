@@ -785,33 +785,33 @@ from the Rust sources checks their contents.
 
 ## `MercLib.Theory.ParityGame.Proofs.Valuation_Proofs` (proofs)
 
-* axiom `MercLib.HybridSI.keyOrderEmbedding`
+* axiom `MercLib.ParityGame.StrategyImprovement.keyOrderEmbedding`
 
 ## `MercLib.Theory.ParityGame.Valuation`
 
-* def `MercLib.HybridSI.IsPos`
-* def `MercLib.HybridSI.Key`
-* def `MercLib.HybridSI.KeyOrderEmbedding`
-* inductive `MercLib.HybridSI.PlayProfile`
-* def `MercLib.HybridSI.PlayProfile.noConfusionType`
-* def `MercLib.HybridSI.bSet`
-* def `MercLib.HybridSI.cycMax`
-* def `MercLib.HybridSI.iter`
-* def `MercLib.HybridSI.key`
-* def `MercLib.HybridSI.keyWinner`
-* def `MercLib.HybridSI.look`
-* def `MercLib.HybridSI.playPrefix`
-* def `MercLib.HybridSI.playProfile`
-* def `MercLib.HybridSI.profileLt`
-* def `MercLib.HybridSI.rank`
-* def `MercLib.HybridSI.rewardLt`
-* def `MercLib.HybridSI.setLt`
-* def `MercLib.HybridSI.stepsTo`
-* def `MercLib.HybridSI.tabulate`
-* def `MercLib.HybridSI.univList`
-* def `MercLib.HybridSI.visitedBefore`
-* def `MercLib.HybridSI.weight`
 * def `MercLib.ParityGame.Game.Relabelled`
+* def `MercLib.ParityGame.StrategyImprovement.IsPos`
+* def `MercLib.ParityGame.StrategyImprovement.Key`
+* def `MercLib.ParityGame.StrategyImprovement.KeyOrderEmbedding`
+* inductive `MercLib.ParityGame.StrategyImprovement.PlayProfile`
+* def `MercLib.ParityGame.StrategyImprovement.PlayProfile.noConfusionType`
+* def `MercLib.ParityGame.StrategyImprovement.bSet`
+* def `MercLib.ParityGame.StrategyImprovement.cycMax`
+* def `MercLib.ParityGame.StrategyImprovement.iter`
+* def `MercLib.ParityGame.StrategyImprovement.key`
+* def `MercLib.ParityGame.StrategyImprovement.keyWinner`
+* def `MercLib.ParityGame.StrategyImprovement.look`
+* def `MercLib.ParityGame.StrategyImprovement.playPrefix`
+* def `MercLib.ParityGame.StrategyImprovement.playProfile`
+* def `MercLib.ParityGame.StrategyImprovement.profileLt`
+* def `MercLib.ParityGame.StrategyImprovement.rank`
+* def `MercLib.ParityGame.StrategyImprovement.rewardLt`
+* def `MercLib.ParityGame.StrategyImprovement.setLt`
+* def `MercLib.ParityGame.StrategyImprovement.stepsTo`
+* def `MercLib.ParityGame.StrategyImprovement.tabulate`
+* def `MercLib.ParityGame.StrategyImprovement.univList`
+* def `MercLib.ParityGame.StrategyImprovement.visitedBefore`
+* def `MercLib.ParityGame.StrategyImprovement.weight`
 
 ## `MercLib.Theory.Pbes.Evidence`
 

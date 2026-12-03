@@ -6,9 +6,9 @@ public import Mathlib.Data.Fintype.Sort
 public import Mathlib.Data.Finset.SymmDiff
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-@[expose] public section HybridSIValuation
+@[expose] public section StrategyImprovementValuation
 
-namespace MercLib.HybridSI
+namespace MercLib.ParityGame.StrategyImprovement
 
 open MercLib.ParityGame
 
@@ -16,7 +16,9 @@ open MercLib.ParityGame
 # The Vöge–Jurdziński valuation of a positional profile
 
 Games are the library games `ParityGame.Game V` on a finite, linearly ordered vertex type with
-decidable edges. The linear order is the *relevance order* of Vöge and Jurdziński; it must extend
+decidable edges. The linear order is the *relevance order* of
+[J. Vöge and M. Jurdziński, *A Discrete Strategy Improvement Algorithm for Solving Parity
+Games*][Voege2000]; it must extend
 the priority order (`Game.Relabelled`), which every game satisfies after sorting its vertices by
 (priority, name).
 
@@ -30,8 +32,7 @@ relevance order:
 * `Σ_{x ∈ B} sgn x · 2^(r x)`, `sgn x = +1` for even and `-1` for odd priority;
 * `-k` if `prio λ` is even, `k` otherwise.
 Even prefers larger keys, Odd smaller ones; player `0` wins the play from `v` iff the reward is
-positive. This is the integer triple of the website (Strategy improvement, Definition 5), also
-used by `scripts/hybrid-si/hb.py`.
+positive.
 -/
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
@@ -139,6 +140,6 @@ def look {α : Type*} (t : List (V × α)) (d : α) (v : V) : α := (t.lookup v)
 /-- The winner of a play value: player `0` iff the reward is positive. -/
 def keyWinner (κ : Key) : Player := if 0 < (ofLex κ).1 then .zero else .one
 
-end MercLib.HybridSI
+end MercLib.ParityGame.StrategyImprovement
 
-end HybridSIValuation
+end StrategyImprovementValuation

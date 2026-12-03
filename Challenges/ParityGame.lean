@@ -209,7 +209,7 @@ theorem Incomplete.sattr_correct [Fintype V] [DecidableEq V] (a : IncompleteGame
 
 end MercLib.ParityGame
 
-namespace MercLib.HybridSI
+namespace MercLib.ParityGame.StrategyImprovement
 
 open MercLib.ParityGame
 
@@ -219,4 +219,4 @@ integer triple whose lexicographic order is the order `≺` of the paper. See `K
 theorem keyOrderEmbedding {V : Type*} [Fintype V] [LinearOrder V] (G : Game V) :
     KeyOrderEmbedding G := sorry
 
-end MercLib.HybridSI
+end MercLib.ParityGame.StrategyImprovement

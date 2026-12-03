@@ -27,8 +27,6 @@ one syntax `Expr`, since the SDG has a vertex for both. A function symbol is *co
 (`comm f`) when `I f [a, b] = I f [b, a]`; as in merc, the arcs of an application are only
 uncoloured when a commutative symbol is applied to two arguments.
 
-See [Symmetry detection graph](https://mercorg.github.io/merc-website/model-checking/symmetry/symmetry-detection-graph/#thm-symmetries-from-automorphisms-blnw).
-
 ## Main definitions
 
 - `Expr`: data terms and predicate formulas over parameters `d₀, …, dₙ₋₁`.

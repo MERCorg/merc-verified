@@ -25,8 +25,6 @@ location terms are in the same location exactly when they have the same value
 (`decidedLocationsAreValues`), and a summand whose source is in another location than the current
 value cannot be enabled (`locationPruningSound`).
 
-There is no page on the merc website for this theory yet.
-
 ## Main definitions
 
 - `LinearProcess`: a linear process equation with enabling and next-state functions.

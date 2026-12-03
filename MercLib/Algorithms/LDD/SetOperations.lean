@@ -12,8 +12,6 @@ The union, intersection and difference of two LDDs of the same height, as comput
 walks the two spines in lockstep like a merge of two sorted lists, and recurses into the down
 children when both spines carry the same value.
 
-See [List decision diagrams](https://mercorg.github.io/merc-website/model-checking/symbolic/ldd/#set-operations).
-
 **Modelling choices**
 * The diagrams are trees (see `Theory/LDD/Ldd.lean`). The implementation's operation cache and
   its shortcut for equal operands (`a ∪ a = a`, which is pointer equality there) do not change

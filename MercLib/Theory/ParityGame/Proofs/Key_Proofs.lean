@@ -10,9 +10,9 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Linarith
 import all MercLib.Theory.ParityGame.Proofs.Lasso_Proofs
 
-@[expose] public section HybridSIKeyProofs
+@[expose] public section StrategyImprovementKeyProofs
 
-namespace MercLib.HybridSI
+namespace MercLib.ParityGame.StrategyImprovement
 
 /-! Machine-generated; may be freely edited or regenerated (see AGENTS.md).
 
@@ -278,6 +278,6 @@ private theorem upper_bSet_apply {x m : V} (h : x ≠ cycMax f x) (i : Player) :
   · exact absurd hlt'.1 hlt
   · rw [add_zero]
 
-end MercLib.HybridSI
+end MercLib.ParityGame.StrategyImprovement
 
-end HybridSIKeyProofs
+end StrategyImprovementKeyProofs

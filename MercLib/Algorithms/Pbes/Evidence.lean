@@ -24,8 +24,6 @@ The solver is a parameter. merc instantiates the equation system into a parity g
 with Zielonka's algorithm; the proof graph is induced by the winner's strategy. That connection
 is not formalised here.
 
-See [Evidence generation](https://mercorg.github.io/merc-website/model-checking/pbes/evidence/#algorithm).
-
 ## Main definitions
 
 - `Answer`, `Solver`, `SolverCorrect`: a solver that returns a proof graph or a refutation

@@ -29,7 +29,7 @@ def reachList : ℕ → List (Event ℕ × List (List ℕ)) → List (List ℕ) 
 def events (E : List (Event ℕ × List (List ℕ))) : List (Event ℕ) :=
   E.map fun (e, R) => { e with rel := ofList R }
 
-/-! ## The worked example of the website
+/-! ## A worked example
 
 Two positions, from `(0, 0)`. Event `a` moves position 1 from 0 to 1; event `b` moves position 0
 from 0 to 1 when position 1 holds 1. -/

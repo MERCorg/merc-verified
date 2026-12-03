@@ -11,9 +11,6 @@ The singleton LDD of a vector, and the union of an LDD with one vector, as compu
 `singleton_at` and `union_cube` of oxidd's `oxidd-rules-ldd`. `union_cube` only visits the path of
 the vector, so learning can add every transition it finds directly to a relation.
 
-See [List decision diagrams](https://mercorg.github.io/merc-website/model-checking/symbolic/ldd/#set-operations)
-(the page does not describe `union_cube` yet).
-
 **Modelling choices**
 * The implementation passes the values of a spine that are smaller than the first value of the
   vector with a loop and rebuilds them afterwards; the recursion here builds the same nodes.

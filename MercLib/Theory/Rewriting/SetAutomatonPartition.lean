@@ -107,7 +107,7 @@ def freshGoals (l : Position) (f : F) : State F :=
   Ls.biUnion fun p => ((Finset.range (ar f)).image (· + 1)).image fun i =>
     ({(p, l ++ [i])}, (p, l ++ [i]))
 
-/-- **merc's partition (Definition 9 of the website).** Goals depend as in Definition 7, and goals
+/-- **merc's partition.** Goals depend as in Definition 7, and goals
 that are not fresh are also related when their announcement positions are comparable. A fresh goal
 at `l.i` thus joins the class of the goals with an obligation at `l.i`, as in merc. -/
 def MercDepends (l : Position) (f : F) (g h : Goal F) : Prop :=
@@ -117,7 +117,7 @@ def MercDepends (l : Position) (f : F) (g h : Goal F) : Prop :=
 instance (l : Position) (f : F) : DecidableRel (MercDepends ar Ls l f) := fun _ _ =>
   inferInstanceAs (Decidable (_ ∨ _))
 
-/-- **merc's partition is admissible** (Conjecture 1 of the website, for the partition). -/
+/-- **merc's partition is admissible.** -/
 def MercPartitionAdmissible : Prop := PartitionAdmissible (MercDepends ar Ls)
 
 end MercLib.SetAutomaton

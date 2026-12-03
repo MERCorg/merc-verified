@@ -98,7 +98,7 @@
     "MercLib.ParityGame.Incomplete.attr_correct",
     "MercLib.ParityGame.Incomplete.safe_correct",
     "MercLib.ParityGame.Incomplete.sattr_correct",
-    "MercLib.HybridSI.keyOrderEmbedding",
+    "MercLib.ParityGame.StrategyImprovement.keyOrderEmbedding",
     "MercLib.ControlFlow.pruningSound",
     "MercLib.ControlFlow.syntacticPruningSound",
     "MercLib.ControlFlow.syntacticPruningUnsound",
