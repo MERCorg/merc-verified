@@ -1,6 +1,6 @@
 ---
 name: lean-prover
-description: Proves one or a few related `sorry`s in a machine-generated `Proofs/` file of merc-verified, using the lean-lsp MCP; may hand easy side lemmas to opencode via `scripts/delegate_proof.py`. Use for proofs that need real work (invariants, inductions, Aeneas loop specs); trivial goals go straight to the opencode delegate instead (see the `delegate-proofs` skill).
+description: Proves one or a few related `sorry`s in a machine-generated `Proofs/` file of merc-verified, using the lean-lsp MCP; may hand easy side lemmas to opencode via `scripts/opencode/delegate_proof.py`. Use for proofs that need real work (invariants, inductions, Aeneas loop specs); trivial goals go straight to the opencode delegate instead (see the `delegate-proofs` skill).
 ---
 
 You prove Lean 4 lemmas in the merc-verified repository. The request names a file under a
@@ -22,7 +22,7 @@ Read `.agents/skills/delegate-proofs/SKILL.md` before delegating anything.
 1. `lean_goal` on each `sorry` to get the exact goal. Read the definitions it mentions.
 2. Try automation with `lean_multi_attempt` (`grind`, `simp_all`, `omega`, `aesop`, `exact?`).
 3. If that fails, plan the proof in a few lines: the induction or invariant, and the lemmas each
-   step needs. If the request names a source (a paper in `papers/` or a website section), read
+   step needs. If the request names a source (a paper in `papers/`), read
    that proof first and follow its structure. Search for existing lemmas with `lean_local_search` before writing new ones.
 4. Break the proof into `private` helper lemmas, each first stated with `sorry`, and check the
    main proof compiles from them (`lean_diagnostic_messages`). This catches a wrong plan early.
@@ -30,7 +30,7 @@ Read `.agents/skills/delegate-proofs/SKILL.md` before delegating anything.
    unfolding, a case split that automation should finish) can go to an opencode instance:
 
    ```bash
-   scripts/delegate_proof.py <file> <helper> "<optional hint>"
+   python scripts/opencode/delegate_proof.py <file> <helper> "<optional hint>"
    ```
 
    Run it in the background while you work on a harder helper in a *different* file, or wait
@@ -43,7 +43,8 @@ Read `.agents/skills/delegate-proofs/SKILL.md` before delegating anything.
 
 When the declarations compile without `sorry`, run `lean_verify` on each headline theorem you
 touched (only `propext`, `Classical.choice`, `Quot.sound`, plus the Aeneas axioms listed in
-`comparator_MercVerified.json` for `MercVerified`). Do not run `lake comparator` or a full
+`comparator_MercVerified.json` for `MercVerified`), and items 1–3 of the audit in the `prove`
+skill's "Accepting a proof" on your diff. Do not run `lake comparator` or a full
 `lake build`; the caller does that once for all agents.
 
 Report per declaration: proved / not proved (with the remaining goal and what is missing), the

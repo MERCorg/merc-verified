@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Delegate one `sorry` in a `Proofs/` file to an opencode instance, then check the result.
 
-    scripts/delegate_proof.py [-m MODEL] [-t SECONDS] FILE DECL [HINT ...]
+    scripts/opencode/delegate_proof.py [-m MODEL] [-t SECONDS] FILE DECL [HINT ...]
 
-Runs the opencode agent `prover` (`.opencode/agents/prover.md`) on the declaration `DECL` of
-`FILE`, then checks what it did without trusting its own report:
+Runs the opencode agent `prover` on the declaration `DECL` of `FILE`, then checks what it did
+without trusting its own report:
 
 * the declaration is still there and the file has fewer `sorry`s than before;
 * no added line contains `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, ...;
@@ -19,11 +19,17 @@ Verdict (last line of output, and the exit code):
 
 Everything is logged under `.lake/delegate/<time>-<decl>/` (the agent's transcript, the file
 before and after, the diff, the build log). See the `delegate-proofs` skill.
+
+The opencode setup is self-contained in this directory: `opencode.json` (the lean-lsp MCP server)
+and `agents/prover.md`. The script points opencode at them with `OPENCODE_CONFIG` and
+`OPENCODE_CONFIG_DIR`, and runs a private server (`--standalone`) so that the shared background
+service, which does not see these variables, is not used. The repository's skills are found in
+`.agents/skills/`; the user's global Claude Code skills are switched off. The opencode binary is
+`$MERC_OPENCODE`, else `opencode` on PATH, else `~/.opencode/bin/opencode`.
 """
 
 import argparse
 import difflib
-import fcntl
 import os
 import re
 import shutil
@@ -32,7 +38,8 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
 WORK = ROOT / ".lake" / "delegate"
 
 # Tokens a delegated proof may not introduce.
@@ -42,6 +49,48 @@ BANNED = re.compile(
 )
 # What may precede `sorry` on a removed line without it being part of a statement.
 PROOF_PREFIX = re.compile(r"^(\s|by\b|:=|·|\.|<;>|\||=>|exact\b|;|\(|\))*$")
+
+
+def lock(f, blocking: bool) -> bool:
+    """Take an exclusive lock on the open file `f`; without `blocking`, give up if it is held."""
+    if os.name == "nt":
+        import msvcrt
+        while True:
+            try:
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                return True
+            except OSError:
+                if not blocking:
+                    return False
+                time.sleep(1)
+    import fcntl
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        return True
+    except BlockingIOError:
+        return False
+
+
+def opencode_binary() -> str | None:
+    if os.environ.get("MERC_OPENCODE"):
+        return os.environ["MERC_OPENCODE"]
+    found = shutil.which("opencode")
+    if found:
+        return found
+    home = Path.home() / ".opencode" / "bin"
+    for name in ("opencode.exe", "opencode"):
+        if (home / name).is_file():
+            return str(home / name)
+    return None
+
+
+def read(path: Path) -> str:
+    # Bytes, not text mode: text mode would turn CRLF files into LF ones when a file is restored.
+    return path.read_bytes().decode()
+
+
+def write(path: Path, text: str) -> None:
+    path.write_bytes(text.encode())
 
 
 def sorry_count(text: str) -> int:
@@ -77,6 +126,7 @@ def suspicious_removals(before: list[str], after: list[str]) -> list[str]:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # the Windows console default is not UTF-8
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("file", help="Lean file under a Proofs/ directory, relative to the repository root")
     ap.add_argument("decl", help="name of the declaration whose `sorry` is to be proved")
@@ -94,7 +144,7 @@ def main() -> int:
         sys.exit(f"error: {args.file} is outside the repository")
     if "Proofs" not in rel.parts or path.suffix != ".lean" or not path.is_file():
         sys.exit(f"error: {rel} is not an existing .lean file under a Proofs/ directory")
-    before = path.read_text()
+    before = read(path)
     if not has_decl(before, args.decl):
         sys.exit(f"error: no declaration `{args.decl}` in {rel}")
     if sorry_count(before) == 0:
@@ -102,45 +152,52 @@ def main() -> int:
 
     WORK.mkdir(parents=True, exist_ok=True)
     # One delegate per file: two instances editing the same file overwrite each other.
-    lock = open(WORK / (str(rel).replace("/", "__") + ".lock"), "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        sys.exit(f"error: another delegate is already working on {rel}")
+    file_lock = open(WORK / (rel.as_posix().replace("/", "__") + ".lock"), "w")
+    if not lock(file_lock, blocking=False):
+        sys.exit(f"error: another delegate is already working on {rel.as_posix()}")
 
     run = WORK / f"{time.strftime('%Y%m%d-%H%M%S')}-{re.sub(r'[^\w.]', '_', args.decl)}"
     run.mkdir()
-    (run / "before.lean").write_text(before)
+    write(run / "before.lean", before)
 
     prompt = (
-        f"Prove the declaration `{args.decl}` in `{rel}`: replace its `sorry` with a proof. "
+        f"Prove the declaration `{args.decl}` in `{rel.as_posix()}`: replace its `sorry` with a proof. "
         "Change nothing else in the file except adding private helper lemmas directly above it."
     )
     if args.hint:
         prompt += "\n\nHint from the requester: " + " ".join(args.hint)
-    cmd = ["opencode", "run", "--agent", "prover", "--auto", "--archived", "--title", f"prove {args.decl}"]
+    opencode = opencode_binary()
+    if opencode is None:
+        sys.exit("error: opencode not found (set MERC_OPENCODE, or put `opencode` on PATH)")
+    cmd = [opencode, "run", "--standalone", "--agent", "prover", "--auto", "--archived",
+           "--title", f"prove {args.decl}"]
     if args.model:
         cmd += ["--model", args.model]
     cmd.append(prompt)
 
     print(f"delegating {args.decl} ({rel}) to opencode"
           f"{' model ' + args.model if args.model else ''}; log: {run.relative_to(ROOT)}/", flush=True)
+    env = dict(os.environ,
+               OPENCODE_CONFIG=str(HERE / "opencode.json"),
+               OPENCODE_CONFIG_DIR=str(HERE),
+               OPENCODE_DISABLE_CLAUDE_CODE_SKILLS="1")
     timed_out = False
-    with open(run / "opencode.log", "w") as log:
+    with open(run / "opencode.log", "w", encoding="utf-8") as log:
         try:
-            subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout)
+            subprocess.run(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
         except FileNotFoundError:
-            sys.exit("error: `opencode` is not on PATH")
+            sys.exit(f"error: cannot run {opencode}")
 
-    after = path.read_text()
-    (run / "after.lean").write_text(after)
+    after = read(path)
+    write(run / "after.lean", after)
     diff = "".join(difflib.unified_diff(
-        before.splitlines(keepends=True), after.splitlines(keepends=True), f"a/{rel}", f"b/{rel}"))
-    (run / "proof.diff").write_text(diff)
+        before.splitlines(keepends=True), after.splitlines(keepends=True),
+        f"a/{rel.as_posix()}", f"b/{rel.as_posix()}"))
+    (run / "proof.diff").write_text(diff, encoding="utf-8")
 
-    transcript = (run / "opencode.log").read_text(errors="replace")
+    transcript = (run / "opencode.log").read_text(encoding="utf-8", errors="replace")
     claims = re.findall(r"RESULT: (?:PROVED|FAILED).*", transcript)
     tail = transcript.strip().splitlines()[-12:]
 
@@ -168,9 +225,10 @@ def main() -> int:
         module = ".".join(rel.with_suffix("").parts)
         # Serialise builds: concurrent `lake build`s write the same .olean files.
         with open(WORK / "build.lock", "w") as build_lock:
-            fcntl.flock(build_lock, fcntl.LOCK_EX)
-            build = subprocess.run(["lake", "build", module], cwd=ROOT, capture_output=True, text=True)
-        (run / "build.log").write_text(build.stdout + build.stderr)
+            lock(build_lock, blocking=True)
+            build = subprocess.run(["lake", "build", module], cwd=ROOT, capture_output=True,
+                                   text=True, encoding="utf-8", errors="replace")
+        (run / "build.log").write_text(build.stdout + build.stderr, encoding="utf-8")
         if build.returncode != 0:
             errors = [l for l in (build.stdout + build.stderr).splitlines() if "error" in l][:8]
             problems.append(f"`lake build {module}` failed:\n" + "\n".join("      " + l for l in errors))
@@ -179,12 +237,12 @@ def main() -> int:
     if claims:
         print("agent said:", claims[-1])
     if problems:
-        path.write_text(before)  # keep the tree compiling; the attempt is in after.lean
+        write(path, before)  # keep the tree compiling; the attempt is in after.lean
         print("agent's last lines:")
         print("\n".join("    " + l for l in tail))
         for p in problems:
             print("  ✗", p)
-        print(f"{rel} restored; the attempt is in {run.relative_to(ROOT)}/after.lean")
+        print(f"{rel.as_posix()} restored; the attempt is in {run.relative_to(ROOT)}/after.lean")
         print("FAILED")
         return 1
     print(diff)
@@ -195,7 +253,7 @@ def main() -> int:
         print("REVIEW")
         return 2
     remaining = sorry_count(after)
-    print(f"builds; {remaining} `sorry` left in {rel}")
+    print(f"builds; {remaining} `sorry` left in {rel.as_posix()}")
     print("PROVED")
     return 0
 

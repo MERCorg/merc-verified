@@ -1,5 +1,5 @@
 ---
-description: Proves one named Lean lemma (replaces its `sorry`) in a machine-generated `Proofs/` file. Launched by `scripts/delegate_proof.py`; edits only `Proofs/` files.
+description: Proves one named Lean lemma (replaces its `sorry`) in a machine-generated `Proofs/` file. Launched by `scripts/opencode/delegate_proof.py`; edits only `Proofs/` files.
 mode: all
 steps: 80
 permissions:
@@ -69,6 +69,10 @@ so an honest "could not prove it" is useful and a faked proof is not.
    tactic. Unfold the definitions in the goal (`unfold f`, `simp only [f]`), and look for an
    existing lemma with `lean_local_search` (this repository) before `lean_leansearch` or
    `lean_loogle` (Mathlib and cslib). Check a name exists before using it.
+   If the hint names a source proof, follow its steps. Do not invent machinery to get around a
+   missing fact: report the fact instead.
+   If you suspect the goal is false, test a concrete instance with `lean_run_code` before you
+   spend more effort on it.
 4. Edit the file, then run `lean_diagnostic_messages` on it. The proof is done only when the file
    has no errors and the declaration no longer reports `declaration uses 'sorry'`.
 5. Stop after the proof compiles. Do not tidy, rename or reformat anything else.
@@ -84,3 +88,6 @@ End with exactly one of these lines, then at most a few lines of explanation:
 - `RESULT: FAILED` otherwise. Say what the remaining goal is, what you tried, and what you think
   is missing (an extra hypothesis, a lemma, a false statement). If you believe the statement is
   false, give the counterexample.
+
+After `RESULT: PROVED`, say if the proof never used one of the declaration's hypotheses: the
+statement may be weaker than intended.
