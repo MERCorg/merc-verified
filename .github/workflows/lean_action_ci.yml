@@ -16,18 +16,25 @@ jobs:
         
     - name: Install and build Lean
       uses: leanprover/lean-action@v1
+      with:
+        lake-package-directory: lean
 
     - name : Build Lean code
+      working-directory: lean
       run: lake build
 
     - name: Check MercLib headline theorems against the challenges
+      working-directory: lean
       run: lake comparator --config comparator.json
 
     - name: Check MercVerified headline theorems against the challenges
+      working-directory: lean
       run: lake comparator --config comparator_MercVerified.json
 
     - name: Check the exported API against EXPORTS.md
-      run: lake env lean --run scripts/CheckExports.lean
+      working-directory: lean
+      run: lake env lean --run ../scripts/CheckExports.lean
 
     - name: Run the MercLib tests (MercLibTest)
+      working-directory: lean
       run: lake test

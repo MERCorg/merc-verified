@@ -21,10 +21,11 @@ of `MercLib` or `MercVerified` can see. This script loads each library exactly a
 So a machine-generated proof that starts exporting something new fails this check until a human
 accepts the `EXPORTS.md` diff.
 
-Usage, from the repository root:
-* `lake env lean --run scripts/CheckExports.lean`: check against `EXPORTS.md`; also fails if a
+Usage, from the Lean project directory `lean/` (the paths it reads, `EXPORTS.md`, the comparator
+configs and `MercVerified/Code/*.lean`, are relative to it):
+* `lake env lean --run ../scripts/CheckExports.lean`: check against `EXPORTS.md`; also fails if a
   headline of a comparator config is not exported.
-* `lake env lean --run scripts/CheckExports.lean --write`: regenerate `EXPORTS.md` (review the
+* `lake env lean --run ../scripts/CheckExports.lean --write`: regenerate `EXPORTS.md` (review the
   diff before committing).
 -/
 

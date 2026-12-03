@@ -8,7 +8,7 @@ description: How to split proving work across Claude subagents (`lean-prover`) a
 | Worker | What it is | Use it for |
 |---|---|---|
 | `lean-prover` | Subagent (`.agents/agents/lean-prover.md`), lean-lsp MCP, may delegate further | Proofs that need a plan: invariants, inductions over `while`/`for` loops, Aeneas `WP` loop specs, anything spanning several helper lemmas |
-| opencode `prover` | `python scripts/opencode/delegate_proof.py FILE DECL [HINT]` runs `opencode run --agent prover` (`scripts/opencode/agents/prover.md`) | One routine lemma: list/`Nat` arithmetic, unfold-and-`simp`, case splits, goals `grind`/`aesop` nearly close |
+| opencode `prover` | `python scripts/opencode/delegate_proof.py lean/FILE DECL [HINT]` (from the repository root) runs `opencode run --agent prover` (`scripts/opencode/agents/prover.md`) | One routine lemma: list/`Nat` arithmetic, unfold-and-`simp`, case splits, goals `grind`/`aesop` nearly close |
 
 If your harness has not registered `lean-prover`, give a general-purpose subagent the definition
 file as its instructions.
@@ -16,8 +16,9 @@ file as its instructions.
 The opencode setup lives entirely in `scripts/opencode/`: `opencode.json` configures the lean-lsp
 MCP server, `agents/prover.md` defines the agent. The script points opencode at that directory
 (`OPENCODE_CONFIG`, `OPENCODE_CONFIG_DIR`) and runs a private server (`--standalone`), because the
-shared background service would not see those variables. The agent finds the repository's skills
-in `.agents/skills/`; the user's global Claude Code skills are switched off. The binary is
+shared background service would not see those variables. It runs opencode in `lean/`, so that
+`lake` and the lean-lsp MCP server find the Lean project; the agent finds the repository's skills
+in `.agents/skills/` by searching up to the git root. The user's global Claude Code skills are switched off. The binary is
 `$MERC_OPENCODE`, else `opencode` on PATH, else `~/.opencode/bin/opencode`. The lean-lsp MCP needs
 `uvx` on PATH.
 
@@ -34,7 +35,7 @@ its output, and its exit code, is the verdict:
 - `FAILED` (1): the file is restored. The agent's explanation (remaining goal, suspected missing
   hypothesis, counterexample) is printed and kept in the log.
 
-Every run is logged under `.lake/delegate/<time>-<decl>/` (`opencode.log`, `before.lean`,
+Every run is logged under `lean/.lake/delegate/<time>-<decl>/` (`opencode.log`, `before.lean`,
 `after.lean`, `proof.diff`, `build.log`).
 
 Options: `-m provider/model` (or `MERC_PROVER_MODEL`) picks the opencode model; without it
@@ -91,5 +92,5 @@ opencode uses its own default. Check `opencode models` for what is available. `-
   statement, and then by a human.
 - Bound each run by time (`-t`), not by proof size. A long proof that builds is fine; a run that
   does not finish is a sign that the plan is wrong.
-- Leave `.lake/delegate/` logs in place until the work is reported; they are not committed
-  (`.lake/` is ignored).
+- Leave `lean/.lake/delegate/` logs in place until the work is reported; they are not committed
+  (`lean/.lake/` is ignored).

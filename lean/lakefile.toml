@@ -33,4 +33,4 @@ rev = "v4.36.0"
 
 [[require]]
 name = "aeneas"
-path = "3rd-party/aeneas/backends/lean"
+path = "../3rd-party/aeneas/backends/lean"

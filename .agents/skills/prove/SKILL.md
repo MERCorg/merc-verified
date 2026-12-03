@@ -55,10 +55,10 @@ not on the worker's report.
 2. No placeholder definition was added to make a goal go away: a `def` that is `True`, a constant,
    an `opaque`, or a `Classical.choose` of something that was never proved to exist.
 3. The human-vetted files did not change, unless that change was the task: `git diff --stat --
-   Challenges comparator*.json EXPORTS.md` and the spec files of the area. A changed statement is
+   Challenges comparator*.json EXPORTS.md` (from `lean/`) and the spec files of the area. A changed statement is
    a contract change and goes to the user (see the `spec-review` skill).
 4. `lean_verify` on each headline touched shows only the permitted axioms, and
-   `lake comparator` and `lake env lean --run scripts/CheckExports.lean` pass (see the `build`
+   `lake comparator` and `lake env lean --run ../scripts/CheckExports.lean` pass (see the `build`
    skill).
 5. The proof uses the hypotheses its source uses. If it closes from automation alone, or never
    uses a hypothesis, run the `spec-review` checks before reporting it as done.

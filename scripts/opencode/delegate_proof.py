@@ -17,15 +17,17 @@ Verdict (last line of output, and the exit code):
     REVIEW  (2)  it builds, but lines other than the `sorry` changed: read the diff
     FAILED  (1)  FILE was restored to its state before the run
 
-Everything is logged under `.lake/delegate/<time>-<decl>/` (the agent's transcript, the file
+Everything is logged under `lean/.lake/delegate/<time>-<decl>/` (the agent's transcript, the file
 before and after, the diff, the build log). See the `delegate-proofs` skill.
 
 The opencode setup is self-contained in this directory: `opencode.json` (the lean-lsp MCP server)
 and `agents/prover.md`. The script points opencode at them with `OPENCODE_CONFIG` and
 `OPENCODE_CONFIG_DIR`, and runs a private server (`--standalone`) so that the shared background
-service, which does not see these variables, is not used. The repository's skills are found in
-`.agents/skills/`; the user's global Claude Code skills are switched off. The opencode binary is
-`$MERC_OPENCODE`, else `opencode` on PATH, else `~/.opencode/bin/opencode`.
+service, which does not see these variables, is not used. opencode runs in `lean/`, so that `lake`
+and the lean-lsp MCP server find the Lean project; it finds the repository's skills in
+`.agents/skills/` by searching up to the git root. The user's global Claude Code skills are
+switched off. The opencode binary is `$MERC_OPENCODE`, else `opencode` on PATH, else
+`~/.opencode/bin/opencode`.
 """
 
 import argparse
@@ -40,7 +42,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-WORK = ROOT / ".lake" / "delegate"
+LEAN = ROOT / "lean"  # the Lake package: `lake` runs here
+WORK = LEAN / ".lake" / "delegate"
 
 # Tokens a delegated proof may not introduce.
 BANNED = re.compile(
@@ -128,7 +131,7 @@ def suspicious_removals(before: list[str], after: list[str]) -> list[str]:
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # the Windows console default is not UTF-8
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("file", help="Lean file under a Proofs/ directory, relative to the repository root")
+    ap.add_argument("file", help="Lean file under a Proofs/ directory, relative to the repository root (lean/...)")
     ap.add_argument("decl", help="name of the declaration whose `sorry` is to be proved")
     ap.add_argument("hint", nargs="*", help="optional hint for the prover (proof idea, lemmas to use)")
     ap.add_argument("-m", "--model", default=os.environ.get("MERC_PROVER_MODEL"),
@@ -140,8 +143,9 @@ def main() -> int:
     path = (ROOT / args.file).resolve()
     try:
         rel = path.relative_to(ROOT)
+        lean_rel = path.relative_to(LEAN)
     except ValueError:
-        sys.exit(f"error: {args.file} is outside the repository")
+        sys.exit(f"error: {args.file} is not inside the Lean project {LEAN.relative_to(ROOT)}/")
     if "Proofs" not in rel.parts or path.suffix != ".lean" or not path.is_file():
         sys.exit(f"error: {rel} is not an existing .lean file under a Proofs/ directory")
     before = read(path)
@@ -161,7 +165,7 @@ def main() -> int:
     write(run / "before.lean", before)
 
     prompt = (
-        f"Prove the declaration `{args.decl}` in `{rel.as_posix()}`: replace its `sorry` with a proof. "
+        f"Prove the declaration `{args.decl}` in `{lean_rel.as_posix()}`: replace its `sorry` with a proof. "
         "Change nothing else in the file except adding private helper lemmas directly above it."
     )
     if args.hint:
@@ -184,7 +188,7 @@ def main() -> int:
     timed_out = False
     with open(run / "opencode.log", "w", encoding="utf-8") as log:
         try:
-            subprocess.run(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout)
+            subprocess.run(cmd, cwd=LEAN, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
         except FileNotFoundError:
@@ -222,11 +226,11 @@ def main() -> int:
                           + "\n".join("      - " + l.strip() for l in removed[:10]))
 
     if not problems:
-        module = ".".join(rel.with_suffix("").parts)
+        module = ".".join(lean_rel.with_suffix("").parts)
         # Serialise builds: concurrent `lake build`s write the same .olean files.
         with open(WORK / "build.lock", "w") as build_lock:
             lock(build_lock, blocking=True)
-            build = subprocess.run(["lake", "build", module], cwd=ROOT, capture_output=True,
+            build = subprocess.run(["lake", "build", module], cwd=LEAN, capture_output=True,
                                    text=True, encoding="utf-8", errors="replace")
         (run / "build.log").write_text(build.stdout + build.stderr, encoding="utf-8")
         if build.returncode != 0:

@@ -6,7 +6,7 @@
    "name": "aeneas",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
-   "dir": "3rd-party/aeneas/backends/lean",
+   "dir": "../3rd-party/aeneas/backends/lean",
    "copy": false,
    "configFile": "lakefile.lean"},
   {"url": "https://github.com/leanprover/cslib",

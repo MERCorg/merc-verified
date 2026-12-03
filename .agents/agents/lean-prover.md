@@ -30,7 +30,7 @@ Read `.agents/skills/delegate-proofs/SKILL.md` before delegating anything.
    unfolding, a case split that automation should finish) can go to an opencode instance:
 
    ```bash
-   python scripts/opencode/delegate_proof.py <file> <helper> "<optional hint>"
+   python scripts/opencode/delegate_proof.py lean/<file> <helper> "<optional hint>"   # from the repository root
    ```
 
    Run it in the background while you work on a harder helper in a *different* file, or wait

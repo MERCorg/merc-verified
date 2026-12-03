@@ -1,5 +1,5 @@
 # Ignore the lake build directory
-/.lake
+/lean/.lake
 
 # Ignore build artifacts
 target
@@ -8,7 +8,7 @@ target
 *.llbc
 
 # Ignore the generated Lean code
-MercVerified/Code/Funs.lean
-MercVerified/Code/FunsExternal_Template.lean
-MercVerified/Code/Types.lean
-MercVerified/Code/TypesExternal_Template.lean
+lean/MercVerified/Code/Funs.lean
+lean/MercVerified/Code/FunsExternal_Template.lean
+lean/MercVerified/Code/Types.lean
+lean/MercVerified/Code/TypesExternal_Template.lean

@@ -1,6 +1,6 @@
 name: Documentation
 
-# Builds the doc-gen4 API documentation (see `docbuild/lakefile.toml`) and publishes it
+# Builds the doc-gen4 API documentation (see `lean/docbuild/lakefile.toml`) and publishes it
 # to GitHub Pages. Only runs on `main`, since documenting all of Mathlib is slow.
 on:
   push:
@@ -37,19 +37,21 @@ jobs:
 
     - name: Install and build Lean
       uses: leanprover/lean-action@v1
+      with:
+        lake-package-directory: lean
 
     # Restore and save separately, so that partial progress (the doc database and per-module
     # markers) is saved even when the build fails or times out; the next run resumes from it.
     - name: Restore documentation cache
       uses: actions/cache/restore@v4
       with:
-        path: docbuild/.lake
-        key: docbuild-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'docbuild/lakefile.toml') }}-${{ github.sha }}-${{ github.run_attempt }}
+        path: lean/docbuild/.lake
+        key: docbuild-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/docbuild/lakefile.toml') }}-${{ github.sha }}-${{ github.run_attempt }}
         restore-keys: |
-          docbuild-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'docbuild/lakefile.toml') }}-
+          docbuild-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/docbuild/lakefile.toml') }}-
 
     - name: Build documentation
-      working-directory: docbuild
+      working-directory: lean/docbuild
       timeout-minutes: 300
       run: |
         MATHLIB_NO_CACHE_ON_UPDATE=1 lake update doc-gen4
@@ -59,13 +61,13 @@ jobs:
       if: always()
       uses: actions/cache/save@v4
       with:
-        path: docbuild/.lake
-        key: docbuild-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'docbuild/lakefile.toml') }}-${{ github.sha }}-${{ github.run_attempt }}
+        path: lean/docbuild/.lake
+        key: docbuild-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/docbuild/lakefile.toml') }}-${{ github.sha }}-${{ github.run_attempt }}
 
     - name: Upload documentation
       uses: actions/upload-pages-artifact@v3
       with:
-        path: docbuild/.lake/build/doc
+        path: lean/docbuild/.lake/build/doc
 
   deploy-docs:
     needs: docs

@@ -13,7 +13,7 @@ repo (e.g. `/rustc/library/...`, `/cargo/registry/...`) untouched.
 Usage:
     scripts/strip_source_paths.py [FILE ...]
 
-With no arguments, rewrites every `*.lean` file under `MercVerified/Code/`.
+With no arguments, rewrites every `*.lean` file under `lean/MercVerified/Code/`.
 """
 
 import re
@@ -43,13 +43,13 @@ def rewrite(text: str) -> str:
 
 
 def main() -> int:
-    paths = [Path(p) for p in sys.argv[1:]] or sorted((REPO_ROOT / "MercVerified" / "Code").glob("*.lean"))
+    paths = [Path(p) for p in sys.argv[1:]] or sorted((REPO_ROOT / "lean" / "MercVerified" / "Code").glob("*.lean"))
 
     for path in paths:
-        original = path.read_text()
+        original = path.read_text(encoding="utf-8", newline="")  # keep line endings as they are
         updated = rewrite(original)
         if updated != original:
-            path.write_text(updated)
+            path.write_text(updated, encoding="utf-8", newline="")
             print(f"stripped source paths in {path.relative_to(REPO_ROOT)}")
 
     return 0
