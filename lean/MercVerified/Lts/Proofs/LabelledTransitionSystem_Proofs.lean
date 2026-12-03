@@ -52,7 +52,7 @@ open verified.merc_lts.labelled_transition_system (LabelledTransitionSystem)
     `assert_valid`), which is to be proved once those constructors are translated
     (see `docs/axiom-audit-plan.md`). -/
 private def LabelledTransitionSystemValid {Label : Type}
-    (sys : LabelledTransitionSystem Label) : Prop :=
+    (sys : LabelledTransitionSystem Label Unit) : Prop :=
   ∃ (numStates numTransitions : Nat) (statesAt : Nat → Nat),
     (∃ statesLen : Std.Usize,
       merc_collections.compressed_vec.ByteCompressedVec.len
@@ -219,9 +219,9 @@ private theorem outgoing_transitions_loop_bounded
     which Charon translates - is trusted to satisfy it). -/
 private theorem lts_wellFormed {Label : Type}
     (TLInst : verified.merc_lts.lts.TransitionLabel Label)
-    (sys : LabelledTransitionSystem Label)
+    (sys : LabelledTransitionSystem Label Unit)
     (hvalid : LabelledTransitionSystemValid sys) :
-    MercVerified.Lts.WellFormed (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst) sys := by
+    MercVerified.Lts.WellFormed (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels) sys := by
   obtain ⟨numStates, numTransitions, statesAt, ⟨statesLen, hstatesLen, hstatesLenV⟩,
     hstatesIdx, hmono, hsentinel, hinit, hlabelsIdx, htargetIdx, hsmall, ⟨tl, htl, htlv⟩, htmax⟩ := hvalid
   -- A real `Usize` whose value is `numStates` (obtained from `statesLen - 1`), used to look
@@ -240,16 +240,16 @@ private theorem lts_wellFormed {Label : Type}
     omega
   -- `num_of_states sys` succeeds with value `numStates`.
   have hnumOfStates :
-      (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst).num_of_states sys = ok numStatesU := by
+      (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels).num_of_states sys = ok numStatesU := by
     show verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.num_of_states
-      TLInst sys = ok numStatesU
+      TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys = ok numStatesU
     unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.num_of_states
     rw [hstatesLen]
     simp
     exact hnsu_eq
   have key : ∀ s : TagIndex Std.Usize StateTag, s.index.val < numStates →
       ∃ ts : alloc.vec.Vec Transition,
-        (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst).outgoing_transitions sys s = ok ts ∧
+        (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels).outgoing_transitions sys s = ok ts ∧
         (∀ t ∈ ts.val, t.to.index.val < numStates) ∧
         ts.val.length = statesAt (s.index.val + 1) - statesAt s.index.val := by
     intro s hs
@@ -284,12 +284,12 @@ private theorem lts_wellFormed {Label : Type}
             statesAt_mono hmono (s.index.val + 1) numStates (by omega) (by omega)
         _ = numTransitions := hsentinel
     have houtgoing :
-        (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst).outgoing_transitions sys s
+        (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels).outgoing_transitions sys s
           = verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.outgoing_transitions_loop
               { start := startV, «end» := endV } sys.transition_labels sys.transition_to
               (alloc.vec.Vec.with_capacity Transition i2) := by
       show verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.outgoing_transitions
-        TLInst sys s = _
+        TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys s = _
       unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.outgoing_transitions
       simp [hderef, hstartV_eq, hi1_eq, hendV_eq, hi2_eq]
     have hcap0 : (alloc.vec.Vec.with_capacity Transition i2).val.length
@@ -327,7 +327,7 @@ private theorem lts_wellFormed {Label : Type}
     -- the enumeration of the states
     have hnb : numStates < 2 ^ UScalarTy.Usize.numBits := lt_two_pow_of_le_max hnumStatesMax
     obtain ⟨sv, hsvcall, hsvlen, hsvget⟩ : ∃ sv : alloc.vec.Vec (TagIndex Std.Usize StateTag),
-        (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst).iter_states sys = ok sv ∧
+        (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels).iter_states sys = ok sv ∧
         sv.val.length = numStates ∧ ∀ k, k < numStates → sv.val.getD k (uTag 0) = uTag k := by
       have hg := gather_loop_spec (α := TagIndex Std.Usize StateTag) numStatesU
         (fun k => uTag k) (uTag 0) (by
@@ -365,10 +365,10 @@ private theorem lts_wellFormed {Label : Type}
       rename_i sv
       refine ⟨sv, ?_, by rw [hpost.1, hnsu_valEq], fun k hk => by rw [hpost.2 k (by omega)]⟩
       show verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.iter_states
-        TLInst sys = ok sv
+        TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys = ok sv
       unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.iter_states
       have hnumOfStatesX : verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.num_of_states
-          TLInst sys = ok numStatesU := hnumOfStates
+          TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys = ok numStatesU := hnumOfStates
       rw [hnumOfStatesX]
       simp only [bind_ok]
       exact hsv
@@ -382,9 +382,9 @@ private theorem lts_wellFormed {Label : Type}
         rw [this]; simp
     have hidx : ∀ k, k < numStates → (uTag k : TagIndex Std.Usize StateTag).index.val = k :=
       fun k hk => uTotal_val_of_lt (by omega)
-    have hnumT : (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst).num_of_transitions sys = ok tl := by
+    have hnumT : (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels).num_of_transitions sys = ok tl := by
       show verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.num_of_transitions
-        TLInst sys = ok tl
+        TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys = ok tl
       unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.num_of_transitions
       exact htl
     refine ⟨sv, tl, hsvcall, ?_, ?_, hnumT, by omega, ?_⟩

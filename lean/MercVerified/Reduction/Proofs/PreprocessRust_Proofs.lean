@@ -437,7 +437,7 @@ private theorem quotient_build_spec {L Label : Type} (LTSInst : LTS L Label) (sy
     (sv : alloc.vec.Vec (TagIndex Std.Usize StateTag)) (_hsv : LTSInst.iter_states sys = ok sv)
     (hmem : ∀ s, s ∈ sv.val ↔ s.index.val < n0.val)
     (hrow : ∀ c, rowOf outgoing c = rowAcc ip (fun s => (outVec LTSInst sys s).val) sv.val c) :
-    ∃ (Q : LabelledTransitionSystem Label) (off : List Nat)
+    ∃ (Q : LabelledTransitionSystem Label Unit) (off : List Nat)
       (labs : List (TagIndex Std.Usize LabelTag)) (tos : List (TagIndex Std.Usize StateTag)),
       verified.merc_reduction.quotient.quotient_build LTSInst
         verified.merc_collections.indexed_partition.IndexedPartition.Insts.Merc_reductionPartitionPartition
@@ -492,8 +492,8 @@ private theorem quotient_build_spec {L Label : Type} (LTSInst : LTS L Label) (sy
   cases v <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at hvslice
   rename_i v
   have hvval : v.val = sl.val := by rw [alloc.vec.Vec.val, hvslice]
-  set Q : LabelledTransitionSystem Label :=
-    { states := st2, transition_labels := lb, transition_to := tb, labels := v, initial_state := ti2 }
+  set Q : LabelledTransitionSystem Label Unit :=
+    { states := st2, transition_labels := lb, transition_to := tb, labels := v, initial_state := ti2, state_labels := () }
     with hQdef
   have hmemlt : ∀ s ∈ sv.val, s.index.val < n0.val := fun s hs => (hmem s).1 hs
   have hbound_target : ∀ s ∈ sv.val, ∀ t ∈ (outVec LTSInst sys s).val,
@@ -622,10 +622,10 @@ private theorem quotient_build_spec {L Label : Type} (LTSInst : LTS L Label) (sy
     show (do
       let i1 ← ByteCompressedVec.len LIdx lb
       let states2 ← ByteCompressedVec.push UIdx st i1
-      verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.from_raw_parts
+      verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.from_raw_parts
         LTSInst.TransitionLabelInst ti2 states2 lb tb v) = ok Q
     simp only [hlen_lb, hpst, bind_ok]
-    unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.from_raw_parts
+    unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.from_raw_parts
     rw [← hQdef]
     simp only [hav, bind_ok]
   · exact ⟨sl, hsl, by rw [hQdef]; exact hvval⟩
@@ -736,7 +736,7 @@ private theorem quotient_lts_naive_spec {L Label : Type} (LTSInst : LTS L Label)
     (hlen : ip.partition.val.length = n0.val) (hnb : ip.num_of_blocks.val = max 1 k)
     (hscc : MercLib.Tarjan.IsSccPartition (gOf LTSInst sys hn0 hnlt)
       (view n0.val (fun t : TagIndex Std.Usize BlockTag => t.index.val) 0 ip.partition.val) k) :
-    ∃ (Q : LabelledTransitionSystem Label) (off : List Nat)
+    ∃ (Q : LabelledTransitionSystem Label Unit) (off : List Nat)
       (labs : List (TagIndex Std.Usize LabelTag)) (tos : List (TagIndex Std.Usize StateTag)),
       verified.merc_reduction.quotient.quotient_lts_naive LTSInst
         verified.merc_collections.indexed_partition.IndexedPartition.Insts.Merc_reductionPartitionPartition
@@ -1458,7 +1458,7 @@ private theorem nfp_inner_spec (bcv : ByteCompressedVec (TagIndex Std.Usize Labe
       (ByteCompressedVec.toList tl).length + m < Std.Usize.max →
       (ByteCompressedVec.toList tt).length + m < Std.Usize.max →
       ∃ tl' tt',
-        verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0_loop0
+        verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0_loop0
           iter bcv bcv1 perm tl tt = ok (tl', tt') ∧
         ByteCompressedVec.toList tl' = ByteCompressedVec.toList tl ++
           ((ByteCompressedVec.toList bcv).drop iter.start.val).take m ∧
@@ -1469,13 +1469,13 @@ private theorem nfp_inner_spec (bcv : ByteCompressedVec (TagIndex Std.Usize Labe
   | zero =>
     intro iter tl tt _ _ _ _ _
     refine ⟨tl, tt, ?_, by simp, by simp⟩
-    unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0_loop0
+    unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0_loop0
     apply loop_done'
-    show verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0_loop0.body
+    show verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0_loop0.body
       bcv bcv1 perm iter tl tt = _
     have hge : iter.start.val ≥ iter.«end».val := by omega
     obtain ⟨o, iter1, hnext, ho, hident⟩ := next_range_none iter hge
-    unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0_loop0.body
+    unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0_loop0.body
     rw [hnext, ho]
     simp
   | succ m ih =>
@@ -1497,10 +1497,10 @@ private theorem nfp_inner_spec (bcv : ByteCompressedVec (TagIndex Std.Usize Labe
       (by rw [hend']; exact hend) (by rw [hend']; exact hend1)
       (by rw [hv1]; simp; omega) (by rw [hv2]; simp; omega)
     refine ⟨tl', tt', ?_, ?_, ?_⟩
-    · unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0_loop0 at hloop ⊢
-      have hbody : verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0_loop0.body
+    · unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0_loop0 at hloop ⊢
+      have hbody : verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0_loop0.body
           bcv bcv1 perm iter tl tt = ok (cont (iter1, tl1, tt1)) := by
-        unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0_loop0.body
+        unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0_loop0.body
         have hidx := slice_index_ok' perm ((ByteCompressedVec.toList bcv1)[iter.start.val]).index ht1
         simp [hnext, ho, e1, e2, hidx, hp1, hp2]
       rw [loop_cont' _ _ _ hbody]
@@ -1559,7 +1559,7 @@ private def NfpInv (inverse : alloc.vec.Vec (TagIndex Std.Usize StateTag))
 
 /-- The outer loop of `new_from_permutation_vec`: walks the permutation, recording offsets in
     `states` and concatenating the renamed blocks into the transition vectors. -/
-private theorem nfp_outer_spec {Label : Type} (lts : LabelledTransitionSystem Label)
+private theorem nfp_outer_spec {Label : Type} (lts : LabelledTransitionSystem Label Unit)
     (perm : Slice (TagIndex Std.Usize StateTag))
     (inverse : alloc.vec.Vec (TagIndex Std.Usize StateTag))
     {n : Nat} {off : List Nat} {labs : List (TagIndex Std.Usize LabelTag)}
@@ -1580,7 +1580,7 @@ private theorem nfp_outer_spec {Label : Type} (lts : LabelledTransitionSystem La
       iter.start.val ≤ iter.«end».val →
       NfpInv inverse off labs tos perm iter.start.val states TL TT →
       ∃ lts' states' TL' TT',
-        verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0
+        verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0
           iter lts perm inverse states TL TT = ok (lts', states', TL', TT') ∧
         lts' = lts ∧
         NfpInv inverse off labs tos perm iter.«end».val states' TL' TT' := by
@@ -1591,11 +1591,11 @@ private theorem nfp_outer_spec {Label : Type} (lts : LabelledTransitionSystem La
     have hge : iter.start.val ≥ iter.«end».val := by omega
     obtain ⟨o, iter1, hnext, ho, _⟩ := next_range_none iter hge
     refine ⟨lts, states, TL, TT, ?_, rfl, ?_⟩
-    · unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0
+    · unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0
       apply loop_done'
-      show verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0.body
-        lts perm inverse iter states TL TT = _
-      unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0.body
+      show verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0.body
+        perm inverse iter lts states TL TT = _
+      unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0.body
       rw [hnext, ho]
       simp
     · have heq : iter.start.val = iter.«end».val := by omega
@@ -1716,9 +1716,9 @@ private theorem nfp_outer_spec {Label : Type} (lts : LabelledTransitionSystem La
       rw [hTT2inner, hsegT, htt,
         ← renamedBlock_snd inverse off labs tos perm iter.start.val hoff1 hoff0 hoff1',
         ← blocksList_flatten_snd_succ]
-    have hbody : verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0.body
-        lts perm inverse iter states TL TT = ok (cont (iter1, states1, TL2, TT2)) := by
-      unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0.body
+    have hbody : verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0.body
+        perm inverse iter lts states TL TT = ok (cont (iter1, lts, states1, TL2, TT2)) := by
+      unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0.body
       rw [hnext, ho, hlen]
       simp [hpush]
       rw [alloc.vec.Vec.index_slice_index] at hveci
@@ -1730,7 +1730,7 @@ private theorem nfp_outer_spec {Label : Type} (lts : LabelledTransitionSystem La
       ih iter1 states1 TL2 TT2 hn1 (by rw [hend']; exact hend)
         (by rw [hstart', hend']; omega) hinv1
     refine ⟨lts', states', TL', TT', ?_, hlts', ?_⟩
-    · unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec_loop0 at hloop ⊢
+    · unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec_loop0 at hloop ⊢
       rw [loop_cont' _ _ _ hbody]
       exact hloop
     · rw [← hend']; exact hinv'
@@ -1798,16 +1798,16 @@ private theorem rawGood_nodup_iff {n : Nat} {off : List Nat} {labs : List (TagIn
 /-- **`new_from_permutation_vec` renames the states by the permutation**: the block `b` of the
     result at position `perm b` holds the transitions of `b` with renamed targets. -/
 private theorem new_from_permutation_vec_spec {Label : Type} (TLInst : TransitionLabel Label)
-    {Q : LabelledTransitionSystem Label} {n : Nat} {off : List Nat}
+    {Q : LabelledTransitionSystem Label Unit} {n : Nat} {off : List Nat}
     {labs : List (TagIndex Std.Usize LabelTag)} {tos : List (TagIndex Std.Usize StateTag)}
     (hR : RawOf Q n off labs tos) (hG : RawGood Q n off labs tos)
     (hlab : 1 ≤ Q.labels.val.length)
     (htau : ∃ t, Q.labels.val[0]? = some t ∧ TLInst.is_tau_label t = ok true)
     (perm : Slice (TagIndex Std.Usize StateTag)) (hlen : perm.val.length = n)
     (hlt : ∀ p ∈ perm.val, p.index.val < n) (hinj : (perm.val.map (fun p => p.index.val)).Nodup) :
-    ∃ (R : LabelledTransitionSystem Label) (off' : List Nat)
+    ∃ (R : LabelledTransitionSystem Label Unit) (off' : List Nat)
       (labs' : List (TagIndex Std.Usize LabelTag)) (tos' : List (TagIndex Std.Usize StateTag)),
-      verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec
+      verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec
         TLInst Q perm = ok R ∧
       RawOf R n off' labs' tos' ∧ RawGood R n off' labs' tos' ∧ R.labels.val = Q.labels.val ∧
       R.initial_state.index.val = (perm.val.getD Q.initial_state.index.val default).index.val ∧
@@ -1854,9 +1854,9 @@ private theorem new_from_permutation_vec_spec {Label : Type} (TLInst : Transitio
   set ti := perm.val[lts'.initial_state.index.val]'hinitlt with htidef
   have hti : Slice.index_usize perm lts'.initial_state.index = ok ti :=
     slice_index_ok' perm _ hinitlt
-  set R : LabelledTransitionSystem Label :=
+  set R : LabelledTransitionSystem Label Unit :=
     { states := st2, transition_labels := TL, transition_to := TT, labels := lts'.labels,
-      initial_state := ti } with hRdef
+      initial_state := ti, state_labels := () } with hRdef
   have hgetLs : ∀ j (hj : j < Ls.length), Ls[j] = renamedBlock inv off labs tos perm j := by
     intro j hj; simp [hLsdef, blocksList]
   have hmem : ∀ y ∈ Ls.flatten, ∃ x : QElem, x.1 ∈ labs ∧ x.2 ∈ tos ∧ y = (x.1, prename perm x.2) := by
@@ -1929,7 +1929,7 @@ private theorem new_from_permutation_vec_spec {Label : Type} (TLInst : Transitio
   refine ⟨R, offs Ls n ++ [Ls.flatten.length], Ls.flatten.map Prod.fst, Ls.flatten.map Prod.snd,
     ?_, hRawOf, hRawGood, rfl, ?_, ?_⟩
   · have hav := assert_valid_ok TLInst hRawOf hRawGood hlab htau
-    unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.new_from_permutation_vec
+    unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.new_from_permutation_vec
     rw [hinvE]
     simp only [bind_ok]
     have hlb_tb : lb0 = tb0 := by
@@ -1946,11 +1946,11 @@ private theorem new_from_permutation_vec_spec {Label : Type} (TLInst : Transitio
       let i1 ← ByteCompressedVec.len LIdx TL
       let states2 ← ByteCompressedVec.push UIdx st i1
       let ti ← Slice.index_usize perm lts'.initial_state.index
-      verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.from_raw_parts
+      verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.from_raw_parts
         TLInst ti states2 TL TT lts'.labels) = ok R
     rw [hlen_TL, bind_ok, hpst, bind_ok, hti, bind_ok]
-    unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.from_raw_parts
-    show (do verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_valid TLInst R
+    unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystemLabelTuple.from_raw_parts
+    show (do verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_valid TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels R
              ok R) = ok R
     rw [hav, bind_ok]
   · show ti.index.val = _
@@ -1970,10 +1970,10 @@ section Raw
 
 variable {Label : Type} (TLInst : TransitionLabel Label)
 
-private theorem raw_num_of_states {X : LabelledTransitionSystem Label} {m : Nat} {off labs tos}
+private theorem raw_num_of_states {X : LabelledTransitionSystem Label Unit} {m : Nat} {off labs tos}
     (h : RawOf X m off labs tos) :
     ∃ mU : Std.Usize,
-      (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst).num_of_states X = ok mU ∧ mU.val = m := by
+      (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels).num_of_states X = ok mU ∧ mU.val = m := by
   have hmax := h.off_le
   obtain ⟨ls, hls, hlsv⟩ := merc_collections.compressed_vec.ByteCompressedVec.len_spec UIdx X.states
     (by rw [h.st_length]; omega)
@@ -1988,8 +1988,8 @@ private theorem raw_num_of_states {X : LabelledTransitionSystem Label} {m : Nat}
     i - 1#usize) = ok mU
   rw [hls, bind_ok, hmU]
 
-private theorem lts_is_hidden (X : LabelledTransitionSystem Label) (l : TagIndex Std.Usize LabelTag) :
-    (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst).is_hidden_label X l =
+private theorem lts_is_hidden (X : LabelledTransitionSystem Label Unit) (l : TagIndex Std.Usize LabelTag) :
+    (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels).is_hidden_label X l =
       ok (decide (l.index.val = 0)) := by
   show (do
     let i ← verified.merc_utilities.tagged_index.TagIndex.value core.marker.CopyUsize l
@@ -2008,10 +2008,10 @@ private theorem segment_eq_map_segPairs (off : List Nat) (labs : List (TagIndex 
   unfold segment segPairs
   simp [List.zip, List.map_zipWith]
 
-private theorem raw_tr_iff {X : LabelledTransitionSystem Label} {m : Nat} {off labs tos}
+private theorem raw_tr_iff {X : LabelledTransitionSystem Label Unit} {m : Nat} {off labs tos}
     (h : RawOf X m off labs tos) (s : TagIndex Std.Usize StateTag) (hs : s.index.val < m)
     (μ : TagIndex Std.Usize LabelTag) (t : TagIndex Std.Usize StateTag) :
-    MercVerified.Lts.tr (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst) X s μ t ↔
+    MercVerified.Lts.tr (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels) X s μ t ↔
       (μ, t) ∈ segPairs off labs tos s.index.val := by
   obtain ⟨ts, hts, htsv⟩ := raw_outgoing TLInst h s hs
   rw [tr_iff_mem hts, htsv, segment_eq_map_segPairs, List.mem_map]
@@ -2023,12 +2023,12 @@ private theorem raw_tr_iff {X : LabelledTransitionSystem Label} {m : Nat} {off l
   · intro hx
     exact ⟨_, hx, rfl⟩
 
-private theorem raw_Eout_le {X : LabelledTransitionSystem Label} {m : Nat} {off labs tos}
+private theorem raw_Eout_le {X : LabelledTransitionSystem Label Unit} {m : Nat} {off labs tos}
     (h : RawOf X m off labs tos) :
-    Eout (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst) X m ≤ labs.length := by
+    Eout (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels) X m ≤ labs.length := by
   have hmax := h.off_le
   have hoff := h.offlen
-  have hlen : ∀ u : Fin m, outLen (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst) X u =
+  have hlen : ∀ u : Fin m, outLen (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels) X u =
       off.getD (u.val + 1) 0 - off.getD u.val 0 := by
     intro u
     have hu : (stOf u).index.val < m := stOf_lt u (by omega)
@@ -2176,14 +2176,14 @@ private theorem tau_cycle_spec {L Label : Type} (LTSInst : LTS L Label) (sys : L
     (hwf : MercVerified.Lts.WellFormed LTSInst sys) (hass : PreprocessAssumptions LTSInst sys)
     (state : TagIndex Std.Usize StateTag) (n0 : Std.Usize)
     (hns : LTSInst.num_of_states sys = ok n0) (hstate : state.index.val < n0.val) :
-    ∃ (R : LabelledTransitionSystem Label) (state' : TagIndex Std.Usize StateTag) (f : ℕ → ℕ),
+    ∃ (R : LabelledTransitionSystem Label Unit) (state' : TagIndex Std.Usize StateTag) (f : ℕ → ℕ),
       verified.merc_reduction.signatures.tau_cycle_elimination_and_reorder LTSInst sys state true = ok (R, state') ∧
       state'.index.val = f state.index.val ∧
       MercLib.Sigref.IsCrossBB (MercVerified.Lts.toLTS LTSInst sys)
         (MercVerified.Lts.toLTS
-          (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS LTSInst.TransitionLabelInst) R)
+          (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS LTSInst.TransitionLabelInst verified.Tuple.Insts.Merc_ltsLtsStateLabels) R)
         (fun s s' => s.index.val < n0.val ∧ s'.index.val = f s.index.val) ∧
-      (let I := LabelledTransitionSystem.Insts.Merc_ltsLtsLTS LTSInst.TransitionLabelInst
+      (let I := LabelledTransitionSystem.Insts.Merc_ltsLtsLTS LTSInst.TransitionLabelInst verified.Tuple.Insts.Merc_ltsLtsStateLabels
        MercVerified.Lts.WellFormed I R ∧ StateCountFits I R ∧ BranchingLtsAssumptions I R) := by
   have hass' := hass
   obtain ⟨hhid, -, -, hfit, -⟩ := hass'
@@ -2196,7 +2196,7 @@ private theorem tau_cycle_spec {L Label : Type} (LTSInst : LTS L Label) (sys : L
   obtain ⟨ip, k, hip, hlen, hnb, hscc⟩ := tau_scc_spec LTSInst sys hwf n0 hns hn0 hhid hnlt
   obtain ⟨Q, off, labs, tos, hQ, hRQ, hGQ, hlabQ, hinitQ, hsegQ⟩ :=
     quotient_lts_naive_spec LTSInst sys hwf hass n0 hns hn0 hnlt ip k hlen hnb hscc
-  set I := LabelledTransitionSystem.Insts.Merc_ltsLtsLTS LTSInst.TransitionLabelInst with hIdef
+  set I := LabelledTransitionSystem.Insts.Merc_ltsLtsLTS LTSInst.TransitionLabelInst verified.Tuple.Insts.Merc_ltsLtsStateLabels with hIdef
   obtain ⟨kU, hkU, hkUv⟩ := raw_num_of_states LTSInst.TransitionLabelInst hRQ
   have hk0 : 0 < k := hRQ.n_pos
   have hkpos : 0 < kU.val := by omega
@@ -2296,7 +2296,7 @@ private theorem tau_cycle_spec {L Label : Type} (LTSInst : LTS L Label) (sys : L
         ok ti.index := rfl
     simp only [hderef, vec_tagged_index_eq, bind_ok, merc_utilities.tagged_index.TagIndex.new_eq]
     have hperm' : verified.merc_reduction.sort_topological.sort_topological_hidden
-        (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS LTSInst.TransitionLabelInst) Q = ok (some perm) :=
+        (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS LTSInst.TransitionLabelInst verified.Tuple.Insts.Merc_ltsLtsStateLabels) Q = ok (some perm) :=
       hperm
     have hunw : core.option.Option.unwrap (some perm) = ok perm := rfl
     have hsl : ti.index.val < perm.slice.val.length := htilt
@@ -2363,7 +2363,7 @@ private theorem tau_cycle_spec {L Label : Type} (LTSInst : LTS L Label) (sys : L
           (perm.val.getD (bk ip t0.index.val).index.val default).index.val
         rw [ht0]
   · obtain ⟨mU, hmU, hmUv⟩ := raw_num_of_states LTSInst.TransitionLabelInst hRR
-    have hmeq : ∀ m, (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS LTSInst.TransitionLabelInst).num_of_states R = ok m → m.val = k := by
+    have hmeq : ∀ m, (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS LTSInst.TransitionLabelInst verified.Tuple.Insts.Merc_ltsLtsStateLabels).num_of_states R = ok m → m.val = k := by
       intro m hm
       have e : m = mU := by have h := hm.symm.trans hmU; simpa using h
       rw [e, hmUv]

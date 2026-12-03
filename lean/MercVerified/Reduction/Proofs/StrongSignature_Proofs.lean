@@ -441,7 +441,7 @@ private theorem strong_bisim_signature_spec
     {Label P : Type}
     (TLInst : TransitionLabel Label)
     (PInst : Partition P)
-    (sys : LabelledTransitionSystem Label)
+    (sys : LabelledTransitionSystem Label Unit)
     (partition : P)
     (s : TagIndex Std.Usize StateTag)
     (builder0 : alloc.vec.Vec ((TagIndex Std.Usize LabelTag) × (TagIndex Std.Usize BlockTag)))
@@ -450,12 +450,12 @@ private theorem strong_bisim_signature_spec
     (ts : alloc.vec.Vec Transition)
     (houtgoing :
       (verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS
-          TLInst).outgoing_transitions sys s = ok ts) :
+          TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels).outgoing_transitions sys s = ok ts) :
     StrongBisimSignatureSpec
-      (verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst)
+      (verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels)
       PInst sys partition s builder0 blockNumber hblock ts houtgoing :=
   strong_bisim_signature_spec_general
-    (verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst)
+    (verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels)
     PInst sys partition s builder0 blockNumber hblock ts houtgoing
 
 end MercVerified.Reduction.Proofs

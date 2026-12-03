@@ -42,7 +42,7 @@ private noncomputable abbrev SIdx :=
     StateTag verified.Usize.Insts.Merc_collectionsCompressed_vecCompressedEntry core.marker.CopyUsize
 
 /-- The stored arrays of `sys` and the invariants of `assert_valid`. -/
-private structure RawOf {Label : Type} (sys : LabelledTransitionSystem Label) (n : Nat) (off : List Nat)
+private structure RawOf {Label : Type} (sys : LabelledTransitionSystem Label Unit) (n : Nat) (off : List Nat)
     (labs : List (TagIndex Std.Usize LabelTag)) (tos : List (TagIndex Std.Usize StateTag)) : Prop where
   st : (ByteCompressedVec.toList sys.states).map (fun u : Std.Usize => u.val) = off
   lab : ByteCompressedVec.toList sys.transition_labels = labs
@@ -56,11 +56,11 @@ private structure RawOf {Label : Type} (sys : LabelledTransitionSystem Label) (n
   small : n * (n + 2) ≤ Std.Usize.max
   tmax : labs.length < Std.Usize.max
 
-private theorem RawOf.n_pos {Label : Type} {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+private theorem RawOf.n_pos {Label : Type} {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) : 0 < n := by
   have := h.init; omega
 
-private theorem RawOf.off_le {Label : Type} {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+private theorem RawOf.off_le {Label : Type} {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) : n + 1 ≤ Std.Usize.max := by
   have := h.small
   have := h.n_pos
@@ -76,18 +76,18 @@ private theorem le_last_of_pairwise {l : List Nat} {L : Nat} (hp : l.Pairwise (�
   · exact hp.2.2 x h L (by simp)
   · simp at h; omega
 
-private theorem RawOf.st_length {Label : Type} {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+private theorem RawOf.st_length {Label : Type} {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) : (ByteCompressedVec.toList sys.states).length = n + 1 := by
   have := congrArg List.length h.st
   simpa [h.offlen] using this
 
-private theorem RawOf.st_get {Label : Type} {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+private theorem RawOf.st_get {Label : Type} {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) (i : Nat) (hi : i < (ByteCompressedVec.toList sys.states).length) :
     ((ByteCompressedVec.toList sys.states)[i]).val = off.getD i 0 := by
   rw [← h.st]
   simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
 
-private theorem raw_valid {Label : Type} {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+private theorem raw_valid {Label : Type} {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) : LabelledTransitionSystemValid sys := by
   have hn := h.n_pos
   have hmax := h.off_le
@@ -224,7 +224,7 @@ private theorem outgoing_loop_content (bcv : ByteCompressedVec (TagIndex Std.Usi
     · rw [hv', hpushv, segment_succ labs tos _ m hk1 hk2, hstart']
       simp
 
-private theorem RawOf.off_mono {Label : Type} {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+private theorem RawOf.off_mono {Label : Type} {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) {i j : Nat} (hij : i ≤ j) (hj : j < n + 1) :
     off.getD i 0 ≤ off.getD j 0 := by
   have hoff := h.offlen
@@ -234,7 +234,7 @@ private theorem RawOf.off_mono {Label : Type} {sys : LabelledTransitionSystem La
     simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show i < off.length by omega),
       List.getElem?_eq_getElem (show j < off.length by omega)] using this
 
-private theorem RawOf.off_le_labs {Label : Type} {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+private theorem RawOf.off_le_labs {Label : Type} {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) {i : Nat} (hi : i < n + 1) : off.getD i 0 ≤ labs.length := by
   have hoff := h.offlen
   apply le_last_of_pairwise h.mono h.last
@@ -242,10 +242,10 @@ private theorem RawOf.off_le_labs {Label : Type} {sys : LabelledTransitionSystem
   simp
 
 private theorem raw_outgoing {Label : Type} (TLInst : TransitionLabel Label)
-    {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+    {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) (s : TagIndex Std.Usize StateTag) (hs : s.index.val < n) :
     ∃ ts : alloc.vec.Vec Transition,
-      (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst).outgoing_transitions sys s = ok ts ∧
+      (LabelledTransitionSystem.Insts.Merc_ltsLtsLTS TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels).outgoing_transitions sys s = ok ts ∧
       ts.val = segment labs tos (off.getD s.index.val 0)
         (off.getD (s.index.val + 1) 0 - off.getD s.index.val 0) := by
   have hoff := h.offlen
@@ -282,7 +282,7 @@ private theorem raw_outgoing {Label : Type} (TLInst : TransitionLabel Label)
     (by rw [hwc]; simp; omega)
   refine ⟨res, ?_, ?_⟩
   · show verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.outgoing_transitions
-      TLInst sys s = ok res
+      TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys s = ok res
     unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.outgoing_transitions
     have hderef : verified.merc_utilities.tagged_index.TagIndex.Insts.CoreOpsDerefDeref.deref s
         = ok s.index := rfl
@@ -329,7 +329,7 @@ private theorem range_check_loop
   cases r
   exact hr
 
-private theorem offsets_valid_ok {Label : Type} {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+private theorem offsets_valid_ok {Label : Type} {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) (nU : Std.Usize) (hnU : nU.val = n) :
     verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_offsets_valid_loop
       { start := 0#usize, «end» := nU } sys = ok () := by
@@ -397,14 +397,14 @@ private theorem tag_eq_ok {Tag : Type} (a b : TagIndex Std.Usize Tag) :
     simp [h, this]
 
 /-- Side conditions of `assert_valid` beyond `RawOf`. -/
-private structure RawGood {Label : Type} (sys : LabelledTransitionSystem Label) (n : Nat) (off : List Nat)
+private structure RawGood {Label : Type} (sys : LabelledTransitionSystem Label Unit) (n : Nat) (off : List Nat)
     (labs : List (TagIndex Std.Usize LabelTag)) (tos : List (TagIndex Std.Usize StateTag)) : Prop where
   labs_lt : ∀ l ∈ labs, l.index.val < sys.labels.val.length
   nodup : ∀ s, s < n → ∀ i j, off.getD s 0 ≤ i → i < j → j < off.getD (s + 1) 0 →
     ∀ (hi : i < labs.length) (hj : j < labs.length) (hi' : i < tos.length) (hj' : j < tos.length),
       labs[i] = labs[j] → tos[i] = tos[j] → False
 
-private theorem transitions_valid_ok {Label : Type} {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+private theorem transitions_valid_ok {Label : Type} {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) (g : RawGood sys n off labs tos) (nU tU : Std.Usize)
     (hnU : nU.val = n) (htU : tU.val = labs.length) :
     verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_transitions_valid_loop
@@ -444,7 +444,7 @@ private theorem transitions_valid_ok {Label : Type} {sys : LabelledTransitionSys
   · simp
   · simp
 
-private theorem unique_inner_ok {Label : Type} {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+private theorem unique_inner_ok {Label : Type} {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) (i end_ : Std.Usize) (hend : end_.val ≤ labs.length)
     (hdup : ∀ j, i.val < j → j < end_.val →
       ∀ (hi : i.val < labs.length) (hj : j < labs.length) (hi' : i.val < tos.length) (hj' : j < tos.length),
@@ -504,14 +504,14 @@ private theorem unique_inner_ok {Label : Type} {sys : LabelledTransitionSystem L
   · omega
 
 private theorem unique_ok {Label : Type} (TLInst : TransitionLabel Label)
-    {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+    {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) (i end_ : Std.Usize) (hend : end_.val ≤ labs.length)
     (hdup : ∀ j, i.val < j → j < end_.val →
       ∀ (hi : i.val < labs.length) (hj : j < labs.length) (hi' : i.val < tos.length) (hj' : j < tos.length),
         labs[i.val] = labs[j] → tos[i.val] = tos[j] → False)
     (hi : i.val < end_.val) :
     verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_transition_unique
-      TLInst sys i end_ = ok () := by
+      TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys i end_ = ok () := by
   have hmax := h.tmax
   obtain ⟨i1, hi1, hi1v⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ :=
     ⟨_, rfl, Usize.add_spec (x := i) (y := 1#usize) (by simp; omega)⟩
@@ -524,14 +524,14 @@ private theorem unique_ok {Label : Type} (TLInst : TransitionLabel Label)
   exact unique_inner_ok h i end_ hend hdup hi i1 hi1v'
 
 private theorem loop00_ok {Label : Type} (TLInst : TransitionLabel Label)
-    {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+    {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) (a b : Std.Usize) (hab : a.val ≤ b.val) (hb : b.val ≤ labs.length)
     (hdup : ∀ i j, a.val ≤ i → i < j → j < b.val →
       ∀ (hi : i < labs.length) (hj : j < labs.length) (hi' : i < tos.length) (hj' : j < tos.length),
         labs[i] = labs[j] → tos[i] = tos[j] → False) :
     verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_no_duplicate_transitions_loop0_loop0
-      TLInst { start := a, «end» := b } sys.states sys.transition_labels sys.transition_to sys.labels
-      sys.initial_state b = ok () := by
+      TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels { start := a, «end» := b } sys.states sys.transition_labels sys.transition_to sys.labels
+      sys.initial_state sys.state_labels b = ok () := by
   unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_no_duplicate_transitions_loop0_loop0
   apply range_check_loop _ b a.val
   · intro i hlo hi
@@ -556,10 +556,10 @@ private theorem loop00_ok {Label : Type} (TLInst : TransitionLabel Label)
   · simpa using hab
 
 private theorem no_dup_ok {Label : Type} (TLInst : TransitionLabel Label)
-    {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+    {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) (g : RawGood sys n off labs tos) (nU : Std.Usize) (hnU : nU.val = n) :
     verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_no_duplicate_transitions
-      TLInst sys nU = ok () := by
+      TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys nU = ok () := by
   have hoff := h.offlen
   have hmax := h.off_le
   unfold verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_no_duplicate_transitions
@@ -605,11 +605,11 @@ private theorem no_dup_ok {Label : Type} (TLInst : TransitionLabel Label)
   · simp
 
 private theorem assert_valid_ok {Label : Type} (TLInst : TransitionLabel Label)
-    {sys : LabelledTransitionSystem Label} {n : Nat} {off labs tos}
+    {sys : LabelledTransitionSystem Label Unit} {n : Nat} {off labs tos}
     (h : RawOf sys n off labs tos) (g : RawGood sys n off labs tos)
     (hlab : 1 ≤ sys.labels.val.length)
     (htau : ∃ t, sys.labels.val[0]? = some t ∧ TLInst.is_tau_label t = ok true) :
-    verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_valid TLInst sys
+    verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_valid TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys
       = ok () := by
   have hoff := h.offlen
   have hmax := h.off_le
@@ -653,6 +653,8 @@ private theorem assert_valid_ok {Label : Type} (TLInst : TransitionLabel Label)
     simp [List.getElem?_eq_getElem hlab0] at ht0
     simp [ht0]
   have hm6 : massert true = ok () := by simp
+  -- The LTS has no state labels (`S = Unit`), so the state label check passes trivially.
+  have hsl : verified.Tuple.Insts.Merc_ltsLtsStateLabels.len sys.state_labels = ok 0#usize := rfl
   have hoff_ok := offsets_valid_ok h nU hnUv'
   have htr_ok := transitions_valid_ok h g nU tl hnUv' htlv
   have hdup_ok := no_dup_ok TLInst h g nU hnUv'
@@ -661,10 +663,10 @@ private theorem assert_valid_ok {Label : Type} (TLInst : TransitionLabel Label)
     verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS.num_of_transitions
   simp only [hls, bind_ok, hnU, htl]
   have hoff2 : verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_offsets_valid
-      TLInst sys nU = ok () := hoff_ok
+      TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys nU = ok () := hoff_ok
   have htr2 : verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.assert_transitions_valid
-      TLInst sys nU tl = ok () := htr_ok
-  simp only [hm1, bind_ok, tag_value_id, hm2, e1, hm3, htl2, hm4, hm5, hidx0, htau0, hoff2, htr2,
+      TLInst verified.Tuple.Insts.Merc_ltsLtsStateLabels sys nU tl = ok () := htr_ok
+  simp only [hm1, bind_ok, tag_value_id, hm2, e1, hm3, htl2, hm4, hm5, hidx0, htau0, hsl, hoff2, htr2,
     hdup_ok]
   simp
 

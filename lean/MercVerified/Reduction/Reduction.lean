@@ -148,7 +148,7 @@ def BranchingBisimSigrefCorrectSpec
     (state : TagIndex Std.Usize StateTag)
     (_hstate : ∀ n, LTSInst.num_of_states sys = ok n → state.index.val < n.val)
     (timing : Timing) : Prop :=
-  ∃ (R : verified.merc_lts.labelled_transition_system.LabelledTransitionSystem Label)
+  ∃ (R : verified.merc_lts.labelled_transition_system.LabelledTransitionSystem Label Unit)
     (state' : TagIndex Std.Usize StateTag) (partition : BlockPartition)
     (f : ℕ → ℕ) (blockOf : TagIndex Std.Usize StateTag → TagIndex Std.Usize BlockTag),
     branching_bisim_sigref LTSInst sys state false timing = ok (R, state', partition) ∧
@@ -156,11 +156,11 @@ def BranchingBisimSigrefCorrectSpec
       state'.index.val = f state.index.val) ∧
     MercLib.Sigref.IsCrossBB (toLTS LTSInst sys)
       (toLTS (verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS
-        LTSInst.TransitionLabelInst) R)
+        LTSInst.TransitionLabelInst verified.Tuple.Insts.Merc_ltsLtsStateLabels) R)
       (fun s s' => (∃ n, LTSInst.num_of_states sys = ok n ∧ s.index.val < n.val) ∧
         s'.index.val = f s.index.val) ∧
     (let I := verified.merc_lts.labelled_transition_system.LabelledTransitionSystem.Insts.Merc_ltsLtsLTS
-        LTSInst.TransitionLabelInst
+        LTSInst.TransitionLabelInst verified.Tuple.Insts.Merc_ltsLtsStateLabels
      MercVerified.Lts.WellFormed I R ∧ StateCountFits I R ∧ BranchingLtsAssumptions I R ∧
      PartitionWellFormed I R partition blockOf ∧
      (∀ n, I.num_of_states R = ok n →
