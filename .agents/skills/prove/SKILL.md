@@ -5,7 +5,7 @@ description: lean-lsp MCP workflow, key tools, and definitions for interactive L
 
 ## AI Agent Workflow (lean-lsp MCP)
 
-The `lean-lsp` MCP server (configured in `.mcp.json`, `opencode.json` and `.vscode/mcp.json`) supports interactive proving. Key tools:
+The `lean-lsp` MCP server (configured in `.mcp.json`, `scripts/opencode/opencode.json` and `.vscode/mcp.json`) supports interactive proving. Key tools:
 
 - `lean_goal` — proof state at a cursor position (`status: complete` = done)
 - `lean_diagnostic_messages` — compiler errors/warnings for a file
@@ -45,6 +45,24 @@ lean_verify(file_path=".../MercVerified/Refinement/Proofs/Refinement_Proofs.lean
 
 Only scans the given file, not its imports, so run it on the file that actually declares the theorem. Permitted axioms are `propext`, `Classical.choice`, `Quot.sound`, and for `MercVerified` the Aeneas boundary axioms listed in `comparator_MercVerified.json`. Before calling a headline done, run the matching `lake comparator --config ...` (see the `build` skill): it also catches a statement that drifted from its challenge.
 
+## Accepting a proof
+
+A proof, whoever wrote it, counts as done only after this audit. Run it on the diff of the work,
+not on the worker's report.
+
+1. No `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` or
+   `set_option debug.*` was added: `git diff -U0 -- '*.lean' | grep -E '^\+.*\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe)\b'`.
+2. No placeholder definition was added to make a goal go away: a `def` that is `True`, a constant,
+   an `opaque`, or a `Classical.choose` of something that was never proved to exist.
+3. The human-vetted files did not change, unless that change was the task: `git diff --stat --
+   Challenges comparator*.json EXPORTS.md` and the spec files of the area. A changed statement is
+   a contract change and goes to the user (see the `spec-review` skill).
+4. `lean_verify` on each headline touched shows only the permitted axioms, and
+   `lake comparator` and `lake env lean --run scripts/CheckExports.lean` pass (see the `build`
+   skill).
+5. The proof uses the hypotheses its source uses. If it closes from automation alone, or never
+   uses a hypothesis, run the `spec-review` checks before reporting it as done.
+
 ## Proof idioms in this repo
 
 - **Translated-code contracts** (theorems about Aeneas-translated Rust, e.g. `MercVerified/Refinement/Proofs/StrongSignature_Proofs.lean`) go through `Aeneas.Std.WP`: `spec_bind`, `spec_imp_exists`, `loop.spec_decr_nat` with explicit `measure`/`inv`/`post`, and `unfold <def>` before stepping through a `do`-block. Look at an existing loop proof before writing a new one — the shape is fairly fixed.
@@ -74,7 +92,17 @@ Only scans the given file, not its imports, so run it on the file that actually 
 5. If you suspect the goal is false, test a concrete instance with `lean_run_code` before spending more effort.
    For a headline you cannot prove, try to disprove it the same way before you plan a longer
    proof.
-6. Apply the fix, then re-run `lean_diagnostic_messages` on the file.
+6. If the general goal resists, prove a toy case first (a fixed small size, a single action, the
+   finite or deterministic case), then generalise the argument that worked. Keep the toy case as
+   a helper only if the general proof uses it.
+7. Apply the fix, then re-run `lean_diagnostic_messages` on the file.
+
+When a headline stays unproved, classify why before changing anything: the statement is too
+strong or lacks a hypothesis the source has (a spec question, for the user); the statement and
+the source mean different things (a mismatch, for the user); or, for translated code, the Rust
+violates a correct contract. In the last case, report a discrepancy: the counterexample (checked
+with `lean_run_code` or a merc test), the violated clause, and a suggested fix in merc. Never
+bend the statement around the bug.
 
 **File editing policy:** `MercLib/**/Proofs/` and `MercVerified/{Refinement,Lts}/Proofs/` files are machine-generated and can be freely modified. All other `MercLib/`, `MercVerified/Refinement/` and `MercVerified/Lts/` files, `Challenges/`, the comparator configs and `EXPORTS.md` are human-vetted — make only minimal, necessary changes (e.g. adding a spec `def` or a single helper `def`); do not refactor, reorder, or rewrite existing content. See the lean-conventions skill for the spec/Proofs/challenge split these files follow.
 
@@ -84,8 +112,8 @@ Only scans the given file, not its imports, so run it on the file that actually 
 - When an existing proof is replaced by `sorry` (e.g. a spec change breaks it, or it needs to be reworked later), keep the old proof body as a comment directly above the `sorry` rather than deleting it — it's a hint for whoever reproves it.
 - Do not weaken, restate, or add a hypothesis to a headline theorem's signature to make it provable without saying so explicitly — that's a contract change, not a proof detail (see lean-conventions' spec/Proofs/challenge split). If the proof genuinely needs more than the spec grants, the spec itself needs a deliberate, reviewed edit, not a quiet signature change in the Proofs file.
 - Helper lemmas in `Proofs/` files are `private` (see lean-conventions, "Exports").
-- For a result from the literature, follow the source proof. Read it in `papers/` (see
-  `papers/README.md`) or on the linked website section, and mirror its lemma structure in the
+- For a result from the literature, follow the source proof. Look up its key in
+  `docbuild/docs/references.bib`, read the proof in that paper, and mirror its lemma structure in the
   helper lemmas. If the source relies on a fact that neither the repository nor Mathlib/cslib has,
   state it as a helper with `sorry` and report it. Do not invent other machinery to get around it.
 - If a headline closes far more easily than its source proof, or without using a hypothesis the

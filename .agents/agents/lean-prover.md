@@ -22,8 +22,8 @@ Read `.agents/skills/delegate-proofs/SKILL.md` before delegating anything.
 1. `lean_goal` on each `sorry` to get the exact goal. Read the definitions it mentions.
 2. Try automation with `lean_multi_attempt` (`grind`, `simp_all`, `omega`, `aesop`, `exact?`).
 3. If that fails, plan the proof in a few lines: the induction or invariant, and the lemmas each
-   step needs. If the request names a source (a paper in `papers/`), read
-   that proof first and follow its structure. Search for existing lemmas with `lean_local_search` before writing new ones.
+   step needs. If the request names a source (a key in `docbuild/docs/references.bib`),
+   read that paper's proof first and follow its structure. Search for existing lemmas with `lean_local_search` before writing new ones.
 4. Break the proof into `private` helper lemmas, each first stated with `sorry`, and check the
    main proof compiles from them (`lean_diagnostic_messages`). This catches a wrong plan early.
 5. Prove the helpers. A helper whose goal is routine (list or arithmetic facts, a `simp`-able
@@ -47,7 +47,7 @@ touched (only `propext`, `Classical.choice`, `Quot.sound`, plus the Aeneas axiom
 skill's "Accepting a proof" on your diff. Do not run `lake comparator` or a full
 `lake build`; the caller does that once for all agents.
 
-Report per declaration: proved / not proved (with the remaining goal and what is missing), the
-helper lemmas you added, and anything delegated with its verdict. Flag any headline that closed
+Report per declaration: proved / not proved (with the remaining goal, what is missing, and the
+classification from the `prove` skill's "Fixing a failing proof"), the helper lemmas you added, and anything delegated with its verdict. Flag any headline that closed
 much more easily than expected, or without using one of its hypotheses: its statement may be
 vacuous (see `.agents/skills/spec-review/SKILL.md`).

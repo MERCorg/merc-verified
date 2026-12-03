@@ -1,6 +1,6 @@
 ---
 name: spec-review
-description: Checks that a human-vetted statement (a spec `def ... : Prop`, a `Challenges/` theorem, a definition it uses) says what the paper or website says, and is not vacuous. Use when writing or changing a spec or challenge, when a headline proof turned out suspiciously easy, or when the user asks to review statements.
+description: Checks that a human-vetted statement (a spec `def ... : Prop`, a `Challenges/` theorem, a definition it uses) says what the paper says, and is not vacuous. Use when writing or changing a spec or challenge, when a headline proof turned out suspiciously easy, or when the user asks to review statements.
 ---
 
 ## Why
@@ -14,8 +14,8 @@ choosing definitions. That is why statements stay human-vetted.
 
 ## Checklist for a statement
 
-Compare the statement with its source: the cited paper in `papers/` (read the theorem, not your
-memory of it) and the linked website section. Then check:
+Compare the statement with its source: the cited paper, found by its key in `docbuild/docs/references.bib` (read the theorem, not your
+memory of it). Then check:
 
 1. **Same theorem, neither stronger nor weaker.** Every hypothesis in the source appears, either
    as a parameter or inside the spec `def`, and no extra hypothesis is added. Quantifier order
@@ -27,19 +27,30 @@ memory of it) and the linked website section. Then check:
    `0`, `sSup`/`limsup` default to `0` or `⊥`, `List.head!`/`getD` defaults, `Classical.choose` on an
    unproved existential. Check that each one is guarded, or is irrelevant.
 4. **Non-vacuity.** The hypotheses must be satisfiable together. Add a concrete instance that
-   satisfies all of them (`example` in `MercLibTest/`, or a quick `lean_run_code`). Hypotheses
-   that cannot hold together make the theorem trivially true.
+   satisfies all of them as an `example` in `MercLibTest/`, so it stays checked; `lean_run_code`
+   is for trying one out. Hypotheses that cannot hold together make the theorem trivially true.
 5. **Each hypothesis is needed.** For each hypothesis that matters, find the standard
-   counterexample from the source and check, in `lean_run_code`, that the conclusion fails once the
-   hypothesis is dropped. If nothing breaks, either the hypothesis is redundant or the conclusion
-   is too weak.
+   counterexample from the source and check that the conclusion fails once the hypothesis is
+   dropped. Keep that counterexample as a test in `MercLibTest/`. If nothing breaks, either the
+   hypothesis is redundant or the conclusion is too weak.
 6. **Definitions, not only theorems.** A new `def` used by a spec is part of the trusted
    statement. Use the source's names (see the lean-conventions skill). Prefer an existing
    Mathlib/cslib notion to a new one, and never accept a placeholder (`True`, a constant, an
    `opaque` with no meaning) where the source has real content.
-7. **Citations.** A cited key exists in `docbuild/docs/references.bib`, its PDF is listed in
-   `papers/README.md`, and the theorem or section number in the docstring says what the docstring
+7. **Citations.** A cited key exists in `docbuild/docs/references.bib`, and the theorem or section number in the docstring says what the docstring
    claims. Never cite from memory.
+8. **Trusted base of translated code.** A contract about Rust code holds only for the code that
+   was translated. Functions in the `opaque` list of `verified/Cargo.toml`, and the `axiom`s and
+   stubs in `MercVerified/Code/*External*.lean`, are assumed, not proved. List the ones the
+   statement depends on. A new entry in either place weakens what the theorem says about merc and
+   is reviewed like a statement change, never added to make a proof go through.
+
+## Who reviews
+
+Review a statement before anyone tries to prove it: a proof found for the wrong statement is
+wasted, and it makes the wrong statement look settled. The reviewer is not the agent that drafted
+the statement. When a question about the intended version cannot be settled from the source (an
+ambiguous definition, two readings of a theorem), ask the user instead of choosing.
 
 ## Warning signs after proving
 
@@ -51,6 +62,6 @@ memory of it) and the linked website section. Then check:
 
 ## Reporting
 
-Report per statement: the source location (paper and theorem number, or website anchor), the
+Report per statement: the source location (paper and theorem number), the
 checklist items that were checked and how, and any doubt. A statement is "reviewed" only after a
 human has read that report and accepted it, not on an agent's own verdict.

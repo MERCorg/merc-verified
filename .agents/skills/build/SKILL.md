@@ -23,7 +23,7 @@ lake comparator --config comparator_MercVerified.json   # MercVerified
 lake env lean --run scripts/CheckExports.lean
 
 # Delegate one `sorry` to an opencode instance and check the result (see the delegate-proofs skill)
-scripts/delegate_proof.py <Proofs file> <declaration> [hint]
+python scripts/opencode/delegate_proof.py <Proofs file> <declaration> [hint]
 
 # Build just the Rust crate
 cd verified && cargo build
