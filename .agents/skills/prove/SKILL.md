@@ -5,7 +5,8 @@ description: lean-lsp MCP workflow, key tools, and definitions for interactive L
 
 ## AI Agent Workflow (lean-lsp MCP)
 
-The `lean-lsp` MCP server (configured in `.mcp.json`, `scripts/opencode/opencode.json` and `.vscode/mcp.json`) supports interactive proving. Key tools:
+The `lean-lsp` MCP server supports interactive proving, check that it is
+available. Key tools:
 
 - `lean_goal` — proof state at a cursor position (`status: complete` = done)
 - `lean_diagnostic_messages` — compiler errors/warnings for a file
