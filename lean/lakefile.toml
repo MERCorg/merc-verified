@@ -31,6 +31,11 @@ name = "cslib"
 scope = "leanprover"
 rev = "v4.36.0"
 
+# The Lean library of Aeneas, at the commit of the `3rd-party/aeneas` submodule, whose binaries
+# generate `MercVerified/Code/`: keep `rev` equal to the submodule commit. It is a git dependency,
+# not a path to the submodule, because `lake comparator` only sees this directory in its sandbox.
 [[require]]
 name = "aeneas"
-path = "../3rd-party/aeneas/backends/lean"
+git = "https://github.com/AeneasVerif/aeneas"
+rev = "0a8562fa5bf989a4ecfd7d89af51f6b70509142b"
+subDir = "backends/lean"

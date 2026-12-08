@@ -59,6 +59,10 @@ make
 cd ../..
 ```
 
+The Lean library of Aeneas is not taken from the submodule: `lean/lakefile.toml` requires it from
+git at the same commit, because `lake comparator` only sees `lean/` in its sandbox. When updating the
+submodule, set that `rev` to the new commit and run `lake update aeneas` in `lean/`.
+
 ### 3. Generate Lean code from Rust
 
 ```bash

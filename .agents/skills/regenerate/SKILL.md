@@ -22,3 +22,12 @@ python3 scripts/strip_source_paths.py
 ```
 
 Then update `MercVerified/Code/*External.lean` to implement any new external function stubs.
+
+## Updating Aeneas
+
+After moving the `3rd-party/aeneas` submodule to another commit, set the `rev` of the `aeneas`
+requirement in `lean/lakefile.toml` to the same commit and run `lake update aeneas` from `lean/`:
+the generated code and the Lean library it uses must come from the same Aeneas. The Lean library is
+a git dependency rather than a path to the submodule because `lake comparator` sandboxes the build
+and only sees `lean/`. CI (`update_aeneas.yml`) fails if the two commits differ. A local Aeneas
+patch has to be pushed to a fork before `lean/` can use it.
