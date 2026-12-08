@@ -1006,13 +1006,20 @@ private lemma strong_intern_signature_absent (id : InternMap) (kts : alloc.vec.V
           internEqInst id q) := by
   unfold verified.merc_reduction.signature_refinement.strong_intern_signature
   rw [hget]
-  have hclone : ∀ x : SigKey, alloc.vec.CloneVec.clone (BuiltinClone SigPair) x = ok x := by
+  have hclone : ∀ x : SigKey, alloc.vec.CloneVec.clone (core.clone.CloneTuple2
+      (TagIndex.Insts.CoreCloneClone LabelTag core.clone.CloneUsize)
+      (TagIndex.Insts.CoreCloneClone BlockTag core.clone.CloneUsize)) x = ok x := by
     intro x
     unfold alloc.vec.CloneVec.clone
     rcases x with ⟨sx⟩
-    have hm : Slice.clone (BuiltinClone SigPair).clone sx ⦃ s' => sx = s' ⦄ :=
-      Slice.clone_spec (clone := (BuiltinClone SigPair).clone) (s := sx) (by
-        intro y hy; unfold BuiltinClone; rfl)
+    have hm : Slice.clone (core.clone.CloneTuple2
+        (TagIndex.Insts.CoreCloneClone LabelTag core.clone.CloneUsize)
+        (TagIndex.Insts.CoreCloneClone BlockTag core.clone.CloneUsize)).clone sx
+        ⦃ s' => sx = s' ⦄ :=
+      Slice.clone_spec (s := sx) (by
+        rintro ⟨⟨a, ma⟩, ⟨b, mb⟩⟩ _
+        simp [core.clone.CloneTuple2.clone,
+          verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone.clone])
     obtain ⟨s', hs', heq'⟩ : ∃ r, _ = r ∧ Std.WP.spec r _ := ⟨_, rfl, hm⟩
     cases s' <;> simp only [Std.WP.spec_ok, Std.WP.spec_vis, Std.WP.spec_div] at heq'
     rename_i s'

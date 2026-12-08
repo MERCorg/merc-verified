@@ -6774,19 +6774,23 @@ def merc_reduction.signature_refinement.strong_intern_signature
   match o with
   | none =>
     let signature ←
-      alloc.vec.CloneVec.clone (BuiltinClone
-        ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag)
-        × (merc_utilities.tagged_index.TagIndex Std.Usize
-        merc_collections.indexed_partition.BlockTag))) signature_builder
+      alloc.vec.CloneVec.clone (core.clone.CloneTuple2
+        (merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone
+        merc_lts.lts.LabelTag core.clone.CloneUsize)
+        (merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone
+        merc_collections.indexed_partition.BlockTag core.clone.CloneUsize))
+        signature_builder
     let i := alloc.vec.Vec.len key_to_signature
     let number ←
       merc_utilities.tagged_index.TagIndex.new
         merc_collections.indexed_partition.BlockTag i
     let v ←
-      alloc.vec.CloneVec.clone (BuiltinClone
-        ((merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.LabelTag)
-        × (merc_utilities.tagged_index.TagIndex Std.Usize
-        merc_collections.indexed_partition.BlockTag))) signature
+      alloc.vec.CloneVec.clone (core.clone.CloneTuple2
+        (merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone
+        merc_lts.lts.LabelTag core.clone.CloneUsize)
+        (merc_utilities.tagged_index.TagIndex.Insts.CoreCloneClone
+        merc_collections.indexed_partition.BlockTag core.clone.CloneUsize))
+        signature
     let (_, id1) ←
       std.collections.hash.map.HashMap.insert (alloc.vec.Vec.Insts.CoreCmpEq
         alloc.alloc.Global (Pair.Insts.CoreCmpEq
