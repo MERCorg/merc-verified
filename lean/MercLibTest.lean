@@ -4,9 +4,11 @@ import MercLibTest.Algorithms.LDD.Reachability
 import MercLibTest.Algorithms.ParityGame.Incomplete
 import MercLibTest.Algorithms.ParityGame.ZielonkaSymbolic
 import MercLibTest.Algorithms.Rewriting.SetAutomaton
+import MercLibTest.Algorithms.Rewriting.Sabre
 import MercLibTest.Theory.Rewriting.CriticalPair
 import MercLibTest.Theory.Rewriting.Rewrite
 import MercLibTest.Theory.Rewriting.SetAutomaton
+import MercLibTest.Theory.Rewriting.SetAutomatonMerc
 import MercLibTest.Theory.Cleave
 import MercLibTest.Theory.CoupledSim
 import MercLibTest.Theory.Pbes.Evidence
