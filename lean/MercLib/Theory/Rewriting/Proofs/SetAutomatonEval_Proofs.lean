@@ -22,10 +22,11 @@ variable {F : Type} [DecidableEq F] {ar : F → ℕ} {Ls : Finset (Pat F)} {L : 
   {R : Position → F → Goal F → Goal F → Prop} [∀ l f, DecidableRel (R l f)]
 
 /-- The assumptions of the theorems. -/
-private structure Hyp (R : Position → F → Goal F → Goal F → Prop) (ar : F → ℕ)
+private structure Hyp (R : Position → F → Goal F → Goal F → Prop) [∀ l f, DecidableRel (R l f)]
+    (ar : F → ℕ)
     (Ls : Finset (Pat F)) (L : State F → Position) (t : Pat F) : Prop where
   hR : PartitionAdmissible R
-  hL : Admissible L
+  hL : AdmissibleBy R ar Ls L
   hne : Ls.Nonempty
   hLs : ∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar
   hc : t.Closed
@@ -40,7 +41,7 @@ private theorem node_inv (H : Hyp R ar Ls L t) : ∀ n, NodeBy R ar Ls L t n →
     have I := inv_reachable H.hR H.hL H.hne H.hLs ih.1
     obtain ⟨g, hg, rfl, rfl⟩ := mem_delta.1 hd
     exact ⟨.step ih.1 (mem_delta.2 ⟨g, hg, rfl, rfl⟩),
-      ninv_lift (H.hR.ok _ _) (ginv_deriv H.hLs I.toGInv (label_mem H.hL I))
+      ninv_lift (H.hR.ok _ _) (ginv_deriv H.hLs I.toGInv (label_mem (H.hL _ ih.1 I.root)))
         (ninv_deriv H.hLs H.hw I.toGInv ih.2 hf) hg⟩
 
 /-- The positions that remain to be inspected below a node (Definition 3). -/
@@ -73,7 +74,7 @@ private theorem exists_head (H : Hyp R ar Ls L t) {n : State F × Position}
     (hn : NodeBy R ar Ls L t n) : ∃ f, At' R ar Ls L t n f := by
   obtain ⟨hr, N⟩ := node_inv H n hn
   have I := inv_reachable H.hR H.hL H.hne H.hLs hr
-  have lab := label_mem H.hL I
+  have lab := label_mem (H.hL _ hr I.root)
   obtain ⟨g, hg, a, ha, e⟩ := lab
   have hin := N.inside g hg a ha
   rw [e] at hin
@@ -308,7 +309,6 @@ private theorem path_of_node {m : State F × Position} (h : NodeBy R ar Ls L t m
   | root => exact .refl
   | step _ hf hd ih => exact ih.tail ⟨_, _, _, hf, hd, rfl⟩
 
-omit [∀ l f, DecidableRel (R l f)] in
 private theorem mem_W_root (H : Hyp R ar Ls L t) {x : Position} (hx : x ∈ t.dom) :
     x ∈ W t (initial Ls, []) := by
   obtain ⟨p, hp⟩ := H.hne
@@ -528,7 +528,7 @@ private theorem finite_aux [Finite F] (hR : PartitionAdmissible R) {L : State F 
       have hbR : b.2 ∈ Rs := by
         rcases pos_deriv (classOf_subset hg₀ hh) hb with ⟨g₁, hs, hb', -⟩ | ⟨i, h1, h2, ei⟩
         · exact ih g₁ hs b hb'
-        · obtain ⟨gr, hgr, hroot, hp⟩ := hL s I.root
+        · obtain ⟨gr, hgr, hroot, hp⟩ := hL s hr I.root
           obtain ⟨c, hc, ec⟩ := mem_pos.1 hp
           obtain ⟨-, hLm, hgoals⟩ := I.goals gr hgr
           obtain ⟨r, er, hat, -⟩ := hgoals c hc
@@ -585,6 +585,9 @@ private theorem reachable_iff {s : State F} : Reachable ar Ls L s ↔ ReachableB
     induction h with
     | init => exact .init
     | step _ hd ih => exact .step ih hd
+
+private theorem admissible_iff : Admissible ar Ls L ↔ AdmissibleBy depR ar Ls L :=
+  forall_congr' fun _ => imp_congr_left reachable_iff
 
 private theorem node_iff {n : State F × Position} : Node ar Ls L t n ↔ NodeBy depR ar Ls L t n := by
   constructor

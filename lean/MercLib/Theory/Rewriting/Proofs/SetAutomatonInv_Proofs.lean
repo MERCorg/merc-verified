@@ -249,9 +249,9 @@ private structure Inv (Ls : Finset (Pat F)) (s : State F) : Prop extends GInv Ls
 
 omit [DecidableEq F] in
 /-- The label of a reachable state is an obligation position. -/
-private theorem label_mem {L : State F → Position} (hL : Admissible L) {s : State F}
-    (I : Inv Ls s) : ∃ g ∈ s, ∃ a ∈ g.1, a.2 = L s := by
-  obtain ⟨g, hg, -, hp⟩ := hL s I.root
+private theorem label_mem {L : State F → Position} {s : State F}
+    (hL : ∃ g ∈ s, g.2.2 = [] ∧ L s ∈ pos g.1) : ∃ g ∈ s, ∃ a ∈ g.1, a.2 = L s := by
+  obtain ⟨g, hg, -, hp⟩ := hL
   obtain ⟨a, ha, e⟩ := mem_pos.1 hp
   exact ⟨g, hg, a, ha, e⟩
 
@@ -265,16 +265,17 @@ private theorem mem_delta {s s' : State F} {l p' : Position} {f : F} :
   · rintro ⟨g, hg, rfl, rfl⟩; exact ⟨_, ⟨g, hg, rfl⟩, rfl, rfl⟩
 
 private theorem inv_reachable (hR : PartitionAdmissible R) {L : State F → Position}
-    (hL : Admissible L) (hne : Ls.Nonempty)
+    (hL : AdmissibleBy R ar Ls L) (hne : Ls.Nonempty)
     (hLs : ∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) {s : State F} (h : ReachableBy R ar Ls L s) :
     Inv Ls s := by
   induction h with
   | init =>
     obtain ⟨p, hp⟩ := hne
     exact ⟨ginv_initial hLs, ⟨_, Finset.mem_image.2 ⟨p, hp, rfl⟩, rfl⟩⟩
-  | step _ hd ih =>
+  | step hr hd ih =>
     obtain ⟨g, hg, rfl, -⟩ := mem_delta.1 hd
-    obtain ⟨h1, h2⟩ := ginv_lift (hR.ok _ _) (ginv_deriv hLs ih.toGInv (label_mem hL ih)) hg
+    obtain ⟨h1, h2⟩ := ginv_lift (hR.ok _ _)
+      (ginv_deriv hLs ih.toGInv (label_mem (hL _ hr ih.root))) hg
     exact ⟨h1, h2⟩
 
 end MercLib.SetAutomaton

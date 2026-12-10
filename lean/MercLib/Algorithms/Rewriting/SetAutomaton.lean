@@ -114,7 +114,7 @@ variable [Fintype F] (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → Pos
 /-- **Correctness of the construction**: the tables of `construct` are exactly `δ` and `η` on the
 reachable states. -/
 def ConstructCorrect : Prop :=
-  Admissible L → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
+  Admissible ar Ls L → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     let M := construct ar Ls L
     M.init = initial Ls ∧ (∀ s, s ∈ M.states ↔ Reachable ar Ls L s) ∧
       (∀ s f s' p', (s, f, s', p') ∈ M.delta ↔
@@ -125,7 +125,7 @@ def ConstructCorrect : Prop :=
 constructed automaton returns exactly the matches of the patterns in `t` and inspects every position
 of `t` exactly once. -/
 def FindMatchesCorrect (pick : Finset (Config F) → Finset (Config F)) : Prop :=
-  Admissible L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
+  Admissible ar Ls L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     (∀ W, W.Nonempty → (pick W).Nonempty ∧ pick W ⊆ W) →
     ∀ t : Pat F, t.Closed → t.WF ar →
       let r := findMatches (construct ar Ls L) L pick t

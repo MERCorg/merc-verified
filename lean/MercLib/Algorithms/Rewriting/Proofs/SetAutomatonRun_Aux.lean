@@ -411,7 +411,7 @@ section Run
 variable [Fintype F]
 
 set_option linter.deprecated.syntax false in
-private theorem construct_spec (hL : Admissible L) (hLs : ∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) :
+private theorem construct_spec (hL : Admissible ar Ls L) (hLs : ∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) :
     ∃ S δ η, construct ar Ls L = ⟨initial Ls, S, δ, η⟩ ∧ CInv ar Ls L S ∅ δ η := by
   have hfin := setAutomatonFinite ar Ls L hL hLs
   generalize h : construct ar Ls L = r
@@ -477,7 +477,7 @@ private theorem findMatchesCorrect_aux {pick : Finset (Config F) → Finset (Con
     FindMatchesCorrect ar Ls L pick := by
   intro hL hne hLs hp t hc hw
   have hC := constructCorrect_aux hL hLs
-  exact findMatches_spec ⟨hC.1, hC.2.2.1, hC.2.2.2⟩ ⟨depR_admissible, hL, hne, hLs, hc, hw⟩ hp
+  exact findMatches_spec ⟨hC.1, hC.2.2.1, hC.2.2.2⟩ ⟨depR_admissible, admissible_iff.1 hL, hne, hLs, hc, hw⟩ hp
 
 end Run
 

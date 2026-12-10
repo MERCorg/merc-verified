@@ -225,16 +225,17 @@ def eta (ar : F → ℕ) (s : State F) (l : Position) (f : F) : Finset (At F) :=
 
 variable (ar : F → ℕ) (Ls : Finset (Pat F))
 
-/-- A state labelling is admissible (Section 4.6): on every state with a root goal, it chooses a
-position of the obligations of a root goal. -/
-def Admissible (L : State F → Position) : Prop :=
-  ∀ s, (∃ g ∈ s, g.2.2 = []) → ∃ g ∈ s, g.2.2 = [] ∧ L s ∈ pos g.1
-
 /-- The reachable states of the automaton with state labelling `L`. -/
 inductive Reachable (L : State F → Position) : State F → Prop
   | init : Reachable L (initial Ls)
   | step {s s' : State F} {f : F} {p' : Position} :
       Reachable L s → (s', p') ∈ delta ar Ls s (L s) f → Reachable L s'
+
+/-- A state labelling is admissible (Section 4.6): on every reachable state with a root goal, it
+chooses a position of the obligations of a root goal. Only the reachable states are constrained:
+an arbitrary state may have a root goal without obligations, which has no position to choose. -/
+def Admissible (L : State F → Position) : Prop :=
+  ∀ s, Reachable ar Ls L s → (∃ g ∈ s, g.2.2 = []) → ∃ g ∈ s, g.2.2 = [] ∧ L s ∈ pos g.1
 
 /-- The head symbol of `t` at position `p`. -/
 def headAt (t : Pat F) (p : Position) : Option F := (t.at p).bind Pat.hd
@@ -255,14 +256,14 @@ def output (L : State F → Position) (t : Pat F) : Set (At F) :=
 a closed well-formed term `t`, the matches announced are exactly the matches of the patterns in `t`.
 Linearity is built into `Pat`, which has the single anonymous variable `ω`. -/
 def Correct (L : State F → Position) : Prop :=
-  Admissible L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
+  Admissible ar Ls L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     ∀ t : Pat F, t.Closed → t.WF ar →
       output ar Ls L t = {a | a.1 ∈ Ls ∧ a.2 ∈ t.dom ∧ a.1.Matches t a.2}
 
 /-- **Every position is inspected once (Corollary 4).** `φ(s, p) = p.L(s)` is a bijection from the
 nodes of the evaluation tree of `t` onto `D(t)`. -/
 def InspectsOnce (L : State F → Position) : Prop :=
-  Admissible L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
+  Admissible ar Ls L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     ∀ t : Pat F, t.Closed → t.WF ar →
       Set.BijOn (fun n : State F × Position => n.2 ++ L n.1)
         {n | Node ar Ls L t n} {p | p ∈ t.dom}
@@ -270,6 +271,6 @@ def InspectsOnce (L : State F → Position) : Prop :=
 /-- **Finiteness (Corollary 2).** Over a finite alphabet, the automaton has finitely many reachable
 states. -/
 def FinitelyManyStates [Finite F] (L : State F → Position) : Prop :=
-  Admissible L → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) → Set.Finite {s | Reachable ar Ls L s}
+  Admissible ar Ls L → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) → Set.Finite {s | Reachable ar Ls L s}
 
 end MercLib.SetAutomaton

@@ -17,8 +17,10 @@ relating only goals that depend or announce at comparable positions.
 ## Main definitions
 
 - `classOfBy`, `deltaBy`: the class of a goal, and the transition function, for a relation `R`.
-- `ReachableBy`, `NodeBy`, `outputBy`: the reachable states, evaluation tree and matches.
+- `ReachableBy`, `AdmissibleBy`, `NodeBy`, `outputBy`: the reachable states, admissible labellings,
+  evaluation tree and matches.
 - `PartitionAdmissible`: the conditions on `R`.
+- `LocallyAdmissible`: a labelling condition that does not refer to the automaton.
 - `freshGoals`, `MercDepends`: the fresh goals of a derivative, and merc's relation.
 
 ## Main claims
@@ -26,6 +28,7 @@ relating only goals that depend or announce at comparable positions.
 - `CorrectBy`, `InspectsOnceBy`, `FinitelyManyStatesBy`: Theorem 1, Corollary 4 and Corollary 2 of
   the paper for the relation `R`.
 - `PartitionTheorems`: the three hold for every admissible relation.
+- `AdmissibleOfLocal`: locally admissible labellings are admissible.
 - `MercPartitionAdmissible`: merc's relation is admissible, so the three hold for merc's partition.
 -/
 
@@ -61,6 +64,11 @@ inductive ReachableBy (L : State F → Position) : State F → Prop
   | step {s s' : State F} {f : F} {p' : Position} :
       ReachableBy L s → (s', p') ∈ deltaBy R ar Ls s (L s) f → ReachableBy L s'
 
+/-- A state labelling is admissible for the relation `R`: on every state reachable with `R` that has a
+root goal, it chooses a position of the obligations of a root goal. See `Admissible`. -/
+def AdmissibleBy (L : State F → Position) : Prop :=
+  ∀ s, ReachableBy R ar Ls L s → (∃ g ∈ s, g.2.2 = []) → ∃ g ∈ s, g.2.2 = [] ∧ L s ∈ pos g.1
+
 /-- The nodes of the evaluation tree of `t` for the relation `R`. -/
 inductive NodeBy (L : State F → Position) (t : Pat F) : State F × Position → Prop
   | root : NodeBy L t (initial Ls, [])
@@ -81,26 +89,39 @@ def PartitionAdmissible : Prop :=
 
 /-- **Correctness (Theorem 1)** for the relation `R`; see `Correct`. -/
 def CorrectBy (L : State F → Position) : Prop :=
-  Admissible L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
+  AdmissibleBy R ar Ls L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     ∀ t : Pat F, t.Closed → t.WF ar →
       outputBy R ar Ls L t = {a | a.1 ∈ Ls ∧ a.2 ∈ t.dom ∧ a.1.Matches t a.2}
 
 /-- **Every position is inspected once (Corollary 4)** for the relation `R`; see `InspectsOnce`. -/
 def InspectsOnceBy (L : State F → Position) : Prop :=
-  Admissible L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
+  AdmissibleBy R ar Ls L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     ∀ t : Pat F, t.Closed → t.WF ar →
       Set.BijOn (fun n : State F × Position => n.2 ++ L n.1)
         {n | NodeBy R ar Ls L t n} {p | p ∈ t.dom}
 
 /-- **Finiteness (Corollary 2)** for the relation `R`; see `FinitelyManyStates`. -/
 def FinitelyManyStatesBy [Finite F] (L : State F → Position) : Prop :=
-  Admissible L → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) → Set.Finite {s | ReachableBy R ar Ls L s}
+  AdmissibleBy R ar Ls L → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) → Set.Finite {s | ReachableBy R ar Ls L s}
 
 /-- **The theorems hold for every admissible partition.** -/
 def PartitionTheorems : Prop :=
   PartitionAdmissible R →
     ∀ L : State F → Position, CorrectBy R ar Ls L ∧ InspectsOnceBy R ar Ls L ∧
       ∀ [Finite F], FinitelyManyStatesBy R ar Ls L
+
+/-- A state labelling is locally admissible: on every state with a root goal whose obligation is
+non-empty, it chooses a position of the obligations of such a goal. Unlike `AdmissibleBy`, this does
+not refer to the automaton, and some labelling satisfies it. -/
+def LocallyAdmissible (L : State F → Position) : Prop :=
+  ∀ s, (∃ g ∈ s, g.2.2 = [] ∧ g.1.Nonempty) → ∃ g ∈ s, g.2.2 = [] ∧ L s ∈ pos g.1
+
+/-- **Locally admissible labellings are admissible.** For an admissible relation `R` and a non-empty
+set of patterns other than `ω` that respect the arities, every locally admissible labelling is
+admissible for `R`: the reachable states have no goal with an empty obligation. -/
+def AdmissibleOfLocal : Prop :=
+  PartitionAdmissible R → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
+    ∀ L : State F → Position, LocallyAdmissible L → AdmissibleBy R ar Ls L
 
 /-- The fresh goals `ℓ@l.i → ℓ@l.i` of the `f`-derivative of a state with label `l`. -/
 def freshGoals (l : Position) (f : F) : State F :=
