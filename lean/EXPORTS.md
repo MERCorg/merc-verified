@@ -260,10 +260,51 @@ from the Rust sources checks their contents.
 * axiom `MercLib.Refinement.impossibleFuturesRefines_iff_not_reachable_ifWitness`
 * axiom `MercLib.Refinement.impossibleFuturesRefines_iff_of_tauCycle`
 
+## `MercLib.Algorithms.Rewriting.Proofs.Sabre_Proofs` (proofs)
+
+* axiom `MercLib.Sabre.linearCorrect`
+* axiom `MercLib.Sabre.linearInvariant`
+* axiom `MercLib.Sabre.linearTerminates`
+* axiom `MercLib.Sabre.nonLinearCorrect`
+* axiom `MercLib.Sabre.nonLinearInvariant`
+* axiom `MercLib.Sabre.nonLinearTerminates`
+
 ## `MercLib.Algorithms.Rewriting.Proofs.SetAutomatonRun_Proofs` (proofs)
 
 * axiom `MercLib.SetAutomaton.constructCorrect`
 * axiom `MercLib.SetAutomaton.findMatchesCorrect`
+
+## `MercLib.Algorithms.Rewriting.Sabre`
+
+* inductive `MercLib.Sabre.Action`
+* def `MercLib.Sabre.Action.ctorElimType`
+* def `MercLib.Sabre.Action.noConfusionType`
+* inductive `MercLib.Sabre.Conf1`
+* def `MercLib.Sabre.Conf1.noConfusionType`
+* inductive `MercLib.Sabre.Conf2`
+* def `MercLib.Sabre.Conf2.noConfusionType`
+* def `MercLib.Sabre.Inv1`
+* def `MercLib.Sabre.Inv2`
+* def `MercLib.Sabre.LinearCorrect`
+* def `MercLib.Sabre.LinearInvariant`
+* def `MercLib.Sabre.LinearSystem`
+* def `MercLib.Sabre.LinearTerminates`
+* def `MercLib.Sabre.NonLinearCorrect`
+* def `MercLib.Sabre.NonLinearInvariant`
+* def `MercLib.Sabre.NonLinearTerminates`
+* def `MercLib.Sabre.RewriteSystem`
+* inductive `MercLib.Sabre.Step1`
+* inductive `MercLib.Sabre.Step2`
+* def `MercLib.Sabre.ValidSelect1`
+* def `MercLib.Sabre.ValidSelect2`
+* def `MercLib.Sabre.init1`
+* def `MercLib.Sabre.init2`
+* def `MercLib.Sabre.matchesL`
+* def `MercLib.Sabre.matchesNL`
+* def `MercLib.Sabre.normalize`
+* def `MercLib.Sabre.normalizeNonLinear`
+* def `MercLib.Sabre.remAt`
+* def `MercLib.Sabre.rewrite2`
 
 ## `MercLib.Algorithms.Rewriting.SetAutomaton`
 
@@ -982,6 +1023,63 @@ from the Rust sources checks their contents.
 * axiom `MercLib.Refinement.«term_⊑sfr[_,_]_»`
 * axiom `MercLib.Refinement.«term_⊑tr[_,_]_»`
 
+## `MercLib.Theory.Rewriting.ConfigTree`
+
+* inductive `MercLib.Sabre.CT`
+* axiom `MercLib.Sabre.CT.brecOn.eq`
+* def `MercLib.Sabre.CT.brecOn.go`
+* def `MercLib.Sabre.CT.buds`
+* def `MercLib.Sabre.CT.ctorElimType`
+* def `MercLib.Sabre.CT.grow`
+* def `MercLib.Sabre.CT.noConfusionType`
+* def `MercLib.Sabre.CT.nodes`
+* def `MercLib.Sabre.CT.prune`
+* def `MercLib.Sabre.CT.root`
+* def `MercLib.Sabre.CT.subNodes`
+* def `MercLib.Sabre.Consistent`
+* inductive `MercLib.Sabre.FragmentAt`
+* inductive `MercLib.Sabre.FragmentAt.below`
+* axiom `MercLib.Sabre.FragmentAt.brecOn`
+* def `MercLib.Sabre.IsFragment`
+* def `MercLib.Sabre.PreMatches`
+* def `MercLib.Sabre.RewritesAt`
+* inductive `MercLib.Sabre.Rule`
+* def `MercLib.Sabre.Rule.WF`
+* def `MercLib.Sabre.Rule.guarded`
+* def `MercLib.Sabre.Rule.holds`
+* def `MercLib.Sabre.Rule.noConfusionType`
+* def `MercLib.Sabre.Step`
+* def `MercLib.Sabre.Steps`
+* inductive `MercLib.Sabre.Tm`
+* def `MercLib.Sabre.Tm.IsVar`
+* def `MercLib.Sabre.Tm.Linear`
+* def `MercLib.Sabre.Tm.WF`
+* def `MercLib.Sabre.Tm.WFArgs`
+* axiom `MercLib.Sabre.Tm.brecOn.eq`
+* def `MercLib.Sabre.Tm.brecOn.go`
+* axiom `MercLib.Sabre.Tm.brecOn_1.eq`
+* def `MercLib.Sabre.Tm.brecOn_1.go`
+* def `MercLib.Sabre.Tm.ctorElimType`
+* def `MercLib.Sabre.Tm.matchSubst`
+* def `MercLib.Sabre.Tm.noConfusionType`
+* def `MercLib.Sabre.Tm.subst`
+* def `MercLib.Sabre.Tm.substArgs`
+* def `MercLib.Sabre.Tm.toPat`
+* def `MercLib.Sabre.Tm.toPatArgs`
+* def `MercLib.Sabre.Tm.varPos`
+* def `MercLib.Sabre.Tm.varPosArgs`
+* def `MercLib.Sabre.Tm.vars`
+* def `MercLib.Sabre.Tm.varsArgs`
+* def `MercLib.Sabre.contract`
+* def `MercLib.Sabre.instDecidableConsistentOfDecidableEq`
+* def `MercLib.Sabre.lhss`
+* def `MercLib.Sabre.replace`
+* def `MercLib.Sabre.replaceArgs`
+* def `MercLib.Sabre.ruleMatches`
+* def `MercLib.Sabre.sensitive`
+* def `MercLib.Sabre.sideCheck`
+* def `MercLib.Sabre.successors`
+
 ## `MercLib.Theory.Rewriting.Confluence`
 
 * def `MercLib.Rewriting.Both`
@@ -1052,8 +1150,18 @@ from the Rust sources checks their contents.
 * axiom `MercLib.Rewriting.distinctOfStepsFalse`
 * axiom `MercLib.Rewriting.stepsSound`
 
+## `MercLib.Theory.Rewriting.Proofs.SetAutomatonMerc_Proofs` (proofs)
+
+* axiom `MercLib.SetAutomaton.openCorrect`
+* axiom `MercLib.SetAutomaton.openCorrectMerc`
+* axiom `MercLib.SetAutomaton.rankedCorrect`
+* axiom `MercLib.SetAutomaton.rankedCorrectMerc`
+* axiom `MercLib.SetAutomaton.unknownSymbolDelta`
+* axiom `MercLib.SetAutomaton.unknownSymbolDeltaMerc`
+
 ## `MercLib.Theory.Rewriting.Proofs.SetAutomaton_Proofs` (proofs)
 
+* axiom `MercLib.SetAutomaton.admissibleOfLocal`
 * axiom `MercLib.SetAutomaton.mercPartitionAdmissible`
 * axiom `MercLib.SetAutomaton.partitionTheorems`
 * axiom `MercLib.SetAutomaton.setAutomatonCorrect`
@@ -1168,12 +1276,32 @@ from the Rust sources checks their contents.
 * def `MercLib.SetAutomaton.shallow`
 * def `MercLib.SetAutomaton.shorten`
 
+## `MercLib.Theory.Rewriting.SetAutomatonMerc`
+
+* def `MercLib.SetAutomaton.NotInPatterns`
+* def `MercLib.SetAutomaton.OpenCorrect`
+* def `MercLib.SetAutomaton.OpenCorrectMerc`
+* def `MercLib.SetAutomaton.Pat.MatchesArity`
+* def `MercLib.SetAutomaton.Pat.fill`
+* def `MercLib.SetAutomaton.Pat.fillArgs`
+* def `MercLib.SetAutomaton.Pat.hdAr`
+* def `MercLib.SetAutomaton.Pat.rank`
+* def `MercLib.SetAutomaton.Pat.rankArgs`
+* def `MercLib.SetAutomaton.RankedCorrect`
+* def `MercLib.SetAutomaton.RankedCorrectMerc`
+* def `MercLib.SetAutomaton.UnknownSymbolDelta`
+* def `MercLib.SetAutomaton.UnknownSymbolDeltaMerc`
+* def `MercLib.SetAutomaton.argumentStates`
+
 ## `MercLib.Theory.Rewriting.SetAutomatonPartition`
 
+* def `MercLib.SetAutomaton.AdmissibleBy`
+* def `MercLib.SetAutomaton.AdmissibleOfLocal`
 * def `MercLib.SetAutomaton.Comparable`
 * def `MercLib.SetAutomaton.CorrectBy`
 * def `MercLib.SetAutomaton.FinitelyManyStatesBy`
 * def `MercLib.SetAutomaton.InspectsOnceBy`
+* def `MercLib.SetAutomaton.LocallyAdmissible`
 * def `MercLib.SetAutomaton.MercDepends`
 * def `MercLib.SetAutomaton.MercPartitionAdmissible`
 * inductive `MercLib.SetAutomaton.NodeBy`
