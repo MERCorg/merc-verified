@@ -517,7 +517,7 @@ private theorem branching_worklist_step_struct {L Label : Type}
     blockInv_of_closure hnmax hbpe hout hin hsem
   obtain ⟨idm, hidm, hid⟩ := std.collections.hash.map.HashMapKVSGlobal.default_spec
     (alloc.vec.Vec ((TagIndex Std.Usize LabelTag) × BT)) BT
-    verified.rustc_hash.FxBuildHasher.Insts.CoreDefaultDefault ⟨_, rfl⟩
+    verified.rustc_hash.FxBuildHasher.Insts.CoreDefaultDefault rustc_hash.FxBuildHasher.default_spec
   have hkts : (alloc.vec.Vec.new (VecTy ((TagIndex Std.Usize LabelTag) × BT))).val = [] := rfl
   obtain ⟨nbi, p1, id1, kts1, sigb1, sb1, stk1, hspm, hstk1, hsplit⟩ :=
     branching_partition_marked_spec LTSInst sys hwf hfit nU hns hn0 hE htopo hmono.inv b hbbp

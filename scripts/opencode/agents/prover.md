@@ -55,30 +55,42 @@ so an honest "could not prove it" is useful and a faked proof is not.
   above it in the same file.
 - Never the statement of the named declaration (name, binders, hypotheses, conclusion), never any
   other existing declaration, never the imports, and never a file outside `Proofs/`.
-- Never `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `implemented_by` or
-  `set_option debug.*`. If you cannot finish, leave the original `sorry` in place.
+- Never `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `implemented_by`, `def ... := sorry`,
+  `all_goals`, `maxRecDepth`, `set_option ... in` inside a `by` block, or `set_option debug.*`. If
+  you cannot finish, leave the original `sorry` in place.
+- In `MercVerified/` files, also follow `.agents/skills/aeneas-proofs/SKILL.md`: **never** use
+  `omega`, `linarith`, `nlinarith`, bare `congr` (use `fcongr`), `step* <;>`, named
+  `cases ... with | Ctor =>` arms, `partial_fixpoint_induct`, or `unfold` of Aeneas stdlib or
+  `FunsExternal.lean` models. Prefer `agrind` > `grind` > `scalar_tac`.
+- Never run `lake clean` or destructive git commands. If `lean-lsp-mcp` tools are missing, stop and
+  report `RESULT: FAILED`.
 
 ## How to work
 
 1. Read the declaration and the definitions it mentions. `lean_goal` on the `sorry` line shows
    the exact goal and hypotheses.
 2. Try automation first with `lean_multi_attempt` on that line:
-   `grind`, `simp`, `omega`, `aesop`, `simp_all`, `decide`, `exact?`. Most goals handed to you
-   close with one of these, or after one `unfold`/`intro`/`cases`/`induction` step.
+   - In `MercVerified/`: `["agrind", "grind", "scalar_tac", "simp_lists", "aesop", "decide"]`.
+   - In `MercLib/`: `["grind", "simp", "omega", "aesop", "simp_all", "decide", "exact?"]`.
+   Most goals handed to you close with one of these, or after one `unfold`/`intro`/`cases`/`induction` step.
+   After `step*` or `split_conjs`, immediately scaffold `· agrind` per sub-goal.
 3. If automation stalls, the missing piece is usually an unfolding or a lemma, not a cleverer
-   tactic. Unfold the definitions in the goal (`unfold f`, `simp only [f]`), and look for an
-   existing lemma with `lean_local_search` (this repository) before `lean_leansearch` or
-   `lean_loogle` (Mathlib and cslib). Check a name exists before using it.
+   tactic. Unfold the local definitions in the goal (`unfold f`, `simp only [f]`, never Aeneas
+   stdlib or `FunsExternal.lean` models), and look for an existing lemma with `lean_local_search`
+   (this repository) before `lean_leansearch` or `lean_loogle` (Mathlib and cslib). Check a name
+   exists before using it.
    If the hint names a source proof, follow its steps. Do not invent machinery to get around a
    missing fact: report the fact instead.
    If you suspect the goal is false, test a concrete instance with `lean_run_code` before you
    spend more effort on it.
 4. Edit the file, then run `lean_diagnostic_messages` on it. The proof is done only when the file
-   has no errors and the declaration no longer reports `declaration uses 'sorry'`.
+   has no errors, **no warnings** (no unused `simp` args, dead tactics, or unused variables), and
+   the declaration no longer reports `declaration uses 'sorry'`.
 5. Stop after the proof compiles. Do not tidy, rename or reformat anything else.
 
-The `prove` and `lean-conventions` skills describe the repository's proof idioms; load them if
-you need them. Files are Lean modules, so helper lemmas you add must be `private`.
+The `prove`, `lean-conventions`, and (for `MercVerified/`) `aeneas-proofs` skills describe the
+repository's proof idioms; load them if you need them. Files are Lean modules, so helper lemmas
+you add must be `private`.
 
 ## Final message
 

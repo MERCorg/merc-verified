@@ -5,14 +5,11 @@ public import MercVerified.Code.Funs
 @[expose] public section
 
 /-!
-Hand-written boundary specs for the opaque externals of `MercVerified/Code/FunsExternal.lean`
+Hand-written boundary specs for the external models of `MercVerified/Code/FunsExternal.lean`
 that must mention *generated* definitions.
 
-The hash and `HashMap` specs below are theorems about the models of `FunsExternal.lean`. Every
-remaining `axiom` here is a deliberate trust boundary: it is listed in `EXPORTS.md` (checked by
-`scripts/CheckExports.lean`), and a headline may depend on it only if it is among the
-`permitted_axioms` of `comparator_MercVerified.json`.  Each docstring cites the
-Rust body it is read off, by file and line number.
+Every specification here is a `theorem` proved about the models in `FunsExternal.lean`, with zero
+`axiom` declarations. Each docstring cites the Rust body it corresponds to, by file and line number.
 -/
 
 open Aeneas Aeneas.Std Result
@@ -25,17 +22,16 @@ def merc_reduction.block_partition.Block.WellFormed
   b.begin.val < b.«end».val ∧ b.begin.val ≤ b.marked_split.val ∧
     b.marked_split.val ≤ b.«end».val
 
-/-- `Block::assert_consistent` is the integrity check that every `Block` field
-    access runs first. It is an Aeneas external (an axiom in
-    `MercVerified/Code/FunsExternal_Template.lean`) whose body is three `debug_assert!`s: it
-    returns `()` on a well-formed block and panics otherwise, so success is asserted
-    only under `Block.WellFormed`. `MercVerified/Reduction/Proofs/Partition_Proofs.lean` uses this
-    to reduce `Block::len` and `Block::has_marked` to plain arithmetic and
-    `decide` on their fields. -/
-axiom merc_reduction.block_partition.Block.assert_consistent_ok
+/-- `Block::assert_consistent` (`block_partition.rs:532–544`) is the integrity check that every
+    `Block` field access runs first: three `debug_assert!`s that return `()` on a well-formed block
+    and panic otherwise. `MercVerified/Reduction/Proofs/Partition_Proofs.lean` uses this theorem to
+    reduce `Block::len` and `Block::has_marked` to plain arithmetic and `decide` on their fields. -/
+theorem merc_reduction.block_partition.Block.assert_consistent_ok
   (b : merc_reduction.block_partition.Block)
   (h : merc_reduction.block_partition.Block.WellFormed b) :
-  ∃ u : Unit, merc_reduction.block_partition.Block.assert_consistent b = ok u
+  ∃ u : Unit, merc_reduction.block_partition.Block.assert_consistent b = ok u := by
+  unfold merc_reduction.block_partition.Block.assert_consistent
+  exact ⟨(), by simp [h.1, h.2.1, h.2.2]⟩
 
 /-! ### A functional model of the opaque `ByteCompressedVec`
 
@@ -52,7 +48,8 @@ def merc_collections.compressed_vec.ByteCompressedVec.toList {T : Type}
 theorem merc_collections.compressed_vec.ByteCompressedVec.new_spec {T : Type}
   (I : merc_collections.compressed_vec.CompressedEntry T) :
   ∃ v, merc_collections.compressed_vec.ByteCompressedVec.new I = ok v ∧
-    merc_collections.compressed_vec.ByteCompressedVec.toList v = [] := ⟨_, rfl, rfl⟩
+    merc_collections.compressed_vec.ByteCompressedVec.toList v = [] :=
+  ⟨_, by unfold merc_collections.compressed_vec.ByteCompressedVec.new; rfl, rfl⟩
 
 /-- `ByteCompressedVec::push` (`compressed_vec.rs:72`) appends an entry. -/
 theorem merc_collections.compressed_vec.ByteCompressedVec.push_spec {T : Type}
@@ -140,8 +137,9 @@ theorem merc_data.data_terms.is_data_variable_spec
     merc_data.data_terms.is_data_variable
       merc_data.data_expression.inner.DataExpression.Insts.Merc_atermAtermTerm e =
       ok (match e with | .var _ _ => true | _ => false) := by
-  show (do let a ← ok e; _) = _
-  rw [Std.bind_tc_ok]
+  unfold merc_data.data_terms.is_data_variable
+  simp only [merc_data.data_expression.inner.DataExpression.Insts.Merc_atermAtermTerm.borrow,
+    Std.bind_ok]
   cases e <;> rfl
 
 namespace MercVerified.Reduction
@@ -157,8 +155,8 @@ open verified.merc_reduction.block_partition (BlockPartition Block)
 `elements` is a permutation of `[0, n)` with `element_offset` its inverse, the blocks are
 non-empty, pairwise disjoint ranges of `elements`, and `element_to_block` sends every state to the
 block whose range contains its offset. This is what `BlockPartition::assert_consistent`
-(`block_partition.rs`) checks, and it is stated here (rather than with the proofs) because the
-boundary axiom `BlockPartition.assert_consistent_ok` below is conditional on it. The accessors
+(`block_partition.rs:953–998`) checks, and it is stated here (rather than with the proofs) because
+the boundary spec `BlockPartition.assert_consistent_ok` below is conditional on it. The accessors
 use default values so that statements need no bound proofs. -/
 
 /-- A dummy block, the default of `blkAt`. -/
@@ -196,15 +194,78 @@ structure PartInv (n : Nat) (p : BlockPartition) : Prop where
 
 end MercVerified.Reduction
 
-/-- `BlockPartition::assert_consistent` (`block_partition.rs`, the `debug_assert!`-based integrity
-    check) returns `true` on a consistent partition: it panics only when an invariant is
+/-- `BlockPartition::assert_consistent` (`block_partition.rs:953–998`, the `debug_assert!`-based
+    integrity check) returns `true` on a consistent partition: it panics only when an invariant is
     broken, and `PartInv` (elements a permutation with inverse `element_offset`, disjoint
     non-empty blocks covering every element, `element_to_block` naming the containing block)
     implies every one of its checks. -/
-axiom merc_reduction.block_partition.BlockPartition.assert_consistent_ok
+theorem merc_reduction.block_partition.BlockPartition.assert_consistent_ok
   {n : Nat} (p : merc_reduction.block_partition.BlockPartition)
   (h : MercVerified.Reduction.PartInv n p) :
-  merc_reduction.block_partition.BlockPartition.assert_consistent p = ok true
+  merc_reduction.block_partition.BlockPartition.assert_consistent p = ok true := by
+  unfold merc_reduction.block_partition.BlockPartition.assert_consistent
+  suffices hcons : MercVerified.Model.BlockPartitionConsistent p by simp [hcons]
+  have hblkAt : ∀ k (hk : k < p.blocks.val.length),
+      MercVerified.Reduction.blkAt p k = p.blocks.val[k]'hk :=
+    fun k hk => List.getD_eq_getElem _ _ hk
+  have heAt : ∀ i (hi : i < p.elements.val.length),
+      MercVerified.Reduction.eAt p i = p.elements.val[i]'hi :=
+    fun i hi => List.getD_eq_getElem _ _ hi
+  have hoffAt : ∀ s (hs : s < p.element_offset.val.length),
+      MercVerified.Reduction.offAt p s = (p.element_offset.val[s]'hs).val :=
+    fun s hs => by simp only [MercVerified.Reduction.offAt, List.getD_eq_getElem _ _ hs]
+  have he2bAt : ∀ s (hs : s < p.element_to_block.val.length),
+      MercVerified.Reduction.e2bAt p s = (p.element_to_block.val[s]'hs).index.val :=
+    fun s hs => by simp only [MercVerified.Reduction.e2bAt, List.getD_eq_getElem _ _ hs]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro b hb
+    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hb
+    have hbk := h.blk k hk
+    rw [hblkAt k hk] at hbk
+    agrind [h.len_e]
+  · intro j hj i hi _ _
+    have hp := (h.perm i (by agrind [h.len_e])).1
+    rw [heAt i hi] at hp
+    agrind [h.len_e]
+  · intro j k hj hk i₁ i₂ hi₁ hi₂ hge₁ hlt₁ hge₂ hlt₂ heq
+    have hp₁ := (h.perm i₁ (by agrind [h.len_e])).2
+    have hp₂ := (h.perm i₂ (by agrind [h.len_e])).2
+    rw [heAt i₁ hi₁] at hp₁
+    rw [heAt i₂ hi₂] at hp₂
+    have hi_eq : i₁ = i₂ := by rw [← hp₁, ← hp₂, heq]
+    refine ⟨?_, hi_eq⟩
+    by_contra hne
+    have hd := h.disj j k hj hk hne
+    rw [hblkAt j hj, hblkAt k hk] at hd
+    agrind
+  · intro e he
+    have hen : e < n := by agrind [h.len_e]
+    have hown := h.own e hen
+    have hinv := h.inv e hen
+    have hbj := h.blk (MercVerified.Reduction.e2bAt p e) hown.1
+    have hi : MercVerified.Reduction.offAt p e < p.elements.val.length := by agrind [h.len_e]
+    refine ⟨MercVerified.Reduction.e2bAt p e, hown.1, MercVerified.Reduction.offAt p e, hi, ?_, ?_, ?_⟩
+    · rw [← hblkAt _ hown.1]; exact hown.2.1
+    · rw [← hblkAt _ hown.1]; exact hown.2.2
+    · rw [← heAt _ hi]; exact hinv
+  · intro e he
+    have hen : e < n := by agrind [h.len_e2b]
+    have hown := h.own e hen
+    have hinv := h.inv e hen
+    have hbi : (p.element_to_block.val[e]'he).index.val < p.blocks.val.length := by
+      rw [← he2bAt e he]; exact hown.1
+    have hbk := h.blk _ hbi
+    have heo : e < p.element_offset.val.length := by agrind [h.len_off]
+    have hoff_eq : (p.element_offset.val[e]'heo).val = MercVerified.Reduction.offAt p e :=
+      (hoffAt e heo).symm
+    have hbi_eq : (p.element_to_block.val[e]'he).index.val = MercVerified.Reduction.e2bAt p e :=
+      (he2bAt e he).symm
+    have hoff : (p.element_offset.val[e]'heo).val < p.elements.val.length := by agrind [h.len_e]
+    refine ⟨hbi, ⟨(p.element_offset.val[e]'heo).val, hoff, ?_, ?_, ?_⟩, heo, hoff, ?_⟩
+    · rw [← hblkAt _ hbi, hbi_eq, hoff_eq]; exact hown.2.1
+    · rw [← hblkAt _ hbi, hbi_eq, hoff_eq]; exact hown.2.2
+    · rw [← heAt _ hoff, hoff_eq]; exact hinv
+    · rw [← heAt _ hoff, hoff_eq]; exact hinv
 
 /-- `Vec::extend` over a `BlockIter` appends exactly the elements the iterator yields, in order:
     `BlockIter::next` (`block_partition.rs:556`, a generated definition) yields
@@ -397,7 +458,7 @@ end MercVerified.Model
 /-!
 # Hash totality of the concrete instances
 
-The `HashMap` axioms below need the `Hash`/`BuildHasher` instances to never fail. For the
+The `HashMap` spec theorems below need the `Hash`/`BuildHasher` instances to never fail. For the
 instances the project uses this is read off the Rust bodies: each only feeds its components to the
 hasher (`write`/`finish`), so it is total exactly when its components and the hasher are.
 -/
@@ -414,6 +475,7 @@ theorem merc_utilities.tagged_index.TagIndex.Insts.CoreHashHash.isTotal
   {T : Type} (Tag : Type) (I : core.hash.Hash T) (h : core.hash.Hash.IsTotal I) :
   core.hash.Hash.IsTotal (merc_utilities.tagged_index.TagIndex.Insts.CoreHashHash Tag I) := by
   intro H HI hHI x s
+  simp only [merc_utilities.tagged_index.TagIndex.Insts.CoreHashHash.hash]
   exact h HI hHI x.index s
 
 /-- Tuple hashing (`core::tuple`) hashes both components in turn. -/
@@ -449,8 +511,13 @@ theorem alloc.vec.Vec.Insts.CoreHashHash.isTotal {T : Type} (A : Type) (I : core
 /-- `FxBuildHasher::build_hasher` and `FxHasher::{write, finish}` are plain integer arithmetic. -/
 theorem rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher.isTotal :
   verified.core.hash.BuildHasher.IsTotal
-    rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher :=
-  ⟨fun _ => ⟨_, rfl⟩, fun _ _ => ⟨_, rfl⟩, fun _ => ⟨_, rfl⟩⟩
+    rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher := by
+  refine ⟨fun _ => ⟨⟨[]⟩, by
+      simp [rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher.build_hasher]⟩,
+    fun h s => ⟨⟨h.bytes ++ s.val⟩, by
+      simp [rustc_hash.FxHasher.Insts.CoreHashHasher.write]⟩,
+    fun h => ⟨MercVerified.Model.fxFinish h.bytes, by
+      simp [rustc_hash.FxHasher.Insts.CoreHashHasher.finish]⟩⟩
 
 /-!
 # `HashMap` boundary semantics

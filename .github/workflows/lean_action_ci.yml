@@ -35,6 +35,14 @@ jobs:
       working-directory: lean
       run: lake env lean --run ../scripts/CheckExports.lean
 
+    - name: Check External models against templates
+      working-directory: lean
+      run: lake env lean --run ../scripts/CheckExternal.lean
+
     - name: Run the MercLib tests (MercLibTest)
       working-directory: lean
       run: lake test
+
+    - name: Build the MercVerified statement tests (MercVerifiedTest)
+      working-directory: lean
+      run: lake build MercVerifiedTest

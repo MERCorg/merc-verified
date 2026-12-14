@@ -10,10 +10,6 @@
   "permitted_axioms": [
     "propext",
     "Classical.choice",
-    "Quot.sound",
-    "merc_reduction.block_partition.Block.assert_consistent",
-    "merc_reduction.block_partition.Block.assert_consistent_ok",
-    "merc_reduction.block_partition.BlockPartition.assert_consistent",
-    "merc_reduction.block_partition.BlockPartition.assert_consistent_ok"
+    "Quot.sound"
   ]
 }

@@ -16,11 +16,10 @@ set_option maxHeartbeats 1000000
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
 
-/-! # External types: models and remaining axioms
+/-! # External types: models
 
-The types that Aeneas leaves opaque (`TypesExternal_Template.lean`, generated) are declared here:
-as models where plan `2026-12-12-external-models-as-defs.md` of the merc workspace has reached
-them, otherwise still as `axiom`s. -/
+The types that Aeneas leaves opaque (`TypesExternal_Template.lean`, generated) are declared here
+as models following the Rust source they cite. -/
 
 namespace MercVerified.Model
 
@@ -207,7 +206,7 @@ abbrev merc_aterm.aterm.ATermRef : Type := merc_data.data_expression.inner.DataE
     Source: '3rd-party/merc/crates/core/collections/src/compressed_vec.rs', lines 30:0-30:31
     Name pattern: [merc_collections::compressed_vec::ByteCompressedVec]
     Visibility: public
-    Model: the list of entries (`compressed_vec.rs:24`). The byte encoding through `CompressedEntry` is not modelled: the model assumes `from_bytes` recovers what `to_bytes` wrote, which holds for merc's instances (`usize`, `TagIndex`) but is not proved. -/
+    Model: the list of entries (`compressed_vec.rs:30`). The byte encoding through `CompressedEntry` is not modelled: the model assumes `from_bytes` recovers what `to_bytes` wrote, which holds for merc's instances (`usize`, `TagIndex`) but is not proved. -/
 @[rust_type "merc_collections::compressed_vec::ByteCompressedVec"]
 structure merc_collections.compressed_vec.ByteCompressedVec (T : Type) : Type where
   /-- The entries, in order. merc stores them as bytes (`data`, `bytes_per_entry`); the encoding is
@@ -218,10 +217,11 @@ structure merc_collections.compressed_vec.ByteCompressedVec (T : Type) : Type wh
     Source: '3rd-party/merc/crates/core/io/src/progress.rs', lines 9:0-9:26
     Name pattern: [merc_io::progress::TimeProgress]
     Visibility: public
-    Model: a stateless ticker (`progress.rs`); printing is not modelled. -/
+    Model: a stateless ticker (`progress.rs:9`); the stored progress callback is not modelled. -/
 @[rust_type "merc_io::progress::TimeProgress"]
 structure merc_io.progress.TimeProgress (T : Type) : Type where
-  /-- No state: the ticker only decides when to print to stderr, which is not modelled. -/
+  /-- No state: the ticker only decides when to invoke its stored callback (e.g. logging progress),
+  which is not modelled. -/
   mk ::
 
 /-- [merc_utilities::timing::Timing]
@@ -238,11 +238,15 @@ structure merc_utilities.timing.Timing : Type where
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustc-hash-2.1.2/src/lib.rs', lines 63:0-63:19
     Name pattern: [rustc_hash::FxHasher]
     Visibility: public
-    Model: the bytes written (`rustc-hash` 2.1.2 `lib.rs:63`, a `usize` state). -/
+    Model: flattened bytes written (`rustc-hash` 2.1.2 `lib.rs:63`, a `usize` state). In Rust,
+    `FxHasher::write` hashes each written slice separately (mixing slice boundaries/lengths), so
+    the real state depends on slice boundaries too; this model only records the concatenated bytes
+    and leaves `finish` unspecified (exposing only totality). -/
 @[rust_type "rustc_hash::FxHasher"]
 structure rustc_hash.FxHasher : Type where
-  /-- The bytes written so far. The state of an `FxHasher` is a function of them; the model does
-  not compute it. -/
+  /-- The concatenated bytes written so far. The actual `FxHasher` state also depends on slice
+  boundaries (`write` hashes each slice with its length); this model does not compute the hash and
+  only exposes totality of `write`/`finish`. -/
   bytes : List Std.U8
 
 /-- [smallvec::SmallVec]

@@ -126,7 +126,8 @@ example : toPat lam = .omega ∧
   rfl
 
 /-- merc's `data_function_symbol` panics on a binder. -/
-example : merc_data.data_expression.inner.DataExpression.data_function_symbol lam = fail .panic :=
+example : merc_data.data_expression.inner.DataExpression.data_function_symbol lam = fail .panic := by
+  rw [merc_data.data_expression.inner.DataExpression.data_function_symbol_spec]
   rfl
 
 /-- So no reading of merc's expressions as patterns satisfies both former `TermModel` fields on a
@@ -149,6 +150,7 @@ example (P : DataExpression → Pat DataFunctionSymbol)
   | omega => exact h2 hP
   | app g args =>
     obtain ⟨r, hr⟩ := head lam g args hP
-    exact absurd hr (by simp [merc_data.data_expression.inner.DataExpression.data_function_symbol, lam])
+    rw [merc_data.data_expression.inner.DataExpression.data_function_symbol_spec] at hr
+    exact absurd hr (by simp [lam])
 
 end MercVerifiedTest.SetAutomatonStep

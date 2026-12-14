@@ -1425,6 +1425,7 @@ from the Rust sources checks their contents.
 ## `MercVerified.Code.FunsExternal`
 
 * def `ArrayT4.Insts.SmallvecArray.size`
+* def `MercVerified.Model.BlockPartitionConsistent`
 * def `MercVerified.Model.StrictWeakOn`
 * def `MercVerified.Model.boolCmp`
 * axiom `MercVerified.Model.boolCmp_transCmp`
@@ -1525,6 +1526,7 @@ from the Rust sources checks their contents.
 * axiom `merc_data.data_expression.inner.DataExpression.cmp_spec`
 * def `merc_data.data_expression.inner.DataExpression.data_function_symbol`
 * axiom `merc_data.data_expression.inner.DataExpression.data_function_symbol_app`
+* axiom `merc_data.data_expression.inner.DataExpression.data_function_symbol_spec`
 * axiom `merc_data.data_expression.inner.DataExpression.data_function_symbol_sym`
 * axiom `merc_data.data_expression.inner.DataExpression.eq_spec`
 * def `merc_data.data_expression.inner.DataFunctionSymbol.copy`
@@ -1534,8 +1536,8 @@ from the Rust sources checks their contents.
 * def `merc_data.data_terms.is_data_variable`
 * def `merc_io.progress.TimeProgress.print`
 * axiom `merc_io.progress.TimeProgress.print_spec`
-* axiom `merc_reduction.block_partition.Block.assert_consistent`
-* axiom `merc_reduction.block_partition.BlockPartition.assert_consistent`
+* def `merc_reduction.block_partition.Block.assert_consistent`
+* def `merc_reduction.block_partition.BlockPartition.assert_consistent`
 * def `merc_reduction.signature_refinement.new_worklist_progress`
 * axiom `merc_reduction.signature_refinement.new_worklist_progress_spec`
 * def `merc_sabre.rewrite_specification.Rule.Insts.CoreCloneClone.clone`
@@ -1555,6 +1557,7 @@ from the Rust sources checks their contents.
 * axiom `merc_utilities.timing.Timing.measure_spec`
 * def `rustc_hash.FxBuildHasher.Insts.CoreDefaultDefault.default`
 * def `rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher.build_hasher`
+* axiom `rustc_hash.FxBuildHasher.default_spec`
 * def `rustc_hash.FxHasher.Insts.CoreHashHasher.finish`
 * def `rustc_hash.FxHasher.Insts.CoreHashHasher.write`
 * def `smallvec.SmallVec.Insts.CoreCloneClone.clone`

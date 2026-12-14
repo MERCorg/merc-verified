@@ -45,10 +45,16 @@ ROOT = HERE.parent.parent
 LEAN = ROOT / "lean"  # the Lake package: `lake` runs here
 WORK = LEAN / ".lake" / "delegate"
 
-# Tokens a delegated proof may not introduce.
+# Tokens a delegated proof may not introduce anywhere.
 BANNED = re.compile(
-    r"\b(sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|reduceBool|ofReduceBool)\b"
-    r"|set_option\s+debug\."
+    r"\b(sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|reduceBool|ofReduceBool|all_goals)\b"
+    r"|set_option\s+(?:debug\.|maxRecDepth\b)"
+)
+# Additional tokens banned in Aeneas proofs under `MercVerified/` (see the `aeneas-proofs` skill).
+BANNED_MERCVERIFIED = re.compile(
+    r"\b(omega|linarith|nlinarith|partial_fixpoint_induct)\b"
+    r"|(?<!\w)congr\b"
+    r"|step\*\s*<;>"
 )
 # What may precede `sorry` on a removed line without it being part of a statement.
 PROOF_PREFIX = re.compile(r"^(\s|by\b|:=|·|\.|<;>|\||=>|exact\b|;|\(|\))*$")
@@ -217,7 +223,8 @@ def main() -> int:
         if sorry_count(after) >= sorry_count(before):
             problems.append(f"`sorry` count did not go down ({sorry_count(before)} -> {sorry_count(after)})")
         added = [l[1:] for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++")]
-        banned = [l.strip() for l in added if BANNED.search(l)]
+        is_merc_verified = lean_rel.parts[:1] == ("MercVerified",)
+        banned = [l.strip() for l in added if BANNED.search(l) or (is_merc_verified and BANNED_MERCVERIFIED.search(l))]
         if banned:
             problems.append("added lines use a banned construct: " + " | ".join(banned[:5]))
         removed = suspicious_removals(before.splitlines(), after.splitlines())

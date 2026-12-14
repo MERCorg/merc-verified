@@ -20,15 +20,14 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open verified
 
-/-! # External functions: models and remaining axioms
+/-! # External functions: models
 
 The functions that Aeneas leaves opaque (`FunsExternal_Template.lean`, generated) are declared
-here. Following plan `2026-12-12-external-models-as-defs.md` of the merc workspace, they become
-*models*: definitions that follow the Rust source they cite. The declarations still marked `axiom`
-are not modelled yet. A model is part of the trusted statement: it is reviewed against its Rust
-source (`spec-review` skill, item 8), and proofs use only the theorems stated about it, never its
-definition. Where Rust leaves a result unspecified, the model does not fix it either (the sorts
-return *some* sorted permutation). A Rust panic is `fail .panic`; allocation failure is excluded. -/
+here as *models*: definitions that follow the Rust source they cite. A model is part of the
+trusted statement: it is reviewed against its Rust source (`spec-review` skill, item 8), and
+proofs use only the theorems stated about it, never its definition. Where Rust leaves a result
+unspecified, the model does not fix it either (the sorts return *some* sorted permutation). A
+Rust panic is `fail .panic`; allocation failure is excluded. -/
 
 namespace MercVerified.Model
 
@@ -272,6 +271,48 @@ platform). -/
 def usizeFromBytes (bytes : List Std.U8) : Std.Usize :=
   ⟨(BitVec.fromLEBytes ((List.range 8).map fun i =>
     if i < System.Platform.numBits / 8 then (bytes.getD i 0#u8).bv else 0)).setWidth _⟩
+
+/-- Exact consistency predicate checked by `BlockPartition::assert_consistent`
+(`3rd-party/merc/crates/transition_systems/reduction/src/block_partition.rs`, lines 953–998)
+in debug builds, including every `debug_assert!` and slice/vector bounds panic:
+1. Every block `b` in `p.blocks` has `b.begin < b.end`, `b.begin ≤ b.marked_split`,
+   `b.marked_split ≤ b.end`, and `b.end ≤ p.elements.len`.
+2. Every element `p.elements[i]` visited across all blocks has `index < p.elements.len`, and no
+   two distinct visits `(j, i₁)` and `(k, i₂)` yield the same `index` (`!marked[element]`).
+3. Every `e < p.elements.len` is visited in some block (`!marked.contains(&false)`).
+4. For every `e < p.element_to_block.len`, `bi := p.element_to_block[e].index < p.blocks.len`,
+   some position `i ∈ [p.blocks[bi].begin, p.blocks[bi].end)` has `p.elements[i].index = e`,
+   `e < p.element_offset.len`, and `off := p.element_offset[e] < p.elements.len` has
+   `p.elements[off].index = e`. -/
+def BlockPartitionConsistent (p : merc_reduction.block_partition.BlockPartition) : Prop :=
+  (∀ b ∈ p.blocks.val,
+    b.begin.val < b.«end».val ∧
+    b.begin.val ≤ b.marked_split.val ∧
+    b.marked_split.val ≤ b.«end».val ∧
+    b.«end».val ≤ p.elements.val.length) ∧
+  (∀ j (hj : j < p.blocks.val.length) i (hi : i < p.elements.val.length),
+    (p.blocks.val[j]'hj).begin.val ≤ i → i < (p.blocks.val[j]'hj).«end».val →
+    (p.elements.val[i]'hi).index.val < p.elements.val.length) ∧
+  (∀ j k (hj : j < p.blocks.val.length) (hk : k < p.blocks.val.length)
+    i₁ i₂ (hi₁ : i₁ < p.elements.val.length) (hi₂ : i₂ < p.elements.val.length),
+    (p.blocks.val[j]'hj).begin.val ≤ i₁ → i₁ < (p.blocks.val[j]'hj).«end».val →
+    (p.blocks.val[k]'hk).begin.val ≤ i₂ → i₂ < (p.blocks.val[k]'hk).«end».val →
+    (p.elements.val[i₁]'hi₁).index.val = (p.elements.val[i₂]'hi₂).index.val →
+    j = k ∧ i₁ = i₂) ∧
+  (∀ e < p.elements.val.length,
+    ∃ j, ∃ (hj : j < p.blocks.val.length),
+      ∃ i, ∃ (hi : i < p.elements.val.length),
+        (p.blocks.val[j]'hj).begin.val ≤ i ∧ i < (p.blocks.val[j]'hj).«end».val ∧
+        (p.elements.val[i]'hi).index.val = e) ∧
+  (∀ e (he : e < p.element_to_block.val.length),
+    ∃ (hbi : (p.element_to_block.val[e]'he).index.val < p.blocks.val.length),
+      (∃ i, ∃ (hi : i < p.elements.val.length),
+        (p.blocks.val[(p.element_to_block.val[e]'he).index.val]'hbi).begin.val ≤ i ∧
+        i < (p.blocks.val[(p.element_to_block.val[e]'he).index.val]'hbi).«end».val ∧
+        (p.elements.val[i]'hi).index.val = e) ∧
+      ∃ (heo : e < p.element_offset.val.length),
+        ∃ (hoff : (p.element_offset.val[e]'heo).val < p.elements.val.length),
+          (p.elements.val[(p.element_offset.val[e]'heo).val]'hoff).index.val = e)
 
 end MercVerified.Model
 
@@ -592,7 +633,7 @@ def alloc.vec.Vec.Insts.CoreDefaultDefault.default
     Source: '3rd-party/merc/crates/core/collections/src/compressed_vec.rs', lines 37:4-37:40
     Name pattern: [merc_collections::compressed_vec::{merc_collections::compressed_vec::ByteCompressedVec<@T>}::new]
     Visibility: public
-    Model: no entries (`compressed_vec.rs:33`). -/
+    Model: no entries (`compressed_vec.rs:37`). -/
 @[rust_fun
   "merc_collections::compressed_vec::{merc_collections::compressed_vec::ByteCompressedVec<@T>}::new"]
 def merc_collections.compressed_vec.ByteCompressedVec.new
@@ -603,7 +644,7 @@ def merc_collections.compressed_vec.ByteCompressedVec.new
     Source: '3rd-party/merc/crates/core/collections/src/compressed_vec.rs', lines 72:4-72:36
     Name pattern: [merc_collections::compressed_vec::{merc_collections::compressed_vec::ByteCompressedVec<@T>}::push]
     Visibility: public
-    Model: appends (`compressed_vec.rs:61`); the re-encoding of all entries when `bytes_required` grows is not modelled. Failure only beyond `usize::MAX` entries (merc overflows its byte vector earlier). -/
+    Model: appends (`compressed_vec.rs:72`); the re-encoding of all entries when `bytes_required` grows is not modelled. Failure only beyond `usize::MAX` entries (merc overflows its byte vector earlier). -/
 @[rust_fun
   "merc_collections::compressed_vec::{merc_collections::compressed_vec::ByteCompressedVec<@T>}::push"]
 def merc_collections.compressed_vec.ByteCompressedVec.push
@@ -616,7 +657,7 @@ def merc_collections.compressed_vec.ByteCompressedVec.push
     Source: '3rd-party/merc/crates/core/collections/src/compressed_vec.rs', lines 98:4-98:42
     Name pattern: [merc_collections::compressed_vec::{merc_collections::compressed_vec::ByteCompressedVec<@T>}::index]
     Visibility: public
-    Model: the entry at `i`; out of bounds panics (`compressed_vec.rs:80`, the slice `data[start..end]`). -/
+    Model: the entry at `i`; out of bounds panics (`compressed_vec.rs:98`, per the documented `# Panics` contract; note that on an empty vector `bytes_per_entry == 0` so Rust currently returns `0` instead of panicking — this model is strictly conservative). -/
 @[rust_fun
   "merc_collections::compressed_vec::{merc_collections::compressed_vec::ByteCompressedVec<@T>}::index"]
 def merc_collections.compressed_vec.ByteCompressedVec.index
@@ -628,7 +669,7 @@ def merc_collections.compressed_vec.ByteCompressedVec.index
     Source: '3rd-party/merc/crates/core/collections/src/compressed_vec.rs', lines 118:4-118:30
     Name pattern: [merc_collections::compressed_vec::{merc_collections::compressed_vec::ByteCompressedVec<@T>}::len]
     Visibility: public
-    Model: the number of entries (`compressed_vec.rs:94`). -/
+    Model: the number of entries (`compressed_vec.rs:118`). -/
 @[rust_fun
   "merc_collections::compressed_vec::{merc_collections::compressed_vec::ByteCompressedVec<@T>}::len"]
 def merc_collections.compressed_vec.ByteCompressedVec.len
@@ -825,26 +866,39 @@ def merc_data.data_terms.is_data_variable
     Source: '3rd-party/merc/crates/core/io/src/progress.rs', lines 38:4-38:34
     Name pattern: [merc_io::progress::{merc_io::progress::TimeProgress<@T>}::print]
     Visibility: public
-    Model: `()`; the tick line it may write to stderr is not modelled (`progress.rs:38`). -/
+    Model: `()`; the stored progress callback that it may invoke (e.g. `log::info!`) is not modelled (`progress.rs:38`). -/
 @[rust_fun "merc_io::progress::{merc_io::progress::TimeProgress<@T>}::print"]
 def merc_io.progress.TimeProgress.print
   {T : Type} (_p : merc_io.progress.TimeProgress T) (_t : T) : Result Unit := ok ()
 
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::Block}::assert_consistent]:
-    Source: '3rd-party/merc/crates/transition_systems/reduction/src/block_partition.rs', lines 532:4-532:31
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::Block}::assert_consistent] -/
+    Source: '3rd-party/merc/crates/transition_systems/reduction/src/block_partition.rs', lines 532:4-544:5
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::Block}::assert_consistent]
+    Model: the three `debug_assert!` checks of `Block::assert_consistent` (debug build):
+    `begin < end`, `begin ≤ marked_split`, and `marked_split ≤ end`. Panics if any fails. -/
 @[rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::Block}::assert_consistent"]
-axiom merc_reduction.block_partition.Block.assert_consistent
-  : merc_reduction.block_partition.Block → Result Unit
+def merc_reduction.block_partition.Block.assert_consistent
+    (self : merc_reduction.block_partition.Block) : Result Unit :=
+  if self.begin.val < self.«end».val ∧
+     self.begin.val ≤ self.marked_split.val ∧
+     self.marked_split.val ≤ self.«end».val then
+    ok ()
+  else
+    fail .panic
 
+open Classical in
 /-- [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::assert_consistent]:
-    Source: '3rd-party/merc/crates/transition_systems/reduction/src/block_partition.rs', lines 953:4-953:39
-    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::assert_consistent] -/
+    Source: '3rd-party/merc/crates/transition_systems/reduction/src/block_partition.rs', lines 953:4-998:5
+    Name pattern: [merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::assert_consistent]
+    Model: the `debug_assert!` and slice/vector bounds checks of
+    `BlockPartition::assert_consistent` (debug build), returning `ok true` iff
+    `MercVerified.Model.BlockPartitionConsistent self` holds and `fail .panic` otherwise. -/
 @[rust_fun
   "merc_reduction::block_partition::{merc_reduction::block_partition::BlockPartition}::assert_consistent"]
-axiom merc_reduction.block_partition.BlockPartition.assert_consistent
-  : merc_reduction.block_partition.BlockPartition → Result Bool
+noncomputable def merc_reduction.block_partition.BlockPartition.assert_consistent
+    (self : merc_reduction.block_partition.BlockPartition) : Result Bool :=
+  if MercVerified.Model.BlockPartitionConsistent self then ok true else fail .panic
 
 /-- [merc_utilities::timing::{merc_utilities::timing::Timing}::measure]:
     Source: '3rd-party/merc/crates/core/utilities/src/timing.rs', lines 38:4-40:25
@@ -1163,13 +1217,14 @@ theorem alloc.vec.Vec.pop_cons_spec
   exact ⟨_, rfl, by simp [h]⟩
 
 /-- `new_worklist_progress` never fails (it only allocates the progress-ticker
-    used to log `(iteration, num_blocks)` pairs to stderr). -/
+    used to log `(iteration, num_blocks)` pairs via `log::info!`). -/
 theorem merc_reduction.signature_refinement.new_worklist_progress_spec :
   ∃ progress : merc_io.progress.TimeProgress (Std.Usize × Std.Usize),
     merc_reduction.signature_refinement.new_worklist_progress = ok progress := ⟨_, rfl⟩
 
-/-- `TimeProgress::print` only writes a tick line to stderr. It never fails, apart from the
-    stderr write panicking, which is excluded (like allocation failure). -/
+/-- `TimeProgress::print` only invokes its stored progress callback (e.g. `log::info!` in
+    `new_worklist_progress`). It never fails, assuming the callback does not panic (excluded like
+    I/O and allocation failure). -/
 theorem merc_io.progress.TimeProgress.print_spec
   {T : Type} (p : merc_io.progress.TimeProgress T) (t : T) :
   merc_io.progress.TimeProgress.print p t = ok () := rfl
@@ -1582,6 +1637,16 @@ theorem merc_data.data_expression.inner.DataFunctionSymbolRef.eq_spec
     merc_data.data_expression.inner.DataFunctionSymbolRef.Insts.CoreCmpPartialEqDataFunctionSymbolRef.eq
       r r' = ok (decide (r = r')) := rfl
 
+/-- `data_function_symbol` returns `ok f` on `.sym f` and `.app (.sym f) args`, and panics
+    on all other `DataExpression` forms (variables, binders, applications with non-symbol head). -/
+theorem merc_data.data_expression.inner.DataExpression.data_function_symbol_spec
+    (e : merc_data.data_expression.inner.DataExpression) :
+    merc_data.data_expression.inner.DataExpression.data_function_symbol e =
+      match e with
+      | .app (.sym f) _ => ok f
+      | .sym f => ok f
+      | _ => fail .panic := rfl
+
 /-- `data_function_symbol` of a function symbol, or of an application of one, is that symbol. -/
 theorem merc_data.data_expression.inner.DataExpression.data_function_symbol_sym
     (f : merc_data.data_expression.inner.DataFunctionSymbol) :
@@ -1617,3 +1682,99 @@ theorem merc_sabre.rewrite_specification.Rule.eq_spec (a b : merc_sabre.rewrite_
 theorem merc_sabre.rewrite_specification.Rule.cmp_spec (a b : merc_sabre.rewrite_specification.Rule) :
     merc_sabre.rewrite_specification.Rule.Insts.CoreCmpOrd.cmp a b =
       ok (MercVerified.Model.ruleCmp a b) := rfl
+
+/-- `FxBuildHasher::default` always succeeds (`lib.rs:344`). -/
+theorem rustc_hash.FxBuildHasher.default_spec :
+    ∃ s, rustc_hash.FxBuildHasher.Insts.CoreDefaultDefault.default = ok s :=
+  ⟨(), rfl⟩
+
+/-! ### Irreducibility of External models
+
+All External function models and non-structural model helpers are marked `@[irreducible]` after
+their spec theorems so downstream `Proofs/` and `MercVerifiedTest/` files cannot silently unfold
+them (they must go through spec theorems in `FunsExternal.lean` or `FunsExternalSpecs.lean`). -/
+
+attribute [irreducible]
+  Usize.Insts.CoreHashHash.hash
+  Pair.Insts.CoreHashHash.hash
+  core.slice.Slice.sort_unstable
+  core.slice.Slice.sort_unstable_by
+  core.slice.Slice.sort_unstable_by_key
+  Pair.Insts.CoreCmpPartialEqPair.ne
+  Pair.Insts.CoreCmpPartialEqPair.eq
+  Pair.Insts.CoreCmpPartialOrdPair.partial_cmp
+  Pair.Insts.CoreCmpOrd.cmp
+  std.collections.hash.map.HashMap.get_key_value
+  std.collections.hash.map.HashMap.insert
+  std.collections.hash.map.HashMapKVSGlobal.Insts.CoreDefaultDefault.default
+  std.collections.hash.set.HashSet.clear
+  std.collections.hash.set.HashSet.contains
+  std.collections.hash.set.HashSet.insert
+  alloc.vec.Vec.pop
+  alloc.vec.Vec.clear
+  alloc.vec.Vec.resize_with
+  alloc.vec.Vec.dedup
+  alloc.vec.Vec.Insts.CoreHashHash.hash
+  alloc.vec.Vec.Insts.CoreIterTraitsCollectExtend.extend
+  alloc.vec.Vec.Insts.CoreCmpOrd.cmp
+  alloc.vec.Vec.Insts.CoreDefaultDefault.default
+  merc_collections.compressed_vec.ByteCompressedVec.new
+  merc_collections.compressed_vec.ByteCompressedVec.push
+  merc_collections.compressed_vec.ByteCompressedVec.index
+  merc_collections.compressed_vec.ByteCompressedVec.len
+  Usize.Insts.Merc_collectionsCompressed_vecCompressedEntry.bytes_required
+  Usize.Insts.Merc_collectionsCompressed_vecCompressedEntry.from_bytes
+  Usize.Insts.Merc_collectionsCompressed_vecCompressedEntry.to_bytes
+  merc_utilities.tagged_index.TagIndex.Insts.Merc_collectionsCompressed_vecCompressedEntry.from_bytes
+  merc_utilities.tagged_index.TagIndex.Insts.Merc_collectionsCompressed_vecCompressedEntry.bytes_required
+  merc_utilities.tagged_index.TagIndex.Insts.Merc_collectionsCompressed_vecCompressedEntry.to_bytes
+  merc_data.data_expression.inner.DataFunctionSymbol.copy
+  merc_data.data_expression.inner.DataExpression.Insts.CoreCloneClone.clone
+  merc_data.data_expression.inner.DataExpression.Insts.CoreCmpOrd.cmp
+  merc_data.data_expression.inner.DataExpression.Insts.CoreCmpPartialEqDataExpression.eq
+  merc_data.data_expression.inner.DataFunctionSymbolRef.Insts.CoreCmpPartialEqDataFunctionSymbolRef.eq
+  merc_data.data_expression.inner.DataExpression.Insts.Merc_atermAtermTerm.shared
+  merc_data.data_expression.inner.DataExpression.Insts.Merc_atermAtermTerm.borrow
+  merc_data.data_expression.inner.DataExpression.data_function_symbol
+  merc_data.data_terms.is_data_variable
+  merc_io.progress.TimeProgress.print
+  merc_reduction.block_partition.Block.assert_consistent
+  merc_reduction.block_partition.BlockPartition.assert_consistent
+  merc_utilities.timing.Timing.measure
+  rustc_hash.FxBuildHasher.Insts.CoreDefaultDefault.default
+  rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher.build_hasher
+  rustc_hash.FxHasher.Insts.CoreHashHasher.finish
+  rustc_hash.FxHasher.Insts.CoreHashHasher.write
+  merc_utilities.tagged_index.TagIndex.Insts.CoreHashHash.hash
+  merc_reduction.signature_refinement.new_worklist_progress
+  merc_sabre.rewrite_specification.Rule.Insts.CoreCloneClone.clone
+  merc_sabre.rewrite_specification.Rule.Insts.CoreCmpPartialEqRule.eq
+  merc_sabre.rewrite_specification.Rule.Insts.CoreCmpOrd.cmp
+  ArrayT4.Insts.SmallvecArray.size
+  smallvec.SmallVec.Insts.CoreCloneClone.clone
+  smallvec.SmallVec.Insts.CoreCmpOrd.cmp
+  smallvec.SmallVec.Insts.CoreCmpPartialEqSmallVec.eq
+  smallvec.SmallVec.new
+  smallvec.SmallVec.push
+  merc_sabre.set_automaton.automaton.data_arguments_vec
+  smallvec.SmallVec.len
+  smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref
+  smallvec.SmallVec.Insts.CoreConvertFromSharedASlice.from
+  MercVerified.Model.listEqM
+  MercVerified.Model.sliceEq
+  MercVerified.Model.listCmpM
+  MercVerified.Model.sortModel
+  MercVerified.Model.exprOrder
+  MercVerified.Model.exprCmp
+  MercVerified.Model.boolCmp
+  MercVerified.Model.conditionCmp
+  MercVerified.Model.ruleCmp
+  MercVerified.Model.usizeBytes
+  MercVerified.Model.fxFinish
+  MercVerified.Model.makeHash
+  MercVerified.Model.findElem
+  MercVerified.Model.dedupFrom
+  MercVerified.Model.dedupM
+  MercVerified.Model.callN
+  MercVerified.Model.usizeToBytes
+  MercVerified.Model.usizeFromBytes

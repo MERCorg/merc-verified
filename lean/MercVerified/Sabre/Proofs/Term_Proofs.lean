@@ -60,10 +60,14 @@ theorem toPat_head (e : DataExpression) (f : DataFunctionSymbol) (args : List (P
     (h : toPat e = .app f args) :
     ∃ r, merc_data.data_expression.inner.DataExpression.data_function_symbol e = ok r ∧ r = f := by
   cases e with
-  | sym g => simp only [toPat, Pat.app.injEq] at h; exact ⟨g, rfl, h.1⟩
+  | sym g =>
+    simp only [toPat, Pat.app.injEq] at h
+    exact ⟨g, merc_data.data_expression.inner.DataExpression.data_function_symbol_sym g, h.1⟩
   | app hd xs =>
     cases hd with
-    | sym g => simp only [toPat, Pat.app.injEq] at h; exact ⟨g, rfl, h.1⟩
+    | sym g =>
+      simp only [toPat, Pat.app.injEq] at h
+      exact ⟨g, merc_data.data_expression.inner.DataExpression.data_function_symbol_app g xs, h.1⟩
     | _ => simp [toPat] at h
   | _ => simp [toPat] at h
 
