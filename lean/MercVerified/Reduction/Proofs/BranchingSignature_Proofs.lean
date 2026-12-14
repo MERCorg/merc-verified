@@ -263,7 +263,7 @@ private theorem branching_signature_key {L Label : Type} (LTSInst : LTS L Label)
       (verified.Pair.Insts.CoreCmpOrd
         (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd LabelTag core.cmp.OrdUsize)
         (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd BlockTag core.cmp.OrdUsize))
-      entry_ord_total builder2.slice) with ⟨s1, hs1, hs1perm, hs1sorted⟩
+      entry_ord_total (MercVerified.Model.tagIndexPair_ltAgrees _ _) builder2.slice) with ⟨s1, hs1, hs1perm, hs1sorted⟩
   let builder3 : alloc.vec.Vec SigEntry := { slice := s1 }
   rcases (alloc.vec.Vec.dedup_spec (T := SigEntry) alloc.alloc.Global
       (verified.Pair.Insts.CoreCmpPartialEqPair

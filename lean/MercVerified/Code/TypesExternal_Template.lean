@@ -35,12 +35,54 @@ axiom std.collections.hash.map.HashMap (K : Type _) (V : Type _) (S : Type _)
 axiom std.collections.hash.set.HashSet (T : Type _) (S : Type _) (A : Type _) :
   Type
 
+/-- [merc_unsafety::stable_pointer_set::StablePointer]
+    Source: '3rd-party/merc/crates/core/unsafety/src/stable_pointer_set.rs', lines 47:0-47:46
+    Name pattern: [merc_unsafety::stable_pointer_set::StablePointer]
+    Visibility: public -/
+@[rust_type "merc_unsafety::stable_pointer_set::StablePointer"]
+axiom merc_unsafety.stable_pointer_set.StablePointer (T : Type _) : Type
+
+/-- [merc_aterm::storage::shared_term::SharedTerm]
+    Source: '3rd-party/merc/crates/core/aterm/src/storage/shared_term.rs', lines 33:0-33:21
+    Name pattern: [merc_aterm::storage::shared_term::SharedTerm]
+    Visibility: public -/
+@[rust_type "merc_aterm::storage::shared_term::SharedTerm"]
+axiom merc_aterm.storage.shared_term.SharedTerm : Type
+
+/-- [merc_aterm::aterm::ATermRef]
+    Source: '3rd-party/merc/crates/core/aterm/src/aterm.rs', lines 84:0-84:23
+    Name pattern: [merc_aterm::aterm::ATermRef]
+    Visibility: public -/
+@[rust_type "merc_aterm::aterm::ATermRef"]
+axiom merc_aterm.aterm.ATermRef : Type
+
 /-- [merc_collections::compressed_vec::ByteCompressedVec]
     Source: '3rd-party/merc/crates/core/collections/src/compressed_vec.rs', lines 30:0-30:31
     Name pattern: [merc_collections::compressed_vec::ByteCompressedVec]
     Visibility: public -/
 @[rust_type "merc_collections::compressed_vec::ByteCompressedVec"]
 axiom merc_collections.compressed_vec.ByteCompressedVec (T : Type _) : Type
+
+/-- [merc_data::data_expression::inner::DataFunctionSymbolRef]
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 54:0-54:20
+    Name pattern: [merc_data::data_expression::inner::DataFunctionSymbolRef]
+    Visibility: public -/
+@[rust_type "merc_data::data_expression::inner::DataFunctionSymbolRef"]
+axiom merc_data.data_expression.inner.DataFunctionSymbolRef : Type
+
+/-- [merc_data::data_expression::inner::DataFunctionSymbol]
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 218:4-218:33
+    Name pattern: [merc_data::data_expression::inner::DataFunctionSymbol]
+    Visibility: public -/
+@[rust_type "merc_data::data_expression::inner::DataFunctionSymbol"]
+axiom merc_data.data_expression.inner.DataFunctionSymbol : Type
+
+/-- [merc_data::data_expression::inner::DataExpression]
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 74:4-74:29
+    Name pattern: [merc_data::data_expression::inner::DataExpression]
+    Visibility: public -/
+@[rust_type "merc_data::data_expression::inner::DataExpression"]
+axiom merc_data.data_expression.inner.DataExpression : Type
 
 /-- [merc_io::progress::TimeProgress]
     Source: '3rd-party/merc/crates/core/io/src/progress.rs', lines 9:0-9:26
@@ -50,7 +92,7 @@ axiom merc_collections.compressed_vec.ByteCompressedVec (T : Type _) : Type
 axiom merc_io.progress.TimeProgress (T : Type _) : Type
 
 /-- [merc_utilities::timing::Timing]
-    Source: '3rd-party/merc/crates/core/utilities/src/timing.rs', lines 12:0-12:17
+    Source: '3rd-party/merc/crates/core/utilities/src/timing.rs', lines 13:0-13:17
     Name pattern: [merc_utilities::timing::Timing]
     Visibility: public -/
 @[rust_type "merc_utilities::timing::Timing"]
@@ -62,4 +104,11 @@ axiom merc_utilities.timing.Timing : Type
     Visibility: public -/
 @[rust_type "rustc_hash::FxHasher"]
 axiom rustc_hash.FxHasher : Type
+
+/-- [smallvec::SmallVec]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 889:0-889:29
+    Name pattern: [smallvec::SmallVec]
+    Visibility: public -/
+@[rust_type "smallvec::SmallVec"]
+axiom smallvec.SmallVec (A : Type _) (Clause0_Item : Type _) : Type
 

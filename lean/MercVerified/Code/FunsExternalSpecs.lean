@@ -8,8 +8,10 @@ public import MercVerified.Code.Funs
 Hand-written boundary specs for the opaque externals of `MercVerified/Code/FunsExternal.lean`
 that must mention *generated* definitions.
 
-This file is part of the axiom-policy-approved set (see `scripts/check_axioms.py`),
-so every `axiom` here is a deliberate trust boundary.  Each docstring cites the
+The hash and `HashMap` specs below are theorems about the models of `FunsExternal.lean`. Every
+remaining `axiom` here is a deliberate trust boundary: it is listed in `EXPORTS.md` (checked by
+`scripts/CheckExports.lean`), and a headline may depend on it only if it is among the
+`permitted_axioms` of `comparator_MercVerified.json`.  Each docstring cites the
 Rust body it is read off, by file and line number.
 -/
 
@@ -43,39 +45,104 @@ suffices; its translation is opaque. `toList` is the sequence of entries it hold
 `index`, an in-bounds position (an out-of-bounds `index` panics). -/
 
 /-- The entries of a `ByteCompressedVec`, in order. -/
-axiom merc_collections.compressed_vec.ByteCompressedVec.toList {T : Type} :
-  merc_collections.compressed_vec.ByteCompressedVec T → List T
+def merc_collections.compressed_vec.ByteCompressedVec.toList {T : Type}
+    (v : merc_collections.compressed_vec.ByteCompressedVec T) : List T := v.entries
 
 /-- `ByteCompressedVec::new` (`compressed_vec.rs:37`) is an empty vector. -/
-axiom merc_collections.compressed_vec.ByteCompressedVec.new_spec {T : Type}
+theorem merc_collections.compressed_vec.ByteCompressedVec.new_spec {T : Type}
   (I : merc_collections.compressed_vec.CompressedEntry T) :
   ∃ v, merc_collections.compressed_vec.ByteCompressedVec.new I = ok v ∧
-    merc_collections.compressed_vec.ByteCompressedVec.toList v = []
+    merc_collections.compressed_vec.ByteCompressedVec.toList v = [] := ⟨_, rfl, rfl⟩
 
 /-- `ByteCompressedVec::push` (`compressed_vec.rs:72`) appends an entry. -/
-axiom merc_collections.compressed_vec.ByteCompressedVec.push_spec {T : Type}
+theorem merc_collections.compressed_vec.ByteCompressedVec.push_spec {T : Type}
   (I : merc_collections.compressed_vec.CompressedEntry T)
   (v : merc_collections.compressed_vec.ByteCompressedVec T) (x : T)
   (h : (merc_collections.compressed_vec.ByteCompressedVec.toList v).length < Std.Usize.max) :
   ∃ v', merc_collections.compressed_vec.ByteCompressedVec.push I v x = ok v' ∧
     merc_collections.compressed_vec.ByteCompressedVec.toList v' =
-      merc_collections.compressed_vec.ByteCompressedVec.toList v ++ [x]
+      merc_collections.compressed_vec.ByteCompressedVec.toList v ++ [x] :=
+  ⟨_, by simp [merc_collections.compressed_vec.ByteCompressedVec.push,
+    merc_collections.compressed_vec.ByteCompressedVec.toList] at h ⊢; simp [h], rfl⟩
 
 /-- `ByteCompressedVec::len` (`compressed_vec.rs:118`) is the number of entries. -/
-axiom merc_collections.compressed_vec.ByteCompressedVec.len_spec {T : Type}
+theorem merc_collections.compressed_vec.ByteCompressedVec.len_spec {T : Type}
   (I : merc_collections.compressed_vec.CompressedEntry T)
   (v : merc_collections.compressed_vec.ByteCompressedVec T)
   (h : (merc_collections.compressed_vec.ByteCompressedVec.toList v).length ≤ Std.Usize.max) :
   ∃ l, merc_collections.compressed_vec.ByteCompressedVec.len I v = ok l ∧
-    l.val = (merc_collections.compressed_vec.ByteCompressedVec.toList v).length
+    l.val = (merc_collections.compressed_vec.ByteCompressedVec.toList v).length := by
+  simp only [merc_collections.compressed_vec.ByteCompressedVec.toList] at h ⊢
+  exact ⟨(Slice.from v.entries h).len, by
+    simp only [merc_collections.compressed_vec.ByteCompressedVec.len, h, _root_.dite_true], by simp⟩
 
 /-- `ByteCompressedVec::index` (`compressed_vec.rs:98`) reads an entry. -/
-axiom merc_collections.compressed_vec.ByteCompressedVec.index_spec {T : Type}
+theorem merc_collections.compressed_vec.ByteCompressedVec.index_spec {T : Type}
   (I : merc_collections.compressed_vec.CompressedEntry T)
   (v : merc_collections.compressed_vec.ByteCompressedVec T) (i : Std.Usize)
   (h : i.val < (merc_collections.compressed_vec.ByteCompressedVec.toList v).length) :
   merc_collections.compressed_vec.ByteCompressedVec.index I v i =
-    ok ((merc_collections.compressed_vec.ByteCompressedVec.toList v)[i.val])
+    ok ((merc_collections.compressed_vec.ByteCompressedVec.toList v)[i.val]) := by
+  simp only [merc_collections.compressed_vec.ByteCompressedVec.toList] at h ⊢
+  simp only [merc_collections.compressed_vec.ByteCompressedVec.index, h, _root_.dite_true]
+
+/-! The `SmallVec` model and its specs are in `FunsExternal.lean`. -/
+
+/-! ### `lt` agrees with `cmp` for tuples -/
+
+theorem Pair.partialAgrees {U T : Type} (iU : core.cmp.Ord U) (iT : core.cmp.Ord T)
+    (htU : ∀ a b, ∃ o, iU.cmp a b = ok o)
+    (hU : core.cmp.Ord.PartialAgrees iU) (hT : core.cmp.Ord.PartialAgrees iT) :
+    core.cmp.Ord.PartialAgrees (verified.Pair.Insts.CoreCmpOrd iU iT) := by
+  rintro ⟨a₁, b₁⟩ ⟨a₂, b₂⟩ o h
+  obtain ⟨o1, h1⟩ := htU a₁ a₂
+  have h' : Pair.Insts.CoreCmpOrd.cmp iU iT (a₁, b₁) (a₂, b₂) = ok o := h
+  show Pair.Insts.CoreCmpPartialOrdPair.partial_cmp _ _ _ _ = _
+  rw [Pair.Insts.CoreCmpOrd.cmp_spec, h1] at h'
+  rw [Pair.Insts.CoreCmpPartialOrdPair.partial_cmp_spec, hU a₁ a₂ o1 h1]
+  simp only [Std.bind_ok] at h' ⊢
+  by_cases ho : o1 = Ordering.eq
+  · subst ho
+    simp only [if_true] at h' ⊢
+    exact hT _ _ _ h'
+  · simp only [ho, if_false, Option.some.injEq] at h' ⊢
+    rw [Result.ok_injective h']
+
+theorem Pair.ltAgrees {U T : Type} (iU : core.cmp.Ord U) (iT : core.cmp.Ord T)
+    (htU : ∀ a b, ∃ o, iU.cmp a b = ok o)
+    (hU : core.cmp.Ord.PartialAgrees iU) (hT : core.cmp.Ord.PartialAgrees iT) :
+    core.cmp.Ord.LtAgrees (verified.Pair.Insts.CoreCmpOrd iU iT) :=
+  core.cmp.Ord.ltAgrees_of_partialAgrees _ rfl (Pair.partialAgrees iU iT htU hU hT)
+
+/-! ### `lt` agrees with `cmp` for `TagIndex<usize, _>` -/
+
+namespace MercVerified.Model
+
+theorem tagIndex_partialAgrees (Tag : Type) : core.cmp.Ord.PartialAgrees
+    (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd Tag core.cmp.OrdUsize) :=
+  fun a b o h => core.cmp.OrdUsize_partialAgrees a.index b.index o h
+
+theorem tagIndex_ltAgrees (Tag : Type) : core.cmp.Ord.LtAgrees
+    (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd Tag core.cmp.OrdUsize) :=
+  core.cmp.Ord.ltAgrees_of_partialAgrees _ rfl (tagIndex_partialAgrees Tag)
+
+theorem tagIndexPair_ltAgrees (Tag Tag' : Type) : core.cmp.Ord.LtAgrees
+    (verified.Pair.Insts.CoreCmpOrd
+      (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd Tag core.cmp.OrdUsize)
+      (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd Tag' core.cmp.OrdUsize)) :=
+  Pair.ltAgrees _ _ (fun _ _ => ⟨_, rfl⟩) (tagIndex_partialAgrees Tag) (tagIndex_partialAgrees Tag')
+
+end MercVerified.Model
+
+/-- `is_data_variable` of a data expression holds exactly on variables. -/
+theorem merc_data.data_terms.is_data_variable_spec
+    (e : merc_data.data_expression.inner.DataExpression) :
+    merc_data.data_terms.is_data_variable
+      merc_data.data_expression.inner.DataExpression.Insts.Merc_atermAtermTerm e =
+      ok (match e with | .var _ _ => true | _ => false) := by
+  show (do let a ← ok e; _) = _
+  rw [Std.bind_tc_ok]
+  cases e <;> rfl
 
 namespace MercVerified.Reduction
 
@@ -144,7 +211,7 @@ axiom merc_reduction.block_partition.BlockPartition.assert_consistent_ok
     `elements[index], elements[index + 1], …` while `index < end`, so the appended list is the
     window `elements[index, end)`. Success is assumed absent allocation failure: the only failure
     mode of `extend` is the vector's length overflowing `usize`, which the hypotheses exclude. -/
-axiom alloc.vec.Vec.extend_blockIter_spec
+theorem alloc.vec.Vec.extend_blockIter_spec
     (v : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag))
     (bi : merc_reduction.block_partition.BlockIter)
     (hend : bi.«end».val ≤ bi.elements.val.length)
@@ -155,7 +222,67 @@ axiom alloc.vec.Vec.extend_blockIter_spec
           merc_reduction.block_partition.BlockIter.Insts.CoreIterTraitsIteratorIteratorTagIndexUsizeStateTag)
         v bi = ok v' ∧
       v'.val = v.val ++
-        ((bi.elements.val.drop bi.index.val).take (bi.«end».val - bi.index.val))
+        ((bi.elements.val.drop bi.index.val).take (bi.«end».val - bi.index.val)) := by
+  apply MercVerified.Model.exists_ok_of_wp
+  simp only [alloc.vec.Vec.Insts.CoreIterTraitsCollectExtend.extend,
+    core.iter.traits.collect.IntoIterator.Blanket,
+    core.iter.traits.collect.IntoIterator.Blanket.into_iter, Std.bind_ok]
+  apply loop.spec_decr_nat
+    (fun (p : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize merc_lts.lts.StateTag) ×
+      merc_reduction.block_partition.BlockIter) => p.2.«end».val - p.2.index.val)
+    (fun p => p.2.elements = bi.elements ∧ p.2.«end» = bi.«end» ∧
+      (p.2.index = bi.index ∨ (bi.index.val ≤ p.2.index.val ∧ p.2.index.val ≤ bi.«end».val)) ∧
+      p.1.val = v.val ++ (bi.elements.val.drop bi.index.val).take (p.2.index.val - bi.index.val))
+  · rintro ⟨acc, it⟩ ⟨he, hen, hi, hacc⟩
+    dsimp only at he hen hi hacc
+    simp only [merc_reduction.block_partition.BlockIter.Insts.CoreIterTraitsIteratorIteratorTagIndexUsizeStateTag]
+    by_cases hlt : it.index < it.«end»
+    · have hlt' : it.index.val < it.«end».val := hlt
+      have hge : bi.index.val ≤ it.index.val := by rcases hi with h | h <;> [rw [h]; exact h.1]
+      have hix : it.index.val < it.elements.val.length := by rw [he]; rw [hen] at hlt'; omega
+      obtain ⟨i1, hi1, hi1v⟩ : ∃ i1, it.index + 1#usize = ok i1 ∧ i1.val = it.index.val + 1 := by
+        obtain ⟨z, hz, hzv⟩ := MercVerified.Model.exists_ok_of_wp
+          (UScalar.add_spec (x := it.index) (y := 1#usize) (by scalar_tac))
+        exact ⟨z, hz, by simpa using hzv⟩
+      have hidx : Slice.index_usize it.elements it.index = ok (it.elements.val[it.index.val]) := by
+        simp [Slice.index_usize, hix]
+      have hpush : acc.val.length < Std.Usize.max := by
+        rw [hacc]; simp only [List.length_append, List.length_take, List.length_drop]
+        rw [hen] at hlt'; omega
+      obtain ⟨acc', hacc', hacc'v⟩ := MercVerified.Model.exists_ok_of_wp
+        (alloc.vec.Vec.push_spec acc (it.elements.val[it.index.val]) hpush)
+      have hn : merc_reduction.block_partition.BlockIter.Insts.CoreIterTraitsIteratorIteratorTagIndexUsizeStateTag.next it =
+          ok (some it.elements.val[it.index.val], { it with index := i1 }) := by
+        simp only [merc_reduction.block_partition.BlockIter.Insts.CoreIterTraitsIteratorIteratorTagIndexUsizeStateTag.next,
+          hlt, ite_true, hidx, hi1, Std.bind_ok]
+      simp only [hn, Std.bind_ok, hacc']
+      rw [WP.spec_ok]
+      have h1 : bi.index.val ≤ i1.val := by omega
+      have h2 : i1.val ≤ bi.«end».val := by rw [← hen]; omega
+      have h3 : it.«end».val - i1.val < it.«end».val - it.index.val := by omega
+      refine ⟨⟨he, hen, Or.inr ⟨h1, h2⟩, ?_⟩, h3⟩
+      rw [hacc'v, hacc, hi1v, List.append_assoc]
+      congr 1
+      rw [show it.index.val + 1 - bi.index.val = (it.index.val - bi.index.val) + 1 by omega,
+        List.take_succ_eq_append_getElem (by simp; rw [← he]; omega)]
+      congr 2
+      simp only [List.getElem_drop, he]
+      congr 1; omega
+    · have hn : merc_reduction.block_partition.BlockIter.Insts.CoreIterTraitsIteratorIteratorTagIndexUsizeStateTag.next it =
+          ok (none, it) := by
+        simp only [merc_reduction.block_partition.BlockIter.Insts.CoreIterTraitsIteratorIteratorTagIndexUsizeStateTag.next,
+          hlt, ite_false]
+      simp only [hn, Std.bind_ok]
+      rw [WP.spec_ok]
+      show acc.val = _
+      have hlt' : ¬ it.index.val < it.«end».val := hlt
+      rw [hen] at hlt'
+      have hk : it.index.val - bi.index.val = bi.«end».val - bi.index.val := by
+        rcases hi with h | h
+        · rw [h] at hlt' ⊢; omega
+        · omega
+      rw [hacc, hk]
+  · exact ⟨rfl, rfl, Or.inl rfl, by simp⟩
 
 /-!
 # `TagIndex` semantics
@@ -170,6 +297,103 @@ of the machine-generated proofs, in
 `blocks_index_mut_contract`, ...).
 -/
 
+
+namespace MercVerified.Model
+open Classical
+
+theorem usizeBytes_length_le (x : Std.Usize) : (usizeBytes x).length ≤ Std.Usize.max := by
+  simp only [usizeBytes, List.length_map]
+  have : 8 ≤ Std.Usize.max := by scalar_tac
+  rcases System.Platform.numBits_eq with h | h <;> simp [h] <;> omega
+
+theorem bind_eq_ok_inv {α β : Type} {x : Result α} {f : α → Result β} {y : β}
+    (h : Std.bind x f = ok y) : ∃ a, x = ok a ∧ f a = ok y := by
+  match hm : x.match with
+  | .ok a => rw [Result.match.isOk.1 hm, Std.bind_ok] at h; exact ⟨a, Result.match.isOk.1 hm, h⟩
+  | .div => rw [Result.match.isDiv.1 hm, Std.bind_div] at h; exact absurd h div_not_ok
+  | .vis e k => rw [Result.match.isVis.1 hm, Std.bind_vis] at h; exact absurd h vis_not_ok
+
+variable {K V S A H : Type} (eqI : core.cmp.Eq K) (hI : core.hash.Hash K)
+  (bI : verified.core.hash.BuildHasher S H)
+
+theorem makeHash_ok (hHash : core.hash.Hash.IsTotal hI)
+    (hBH : verified.core.hash.BuildHasher.IsTotal bI) (s : S) (x : K) :
+    ∃ r, makeHash hI bI s x = ok r := by
+  obtain ⟨h, hh⟩ := hBH.1 s
+  obtain ⟨h1, hh1⟩ := hHash bI.HasherInst hBH.2 x h
+  obtain ⟨r, hr⟩ := hBH.2.2 h1
+  exact ⟨r, by simp [makeHash, hh, hh1, hr]⟩
+
+theorem findEntry_ok (hEq : core.cmp.Eq.IsLawful eqI) (q : K) :
+    ∀ es : List (K × V), findEntry (core.borrow.Borrow.Blanket K) eqI q es =
+      ok (es.find? fun e => decide (e.1 = q))
+  | [] => rfl
+  | (k, v) :: es => by
+    obtain ⟨b, hb, hbi⟩ := hEq q k
+    simp only [findEntry, core.borrow.Borrow.Blanket, core.borrow.Borrow.Blanket.borrow,
+      Std.bind_ok, hb, List.find?_cons]
+    by_cases h : k = q
+    · have : b = true := hbi.2 h.symm
+      simp [this, h]
+    · have : b = false := by
+        cases b
+        · rfl
+        · exact absurd (hbi.1 rfl).symm h
+      simp [this, h, findEntry_ok hEq q es]
+
+theorem insertEntry_ok (hEq : core.cmp.Eq.IsLawful eqI) (k : K) (v : V) :
+    ∀ es : List (K × V), ∃ o es', insertEntry eqI k v es = ok (o, es') ∧
+      ∀ q, es'.find? (fun e => decide (e.1 = q)) =
+        if q = k then some (k, v) else es.find? fun e => decide (e.1 = q)
+  | [] => ⟨none, [(k, v)], rfl, fun q => by by_cases h : q = k <;> simp [h, eq_comm]⟩
+  | (k', v') :: es => by
+    obtain ⟨b, hb, hbi⟩ := hEq k k'
+    by_cases h : k = k'
+    · subst h
+      have : b = true := hbi.2 rfl
+      refine ⟨some v', (k, v) :: es, by simp [insertEntry, hb, this], fun q => ?_⟩
+      by_cases hq : q = k
+      · simp [hq]
+      · simp [hq, Ne.symm hq]
+    · have hbf : b = false := by
+        cases b
+        · rfl
+        · exact absurd (hbi.1 rfl) h
+      obtain ⟨o, es', he, hf⟩ := insertEntry_ok hEq k v es
+      refine ⟨o, (k', v') :: es', by simp [insertEntry, hb, hbf, he], fun q => ?_⟩
+      by_cases hq : q = k
+      · subst hq
+        simp [List.find?_cons, hf, Ne.symm h]
+      · simp only [List.find?_cons, hf, hq, ite_false]
+
+theorem get_key_value_find (hEq : core.cmp.Eq.IsLawful eqI) (hHash : core.hash.Hash.IsTotal hI)
+    (hBH : verified.core.hash.BuildHasher.IsTotal bI) (m : std.collections.hash.map.HashMap K V S A)
+    (q : K) :
+    std.collections.hash.map.HashMap.get_key_value eqI hI bI (core.borrow.Borrow.Blanket K) hI eqI
+      m q = ok (m.entries.find? fun e => decide (e.1 = q)) := by
+  unfold std.collections.hash.map.HashMap.get_key_value
+  split
+  · next h => simp [h]
+  · obtain ⟨r, hr⟩ := makeHash_ok hI bI hHash hBH m.hash_builder q
+    simp [hr, findEntry_ok eqI hEq]
+
+theorem findEntry_eq (q : K) :
+    ∀ (es : List (K × V)) (k : K) (v : V),
+      findEntry (core.borrow.Borrow.Blanket K) eqI q es = ok (some (k, v)) →
+      eqI.partialEqInst.eq q k = ok true
+  | [], _, _, h => absurd (Result.ok_injective h) (by simp)
+  | (k', v') :: es, k, v, h => by
+    simp only [findEntry, core.borrow.Borrow.Blanket, core.borrow.Borrow.Blanket.borrow,
+      Std.bind_ok] at h
+    obtain ⟨b, hb, h⟩ := bind_eq_ok_inv h
+    cases b
+    · exact findEntry_eq q es k v (by simpa using h)
+    · have e := Result.ok_injective (by simpa using h : ok (some (k', v')) = ok (some (k, v)))
+      simp only [Option.some.injEq, Prod.mk.injEq] at e
+      rw [← e.1]; exact hb
+
+end MercVerified.Model
+
 /-!
 # Hash totality of the concrete instances
 
@@ -179,27 +403,54 @@ hasher (`write`/`finish`), so it is total exactly when its components and the ha
 -/
 
 /-- `usize::hash` is `state.write_usize(*self)`: total for a total hasher. -/
-axiom Usize.Insts.CoreHashHash.isTotal : core.hash.Hash.IsTotal Usize.Insts.CoreHashHash
+theorem Usize.Insts.CoreHashHash.isTotal : core.hash.Hash.IsTotal Usize.Insts.CoreHashHash := by
+  intro H HI hHI x h
+  have hb := MercVerified.Model.usizeBytes_length_le x
+  obtain ⟨h', hh'⟩ := hHI.1 h (Slice.from (MercVerified.Model.usizeBytes x) hb)
+  exact ⟨h', by simp only [Usize.Insts.CoreHashHash, Usize.Insts.CoreHashHash.hash, hb, _root_.dite_true, hh']⟩
 
 /-- `TagIndex::hash` hashes only the `index` field (`tagged_index.rs:83`). -/
-axiom merc_utilities.tagged_index.TagIndex.Insts.CoreHashHash.isTotal
+theorem merc_utilities.tagged_index.TagIndex.Insts.CoreHashHash.isTotal
   {T : Type} (Tag : Type) (I : core.hash.Hash T) (h : core.hash.Hash.IsTotal I) :
-  core.hash.Hash.IsTotal (merc_utilities.tagged_index.TagIndex.Insts.CoreHashHash Tag I)
+  core.hash.Hash.IsTotal (merc_utilities.tagged_index.TagIndex.Insts.CoreHashHash Tag I) := by
+  intro H HI hHI x s
+  exact h HI hHI x.index s
 
 /-- Tuple hashing (`core::tuple`) hashes both components in turn. -/
-axiom Pair.Insts.CoreHashHash.isTotal {T B : Type} (I : core.hash.Hash T) (J : core.hash.Hash B)
+theorem Pair.Insts.CoreHashHash.isTotal {T B : Type} (I : core.hash.Hash T) (J : core.hash.Hash B)
   (hI : core.hash.Hash.IsTotal I) (hJ : core.hash.Hash.IsTotal J) :
-  core.hash.Hash.IsTotal (Pair.Insts.CoreHashHash I J)
+  core.hash.Hash.IsTotal (Pair.Insts.CoreHashHash I J) := by
+  intro H HI hHI x s
+  obtain ⟨s1, hs1⟩ := hI HI hHI x.1 s
+  obtain ⟨s2, hs2⟩ := hJ HI hHI x.2 s1
+  exact ⟨s2, by simp only [Pair.Insts.CoreHashHash, Pair.Insts.CoreHashHash.hash, hs1, Std.bind_ok, hs2]⟩
 
 /-- `Vec::hash` hashes the slice: the length, then every element in turn. -/
-axiom alloc.vec.Vec.Insts.CoreHashHash.isTotal {T : Type} (A : Type) (I : core.hash.Hash T)
+theorem alloc.vec.Vec.Insts.CoreHashHash.isTotal {T : Type} (A : Type) (I : core.hash.Hash T)
   (h : core.hash.Hash.IsTotal I) :
-  core.hash.Hash.IsTotal (alloc.vec.Vec.Insts.CoreHashHash A I)
+  core.hash.Hash.IsTotal (alloc.vec.Vec.Insts.CoreHashHash A I) := by
+  intro H HI hHI v s
+  obtain ⟨s1, hs1⟩ := Usize.Insts.CoreHashHash.isTotal HI hHI (alloc.vec.Vec.len v) s
+  have hf : ∀ (l : List T) (s : H), ∃ s', l.foldlM (fun s x => I.hash HI x s) s = ok s' := by
+    intro l
+    induction l with
+    | nil => intro s; exact ⟨s, rfl⟩
+    | cons a t ih =>
+      intro s
+      obtain ⟨s', hs'⟩ := h HI hHI a s
+      obtain ⟨s'', hs''⟩ := ih s'
+      exact ⟨s'', by simp [List.foldlM_cons, hs', hs'']⟩
+  obtain ⟨s2, hs2⟩ := hf v.val s1
+  refine ⟨s2, ?_⟩
+  simp only [alloc.vec.Vec.Insts.CoreHashHash, alloc.vec.Vec.Insts.CoreHashHash.hash]
+  rw [show Usize.Insts.CoreHashHash.hash HI (alloc.vec.Vec.len v) s = ok s1 from hs1, Std.bind_ok]
+  exact hs2
 
 /-- `FxBuildHasher::build_hasher` and `FxHasher::{write, finish}` are plain integer arithmetic. -/
-axiom rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher.isTotal :
+theorem rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher.isTotal :
   verified.core.hash.BuildHasher.IsTotal
-    rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher
+    rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher :=
+  ⟨fun _ => ⟨_, rfl⟩, fun _ _ => ⟨_, rfl⟩, fun _ => ⟨_, rfl⟩⟩
 
 /-!
 # `HashMap` boundary semantics
@@ -210,7 +461,7 @@ axiom rustc_hash.FxBuildHasher.Insts.CoreHashBuildHasherFxHasher.isTotal :
     freshly inserted key (through the same equality/hash instances) returns
     exactly that `(key, value)` pair. (With a lawful `Eq`, equal keys are identical, so the
     stored key that `insert` keeps is `k` itself.) -/
-axiom std.collections.hash.map.HashMap.insert_spec
+theorem std.collections.hash.map.HashMap.insert_spec
   {K : Type} {V : Type} {S : Type} {A : Type} {Clause2_Hasher : Type}
   (corecmpEqInst : core.cmp.Eq K) (corehashHashInst : core.hash.Hash K)
   (corehashBuildHasherInst : verified.core.hash.BuildHasher S Clause2_Hasher)
@@ -222,7 +473,15 @@ axiom std.collections.hash.map.HashMap.insert_spec
       corehashBuildHasherInst m k v = ok (old, m') ∧
     std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
       corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
-      corehashHashInst corecmpEqInst m' k = ok (some (k, v))
+      corehashHashInst corecmpEqInst m' k = ok (some (k, v)) := by
+  obtain ⟨r, hr⟩ := MercVerified.Model.makeHash_ok corehashHashInst corehashBuildHasherInst hHash
+    hBH m.hash_builder k
+  obtain ⟨o, es', he, hf⟩ := MercVerified.Model.insertEntry_ok corecmpEqInst hEq k v m.entries
+  refine ⟨o, { m with entries := es' }, by
+    simp [std.collections.hash.map.HashMap.insert, hr, he], ?_⟩
+  rw [MercVerified.Model.get_key_value_find corecmpEqInst corehashHashInst corehashBuildHasherInst
+    hEq hHash hBH]
+  simp [hf]
 
 /-- Every value a lookup can return satisfies `P` (lookups through the map's own
     equality/hash instances, the way `strong_intern_signature` queries it). -/
@@ -239,7 +498,7 @@ def std.collections.hash.map.HashMap.AllValues
 /-- `HashMap::insert` only ever *adds* the inserted value to what lookups can return: every
     property of all stored values that held before still holds after, provided the inserted
     value has it. (A hash map stores exactly the values inserted into it.) -/
-axiom std.collections.hash.map.HashMap.insert_allValues
+theorem std.collections.hash.map.HashMap.insert_allValues
   {K : Type} {V : Type} {S : Type} {A : Type} {Clause2_Hasher : Type}
   (corecmpEqInst : core.cmp.Eq K) (corehashHashInst : core.hash.Hash K)
   (corehashBuildHasherInst : verified.core.hash.BuildHasher S Clause2_Hasher)
@@ -253,10 +512,26 @@ axiom std.collections.hash.map.HashMap.insert_allValues
       std.collections.hash.map.HashMap.AllValues corecmpEqInst corehashHashInst
         corehashBuildHasherInst m P → P v →
       std.collections.hash.map.HashMap.AllValues corecmpEqInst corehashHashInst
-        corehashBuildHasherInst m' P
+        corehashBuildHasherInst m' P := by
+  obtain ⟨r, hr⟩ := MercVerified.Model.makeHash_ok corehashHashInst corehashBuildHasherInst hHash
+    hBH m.hash_builder k
+  obtain ⟨o, es', he, hf⟩ := MercVerified.Model.insertEntry_ok corecmpEqInst hEq k v m.entries
+  refine ⟨o, { m with entries := es' }, by
+    simp [std.collections.hash.map.HashMap.insert, hr, he], fun P hP hv q k1 v1 hq => ?_⟩
+  rw [MercVerified.Model.get_key_value_find corecmpEqInst corehashHashInst corehashBuildHasherInst
+    hEq hHash hBH] at hq
+  have hq' := Result.ok_injective hq
+  simp only [hf] at hq'
+  by_cases hqk : q = k
+  · simp only [hqk, ite_true, Option.some.injEq, Prod.mk.injEq] at hq'
+    rw [← hq'.2]; exact hv
+  · simp only [hqk, ite_false] at hq'
+    exact hP q k1 v1 (by
+      rw [MercVerified.Model.get_key_value_find corecmpEqInst corehashHashInst
+        corehashBuildHasherInst hEq hHash hBH, hq'])
 
 /-- A lookup on a hash map never fails (`HashMap::get_key_value` only hashes and compares). -/
-axiom std.collections.hash.map.HashMap.get_key_value_ok
+theorem std.collections.hash.map.HashMap.get_key_value_ok
   {K : Type} {V : Type} {S : Type} {A : Type} {Clause2_Hasher : Type}
   (corecmpEqInst : core.cmp.Eq K) (corehashHashInst : core.hash.Hash K)
   (corehashBuildHasherInst : verified.core.hash.BuildHasher S Clause2_Hasher)
@@ -266,11 +541,13 @@ axiom std.collections.hash.map.HashMap.get_key_value_ok
   ∃ o : Option (K × V),
     std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
       corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
-      corehashHashInst corecmpEqInst m q = ok o
+      corehashHashInst corecmpEqInst m q = ok o :=
+  ⟨_, MercVerified.Model.get_key_value_find corecmpEqInst corehashHashInst corehashBuildHasherInst
+    hEq hHash hBH m q⟩
 
 /-- A lookup that finds an entry returns a stored key that the map's own equality test reports
     equal to the query (`HashMap::get_key_value` only returns entries whose key equals `q`). -/
-axiom std.collections.hash.map.HashMap.get_key_value_eq
+theorem std.collections.hash.map.HashMap.get_key_value_eq
   {K : Type} {V : Type} {S : Type} {A : Type} {Clause2_Hasher : Type}
   (corecmpEqInst : core.cmp.Eq K) (corehashHashInst : core.hash.Hash K)
   (corehashBuildHasherInst : verified.core.hash.BuildHasher S Clause2_Hasher)
@@ -278,11 +555,18 @@ axiom std.collections.hash.map.HashMap.get_key_value_eq
   (h : std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
       corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
       corehashHashInst corecmpEqInst m q = ok (some (k, v))) :
-  corecmpEqInst.partialEqInst.eq q k = ok true
+  corecmpEqInst.partialEqInst.eq q k = ok true := by
+  unfold std.collections.hash.map.HashMap.get_key_value at h
+  split at h
+  · exact absurd (Result.ok_injective h) (by simp)
+  · obtain ⟨r, -, h⟩ := MercVerified.Model.bind_eq_ok_inv h
+    exact MercVerified.Model.findEntry_eq corecmpEqInst q _ k v h
 
-/-- `HashMap::default` succeeds and yields an empty map: every lookup finds nothing. -/
-axiom std.collections.hash.map.HashMapKVSGlobal.default_spec
-  (K : Type) (V : Type) {S : Type} (coredefaultDefaultInst : core.default.Default S) :
+/-- `HashMap::default` succeeds when `S::default` does, and yields an empty map: every lookup
+    finds nothing. -/
+theorem std.collections.hash.map.HashMapKVSGlobal.default_spec
+  (K : Type) (V : Type) {S : Type} (coredefaultDefaultInst : core.default.Default S)
+  (hdefault : ∃ s, coredefaultDefaultInst.default = ok s) :
   ∃ m : std.collections.hash.map.HashMap K V S alloc.alloc.Global,
     std.collections.hash.map.HashMapKVSGlobal.Insts.CoreDefaultDefault.default K V
       coredefaultDefaultInst = ok m ∧
@@ -292,11 +576,16 @@ axiom std.collections.hash.map.HashMapKVSGlobal.default_spec
       (_hBH : verified.core.hash.BuildHasher.IsTotal corehashBuildHasherInst) (q : K),
       std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
         corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
-        corehashHashInst corecmpEqInst m q = ok none
+        corehashHashInst corecmpEqInst m q = ok none := by
+  obtain ⟨s, hs⟩ := hdefault
+  refine ⟨⟨[], s⟩, by
+    simp [std.collections.hash.map.HashMapKVSGlobal.Insts.CoreDefaultDefault.default, hs], ?_⟩
+  intro _ _ _ _ _ _ q
+  simp [std.collections.hash.map.HashMap.get_key_value]
 
 /-- Inserting `k ↦ v` leaves all lookups of keys the map's own equality test
     reports as *different* from `k` untouched. -/
-axiom std.collections.hash.map.HashMap.insert_get_key_value_other
+theorem std.collections.hash.map.HashMap.insert_get_key_value_other
   {K : Type} {V : Type} {S : Type} {A : Type} {Clause2_Hasher : Type}
   (corecmpEqInst : core.cmp.Eq K) (corehashHashInst : core.hash.Hash K)
   (corehashBuildHasherInst : verified.core.hash.BuildHasher S Clause2_Hasher)
@@ -312,4 +601,19 @@ axiom std.collections.hash.map.HashMap.insert_get_key_value_other
       corehashHashInst corecmpEqInst m' q =
     std.collections.hash.map.HashMap.get_key_value corecmpEqInst corehashHashInst
       corehashBuildHasherInst (core.borrow.Borrow.Blanket K)
-      corehashHashInst corecmpEqInst m q
+      corehashHashInst corecmpEqInst m q := by
+  obtain ⟨r, hr⟩ := MercVerified.Model.makeHash_ok corehashHashInst corehashBuildHasherInst hHash
+    hBH m.hash_builder k
+  obtain ⟨o, es', he, hf⟩ := MercVerified.Model.insertEntry_ok corecmpEqInst hEq k v m.entries
+  refine ⟨o, { m with entries := es' }, by
+    simp [std.collections.hash.map.HashMap.insert, hr, he], ?_⟩
+  have hqk : q ≠ k := by
+    intro hh
+    obtain ⟨b, hb, hbi⟩ := hEq k q
+    rw [hneq] at hb
+    obtain rfl := Result.ok_injective hb
+    exact absurd (hbi.2 hh.symm) (by simp)
+  rw [MercVerified.Model.get_key_value_find corecmpEqInst corehashHashInst corehashBuildHasherInst
+    hEq hHash hBH, MercVerified.Model.get_key_value_find corecmpEqInst corehashHashInst
+    corehashBuildHasherInst hEq hHash hBH]
+  simp [hf, hqk]

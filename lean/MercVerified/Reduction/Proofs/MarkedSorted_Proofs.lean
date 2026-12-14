@@ -111,7 +111,8 @@ private theorem marked_elements_sorted_spec {n : Nat} {p : BlockPartition} (hp :
     (by simp only []; omega) (by simp only []; rw [hv20]; simp; omega)
   obtain ⟨s2, hs2, hs2p, hs2s⟩ := core.slice.Slice.sort_unstable_spec
     (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd StateTag core.cmp.OrdUsize)
-    (tagIndex_ord_total StateTag) (alloc.vec.Vec.deref_mut v4).1
+    (tagIndex_ord_total StateTag) (MercVerified.Model.tagIndex_ltAgrees StateTag)
+    (alloc.vec.Vec.deref_mut v4).1
   refine ⟨{ index_to_block := v3, block_sizes := v1, old_elements := (alloc.vec.Vec.deref_mut v4).2 s2 }, ?_, hv10, ?_, ?_, ?_⟩
   · unfold verified.merc_reduction.block_partition.BlockPartition.marked_elements_sorted
     simp [vec_tagged_index_val p.blocks b hb, hbkread, hv, hv1, hv2, hlm,

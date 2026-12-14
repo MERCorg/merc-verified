@@ -640,7 +640,7 @@ private theorem build_body_step (out0 : alloc.vec.Vec (alloc.vec.Vec QElem)) (K 
     (verified.Pair.Insts.CoreCmpOrd
       (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd LabelTag core.cmp.OrdUsize)
       (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd StateTag core.cmp.OrdUsize))
-    qelem_ord_total' v.slice
+    qelem_ord_total' (MercVerified.Model.tagIndexPair_ltAgrees _ _) v.slice
   set b3 : alloc.vec.Vec QElem := { slice := s1 } with hb3
   obtain ⟨v3, hdedup, hdmem, hdsub, hdchain⟩ := alloc.vec.Vec.dedup_spec (T := QElem) alloc.alloc.Global
     (verified.Pair.Insts.CoreCmpPartialEqPair

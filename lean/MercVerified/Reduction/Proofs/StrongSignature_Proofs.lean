@@ -289,7 +289,7 @@ private theorem strong_bisim_signature_spec_general
       (verified.Pair.Insts.CoreCmpOrd
         (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd LabelTag core.cmp.OrdUsize)
         (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd BlockTag core.cmp.OrdUsize))
-      entry_ord_total builder2.slice) with ⟨s1, hs1, hs1perm, -⟩
+      entry_ord_total (MercVerified.Model.tagIndexPair_ltAgrees _ _) builder2.slice) with ⟨s1, hs1, hs1perm, -⟩
   let builder3 : alloc.vec.Vec Entry := { slice := s1 }
   rcases (alloc.vec.Vec.dedup_spec (T := Entry) alloc.alloc.Global
       (verified.Pair.Insts.CoreCmpPartialEqPair
@@ -348,7 +348,7 @@ private theorem strong_bisim_signature_total
       (verified.Pair.Insts.CoreCmpOrd
         (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd LabelTag core.cmp.OrdUsize)
         (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd BlockTag core.cmp.OrdUsize))
-      entry_ord_total builder2.slice) with ⟨s1, hs1, hs1perm, -⟩
+      entry_ord_total (MercVerified.Model.tagIndexPair_ltAgrees _ _) builder2.slice) with ⟨s1, hs1, hs1perm, -⟩
   let builder3 : alloc.vec.Vec Entry := { slice := s1 }
   rcases (alloc.vec.Vec.dedup_spec (T := Entry) alloc.alloc.Global
       (verified.Pair.Insts.CoreCmpPartialEqPair
@@ -397,7 +397,7 @@ private theorem strong_bisim_signature_key
       (verified.Pair.Insts.CoreCmpOrd
         (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd LabelTag core.cmp.OrdUsize)
         (verified.merc_utilities.tagged_index.TagIndex.Insts.CoreCmpOrd BlockTag core.cmp.OrdUsize))
-      entry_ord_total builder2.slice) with ⟨s1, hs1, hs1perm, hs1sorted⟩
+      entry_ord_total (MercVerified.Model.tagIndexPair_ltAgrees _ _) builder2.slice) with ⟨s1, hs1, hs1perm, hs1sorted⟩
   let builder3 : alloc.vec.Vec Entry := { slice := s1 }
   rcases (alloc.vec.Vec.dedup_spec (T := Entry) alloc.alloc.Global
       (verified.Pair.Insts.CoreCmpPartialEqPair

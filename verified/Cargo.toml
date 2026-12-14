@@ -37,6 +37,27 @@ include = [
   "merc_lts::incoming_transitions",
   "merc_lts::labelled_transition_system",
   "merc_utilities::tagged_index",
+  # One step of the set automaton construction (`State::derive_transition` and what it calls),
+  # with the `lean` variants of `merc_sabre`. Positions keep their `SmallVec` (opaque, specified
+  # in `FunsExternalSpecs.lean`); terms stay opaque (`merc_aterm`, `merc_data`).
+  "merc_sabre::set_automaton",
+  "merc_sabre::utilities::position",
+  "merc_sabre::utilities::data_position",
+  "merc_sabre::rewrite_specification::Rule",
+  "merc_sabre::rewrite_specification::Condition",
+  "merc_data::data_expression::BinderType",
+  "log::Level",
+  "log::LevelFilter",
+  "log::__private_api::GlobalLogger",
+]
+# The set automaton is not reachable from this crate (`State` and its methods are private to
+# `merc_sabre`), so it is a separate starting point: `lean_step` calls `State::new` and
+# `State::derive_transition`. Aeneas drops a function of a dependency that no other function
+# calls, so the start must be a caller of those two, not the two themselves (lean_step itself is
+# dropped). `merc_sabre::set_automaton` as a start translates only a few items.
+start_from = [
+  "verified",
+  "merc_sabre::set_automaton::automaton::lean_step",
 ]
 # The preprocessing (`tau_cycle_elimination_and_reorder`) uses `lean`-only variants of
 # the SCC decomposition, the quotient and the topological sort that do not go through
@@ -46,6 +67,21 @@ exclude = [
   "merc_utilities::tagged_index::IdAllocator",
   "merc_utilities::tagged_index::_::fmt",
   "merc_collections::indexed_partition::_::fmt",
+  # Set automaton: printing, and `iter_transitions`, whose closure Aeneas fails on even when the
+  # function is opaque (issues/closure-in-opaque-signature).
+  "merc_sabre::set_automaton::display",
+  "merc_sabre::set_automaton::automaton::SetAutomaton::to_dot_graph",
+  "merc_sabre::set_automaton::automaton::_::iter_transitions",
+  "merc_sabre::set_automaton::_::fmt",
+  "merc_sabre::utilities::position::_::fmt",
+  "merc_sabre::utilities::data_position::_::fmt",
+  "merc_sabre::rewrite_specification::_::fmt",
+  "merc_aterm::transmutable",
+  "merc_aterm::protected",
+  "{impl merc_aterm::transmutable::Transmutable for _}",
+  "std::sys::thread_local",
+  "merc_data::visitor",
+  "{impl merc_data::visitor::DataExpressionVisitor<_> for _}",
 ]
 # `TagIndex` is translated as a real struct (`index` + `marker`). The parts that
 # Aeneas cannot handle are excluded: `IdAllocator` (fn-pointer PhantomData) and
@@ -54,11 +90,24 @@ opaque = [
   "merc_utilities::tagged_index::{core::hash::Hash<_>}",
   "merc_reduction::signature_refinement::new_worklist_progress",
   "merc_reduction::block_partition::_::assert_consistent",
+  # Set automaton: the term traversals go through `DataExpressionVisitor`, whose signature Aeneas
+  # cannot translate; `build` (the loop over the reachable states) uses hash maps, a queue,
+  # logging and iterator adaptors; `data_arguments_vec` reads the arguments of a term.
+  "merc_sabre::set_automaton::automaton::is_supported_term",
+  "merc_sabre::set_automaton::automaton::is_supported_rule_with",
+  "merc_sabre::set_automaton::automaton::free_variables_occur_in",
+  "merc_sabre::set_automaton::automaton::free_variables_occur_in_rhs",
+  "merc_sabre::set_automaton::automaton::find_symbols",
+  "merc_sabre::set_automaton::automaton::rule_symbols",
+  "merc_sabre::set_automaton::automaton::remove_rules_with_conflicting_arities",
+  "merc_sabre::set_automaton::automaton::_::build",
+  "merc_sabre::set_automaton::automaton::data_arguments_vec",
 ]
 
 [dependencies]
 merc_collections = { path = "../3rd-party/merc/crates/core/collections" }
 merc_lts = { path = "../3rd-party/merc/crates/transition_systems/lts", features = ["lean"] }
 merc_reduction = { path = "../3rd-party/merc/crates/transition_systems/reduction", features = ["lean"] }
+merc_sabre = { path = "../3rd-party/merc/crates/rewriter/sabre", features = ["lean"] }
 merc_utilities = { path = "../3rd-party/merc/crates/core/utilities" }
 rustc-hash = "2.1"

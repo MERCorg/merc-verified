@@ -47,6 +47,26 @@ axiom Pair.Insts.CoreHashHash.hash
 axiom core.slice.Slice.sort_unstable
   {T : Type _} (cmpOrdInst : core.cmp.Ord T) : Slice T → Result (Slice T)
 
+/-- [core::slice::{[T]}::sort_unstable_by]:
+    Source: '/rustc/library/core/src/slice/mod.rs', lines 3219:4-3221:37
+    Name pattern: [core::slice::{[@T]}::sort_unstable_by]
+    Visibility: public -/
+@[rust_fun "core::slice::{[@T]}::sort_unstable_by"]
+axiom core.slice.Slice.sort_unstable_by
+  {T : Type _} {F : Type _} (opsfunctionFnMutFPairShared0TSharedTOrderingInst :
+  core.ops.function.FnMut F (T × T) Ordering) :
+  Slice T → F → Result (Slice T)
+
+/-- [core::slice::{[T]}::sort_unstable_by_key]:
+    Source: '/rustc/library/core/src/slice/mod.rs', lines 3271:4-3274:15
+    Name pattern: [core::slice::{[@T]}::sort_unstable_by_key]
+    Visibility: public -/
+@[rust_fun "core::slice::{[@T]}::sort_unstable_by_key"]
+axiom core.slice.Slice.sort_unstable_by_key
+  {T : Type _} {K : Type _} {F : Type _} (opsfunctionFnMutFTupleShared0TKInst :
+  core.ops.function.FnMut F T K) (cmpOrdInst : core.cmp.Ord K) :
+  Slice T → F → Result (Slice T)
+
 /-- [core::tuple::{impl core::cmp::PartialEq<(U, T)> for (U, T)}::ne]:
     Source: '/rustc/library/core/src/tuple.rs', lines 34:16-34:55; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 231:0-231:37
     Name pattern: [core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::ne]
@@ -223,6 +243,15 @@ axiom alloc.vec.Vec.Insts.CoreIterTraitsCollectExtend.extend
   core.iter.traits.collect.IntoIterator I T Clause0_IntoIter) :
   alloc.vec.Vec T → I → Result (alloc.vec.Vec T)
 
+/-- [alloc::vec::{impl core::cmp::Ord for alloc::vec::Vec<T>}::cmp]:
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4588:4-4588:43
+    Name pattern: [alloc::vec::{core::cmp::Ord<alloc::vec::Vec<@T>>}::cmp]
+    Visibility: public -/
+@[rust_fun "alloc::vec::{core::cmp::Ord<alloc::vec::Vec<@T>>}::cmp"]
+axiom alloc.vec.Vec.Insts.CoreCmpOrd.cmp
+  {T : Type _} (A : Type _) (corecmpOrdInst : core.cmp.Ord T) :
+  alloc.vec.Vec T → alloc.vec.Vec T → Result Ordering
+
 /-- [alloc::vec::{impl core::default::Default for alloc::vec::Vec<T>}::default]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4616:4-4616:26
     Name pattern: [alloc::vec::{core::default::Default<alloc::vec::Vec<@T>>}::default]
@@ -345,6 +374,108 @@ axiom
   merc_utilities.tagged_index.TagIndex T Tag → Slice Std.U8 → Result (Slice
     Std.U8)
 
+/-- [merc_data::data_expression::inner::{merc_data::data_expression::inner::DataFunctionSymbol}::copy]:
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 54:0-54:20
+    Name pattern: [merc_data::data_expression::inner::{merc_data::data_expression::inner::DataFunctionSymbol}::copy]
+    Visibility: public -/
+@[rust_fun
+  "merc_data::data_expression::inner::{merc_data::data_expression::inner::DataFunctionSymbol}::copy"]
+axiom merc_data.data_expression.inner.DataFunctionSymbol.copy
+  :
+  merc_data.data_expression.inner.DataFunctionSymbol → Result
+    merc_data.data_expression.inner.DataFunctionSymbolRef
+
+/-- [merc_data::data_expression::inner::{impl core::clone::Clone for merc_data::data_expression::inner::DataExpression}::clone]:
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 54:0-54:20
+    Name pattern: [merc_data::data_expression::inner::{core::clone::Clone<merc_data::data_expression::inner::DataExpression>}::clone]
+    Visibility: public -/
+@[rust_fun
+  "merc_data::data_expression::inner::{core::clone::Clone<merc_data::data_expression::inner::DataExpression>}::clone"]
+axiom merc_data.data_expression.inner.DataExpression.Insts.CoreCloneClone.clone
+  :
+  merc_data.data_expression.inner.DataExpression → Result
+    merc_data.data_expression.inner.DataExpression
+
+/-- [merc_data::data_expression::inner::{impl core::cmp::Ord for merc_data::data_expression::inner::DataExpression}::cmp]:
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 54:0-54:20
+    Name pattern: [merc_data::data_expression::inner::{core::cmp::Ord<merc_data::data_expression::inner::DataExpression>}::cmp]
+    Visibility: public -/
+@[rust_fun
+  "merc_data::data_expression::inner::{core::cmp::Ord<merc_data::data_expression::inner::DataExpression>}::cmp"]
+axiom merc_data.data_expression.inner.DataExpression.Insts.CoreCmpOrd.cmp
+  :
+  merc_data.data_expression.inner.DataExpression →
+    merc_data.data_expression.inner.DataExpression → Result Ordering
+
+/-- [merc_data::data_expression::inner::{impl core::cmp::PartialEq<merc_data::data_expression::inner::DataExpression> for merc_data::data_expression::inner::DataExpression}::eq]:
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 54:0-54:20
+    Name pattern: [merc_data::data_expression::inner::{core::cmp::PartialEq<merc_data::data_expression::inner::DataExpression, merc_data::data_expression::inner::DataExpression>}::eq]
+    Visibility: public -/
+@[rust_fun
+  "merc_data::data_expression::inner::{core::cmp::PartialEq<merc_data::data_expression::inner::DataExpression, merc_data::data_expression::inner::DataExpression>}::eq"]
+axiom
+  merc_data.data_expression.inner.DataExpression.Insts.CoreCmpPartialEqDataExpression.eq
+  :
+  merc_data.data_expression.inner.DataExpression →
+    merc_data.data_expression.inner.DataExpression → Result Bool
+
+/-- [merc_data::data_expression::inner::{impl core::cmp::PartialEq<merc_data::data_expression::inner::DataFunctionSymbolRef<'a>> for merc_data::data_expression::inner::DataFunctionSymbolRef<'a>}::eq]:
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 54:0-54:20
+    Name pattern: [merc_data::data_expression::inner::{core::cmp::PartialEq<merc_data::data_expression::inner::DataFunctionSymbolRef<'a>, merc_data::data_expression::inner::DataFunctionSymbolRef<'a>>}::eq]
+    Visibility: public -/
+@[rust_fun
+  "merc_data::data_expression::inner::{core::cmp::PartialEq<merc_data::data_expression::inner::DataFunctionSymbolRef<'a>, merc_data::data_expression::inner::DataFunctionSymbolRef<'a>>}::eq"]
+axiom
+  merc_data.data_expression.inner.DataFunctionSymbolRef.Insts.CoreCmpPartialEqDataFunctionSymbolRef.eq
+  :
+  merc_data.data_expression.inner.DataFunctionSymbolRef →
+    merc_data.data_expression.inner.DataFunctionSymbolRef → Result Bool
+
+/-- [merc_data::data_expression::inner::{impl merc_aterm::aterm::Term for merc_data::data_expression::inner::DataExpression}::shared]:
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 54:0-54:20
+    Name pattern: [merc_data::data_expression::inner::{merc_aterm::aterm::Term<merc_data::data_expression::inner::DataExpression>}::shared]
+    Visibility: public -/
+@[rust_fun
+  "merc_data::data_expression::inner::{merc_aterm::aterm::Term<merc_data::data_expression::inner::DataExpression>}::shared"]
+axiom
+  merc_data.data_expression.inner.DataExpression.Insts.Merc_atermAtermTerm.shared
+  :
+  merc_data.data_expression.inner.DataExpression → Result
+    (merc_unsafety.stable_pointer_set.StablePointer
+    merc_aterm.storage.shared_term.SharedTerm)
+
+/-- [merc_data::data_expression::inner::{impl merc_aterm::aterm::Term for merc_data::data_expression::inner::DataExpression}::borrow]:
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 54:0-54:20
+    Name pattern: [merc_data::data_expression::inner::{merc_aterm::aterm::Term<merc_data::data_expression::inner::DataExpression>}::borrow]
+    Visibility: public -/
+@[rust_fun
+  "merc_data::data_expression::inner::{merc_aterm::aterm::Term<merc_data::data_expression::inner::DataExpression>}::borrow"]
+axiom
+  merc_data.data_expression.inner.DataExpression.Insts.Merc_atermAtermTerm.borrow
+  :
+  merc_data.data_expression.inner.DataExpression → Result
+    merc_aterm.aterm.ATermRef
+
+/-- [merc_data::data_expression::inner::{merc_data::data_expression::inner::DataExpression}::data_function_symbol]:
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 100:8-100:71
+    Name pattern: [merc_data::data_expression::inner::{merc_data::data_expression::inner::DataExpression}::data_function_symbol]
+    Visibility: public -/
+@[rust_fun
+  "merc_data::data_expression::inner::{merc_data::data_expression::inner::DataExpression}::data_function_symbol"]
+axiom merc_data.data_expression.inner.DataExpression.data_function_symbol
+  :
+  merc_data.data_expression.inner.DataExpression → Result
+    merc_data.data_expression.inner.DataFunctionSymbolRef
+
+/-- [merc_data::data_terms::is_data_variable]:
+    Source: '3rd-party/merc/crates/rewriter/data/src/data_terms.rs', lines 257:0-257:50
+    Name pattern: [merc_data::data_terms::is_data_variable]
+    Visibility: public -/
+@[rust_fun "merc_data::data_terms::is_data_variable"]
+axiom merc_data.data_terms.is_data_variable
+  {T : Type _} (merc_atermatermTermInst : merc_aterm.aterm.Term T) :
+  T → Result Bool
+
 /-- [merc_io::progress::{merc_io::progress::TimeProgress<T>}::print]:
     Source: '3rd-party/merc/crates/core/io/src/progress.rs', lines 38:4-38:34
     Name pattern: [merc_io::progress::{merc_io::progress::TimeProgress<@T>}::print]
@@ -370,7 +501,7 @@ axiom merc_reduction.block_partition.BlockPartition.assert_consistent
   : merc_reduction.block_partition.BlockPartition → Result Bool
 
 /-- [merc_utilities::timing::{merc_utilities::timing::Timing}::measure]:
-    Source: '3rd-party/merc/crates/core/utilities/src/timing.rs', lines 37:4-39:25
+    Source: '3rd-party/merc/crates/core/utilities/src/timing.rs', lines 38:4-40:25
     Name pattern: [merc_utilities::timing::{merc_utilities::timing::Timing}::measure]
     Visibility: public -/
 @[rust_fun "merc_utilities::timing::{merc_utilities::timing::Timing}::measure"]
@@ -425,9 +556,149 @@ axiom merc_utilities.tagged_index.TagIndex.Insts.CoreHashHash.hash
   merc_utilities.tagged_index.TagIndex T Tag → H → Result H
 
 /-- [merc_reduction::signature_refinement::new_worklist_progress]:
-    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1405:0-1405:58
+    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1383:0-1383:58
     Name pattern: [merc_reduction::signature_refinement::new_worklist_progress] -/
 @[rust_fun "merc_reduction::signature_refinement::new_worklist_progress"]
 axiom merc_reduction.signature_refinement.new_worklist_progress
   : Result (merc_io.progress.TimeProgress (Std.Usize × Std.Usize))
+
+/-- [merc_sabre::rewrite_specification::{impl core::clone::Clone for merc_sabre::rewrite_specification::Rule}::clone]:
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/rewrite_specification.rs', lines 106:16-106:21
+    Name pattern: [merc_sabre::rewrite_specification::{core::clone::Clone<merc_sabre::rewrite_specification::Rule>}::clone]
+    Visibility: public -/
+@[rust_fun
+  "merc_sabre::rewrite_specification::{core::clone::Clone<merc_sabre::rewrite_specification::Rule>}::clone"]
+axiom merc_sabre.rewrite_specification.Rule.Insts.CoreCloneClone.clone
+  :
+  merc_sabre.rewrite_specification.Rule → Result
+    merc_sabre.rewrite_specification.Rule
+
+/-- [merc_sabre::rewrite_specification::{impl core::cmp::PartialEq<merc_sabre::rewrite_specification::Rule> for merc_sabre::rewrite_specification::Rule}::eq]:
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/rewrite_specification.rs', lines 106:27-106:36
+    Name pattern: [merc_sabre::rewrite_specification::{core::cmp::PartialEq<merc_sabre::rewrite_specification::Rule, merc_sabre::rewrite_specification::Rule>}::eq]
+    Visibility: public -/
+@[rust_fun
+  "merc_sabre::rewrite_specification::{core::cmp::PartialEq<merc_sabre::rewrite_specification::Rule, merc_sabre::rewrite_specification::Rule>}::eq"]
+axiom merc_sabre.rewrite_specification.Rule.Insts.CoreCmpPartialEqRule.eq
+  :
+  merc_sabre.rewrite_specification.Rule →
+    merc_sabre.rewrite_specification.Rule → Result Bool
+
+/-- [merc_sabre::rewrite_specification::{impl core::cmp::Ord for merc_sabre::rewrite_specification::Rule}::cmp]:
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/rewrite_specification.rs', lines 106:44-106:47
+    Name pattern: [merc_sabre::rewrite_specification::{core::cmp::Ord<merc_sabre::rewrite_specification::Rule>}::cmp]
+    Visibility: public -/
+@[rust_fun
+  "merc_sabre::rewrite_specification::{core::cmp::Ord<merc_sabre::rewrite_specification::Rule>}::cmp"]
+axiom merc_sabre.rewrite_specification.Rule.Insts.CoreCmpOrd.cmp
+  :
+  merc_sabre.rewrite_specification.Rule →
+    merc_sabre.rewrite_specification.Rule → Result Ordering
+
+/-- [smallvec::{impl smallvec::Array<T> for [T; 4usize]}::size]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2651:16-2651:34; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2658:0-2662:1
+    Name pattern: [smallvec::{smallvec::Array<[@T; 4], @T>}::size]
+    Visibility: public -/
+@[rust_fun "smallvec::{smallvec::Array<[@T; 4], @T>}::size"]
+axiom ArrayT4.Insts.SmallvecArray.size (T : Type _) : Result Std.Usize
+
+/-- [smallvec::{impl core::clone::Clone for smallvec::SmallVec<A, Clause0_Item>}::clone]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2381:4-2381:34
+    Name pattern: [smallvec::{core::clone::Clone<smallvec::SmallVec<@A, @Clause0_Item>>}::clone]
+    Visibility: public -/
+@[rust_fun
+  "smallvec::{core::clone::Clone<smallvec::SmallVec<@A, @Clause0_Item>>}::clone"]
+axiom smallvec.SmallVec.Insts.CoreCloneClone.clone
+  {A : Type _} {Clause0_Item : Type _} (ArrayInst : smallvec.Array A
+  Clause0_Item) (corecloneCloneInst : core.clone.Clone Clause0_Item) :
+  smallvec.SmallVec A Clause0_Item → Result (smallvec.SmallVec A
+    Clause0_Item)
+
+/-- [smallvec::{impl core::cmp::Ord for smallvec::SmallVec<A, Clause0_Item>}::cmp]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2421:4-2421:55
+    Name pattern: [smallvec::{core::cmp::Ord<smallvec::SmallVec<@A, @Clause0_Item>>}::cmp]
+    Visibility: public -/
+@[rust_fun
+  "smallvec::{core::cmp::Ord<smallvec::SmallVec<@A, @Clause0_Item>>}::cmp"]
+axiom smallvec.SmallVec.Insts.CoreCmpOrd.cmp
+  {A : Type _} {Clause0_Item : Type _} (ArrayInst : smallvec.Array A
+  Clause0_Item) (corecmpOrdInst : core.cmp.Ord Clause0_Item) :
+  smallvec.SmallVec A Clause0_Item → smallvec.SmallVec A Clause0_Item →
+    Result Ordering
+
+/-- [smallvec::{impl core::cmp::PartialEq<smallvec::SmallVec<B, Clause1_Item>> for smallvec::SmallVec<A, Clause0_Item>}::eq]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2403:4-2403:45
+    Name pattern: [smallvec::{core::cmp::PartialEq<smallvec::SmallVec<@A, @Clause0_Item>, smallvec::SmallVec<@B, @Clause1_Item>>}::eq]
+    Visibility: public -/
+@[rust_fun
+  "smallvec::{core::cmp::PartialEq<smallvec::SmallVec<@A, @Clause0_Item>, smallvec::SmallVec<@B, @Clause1_Item>>}::eq"]
+axiom smallvec.SmallVec.Insts.CoreCmpPartialEqSmallVec.eq
+  {A : Type _} {B : Type _} {Clause0_Item : Type _} {Clause1_Item : Type _}
+  (ArrayInst : smallvec.Array A Clause0_Item) (ArrayInst1 : smallvec.Array B
+  Clause1_Item) (corecmpPartialEqInst : core.cmp.PartialEq Clause0_Item
+  Clause1_Item) :
+  smallvec.SmallVec A Clause0_Item → smallvec.SmallVec B Clause1_Item →
+    Result Bool
+
+/-- [smallvec::{smallvec::SmallVec<A, Clause0_Item>}::new]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 906:4-906:31
+    Name pattern: [smallvec::{smallvec::SmallVec<@A, @Clause0_Item>}::new]
+    Visibility: public -/
+@[rust_fun "smallvec::{smallvec::SmallVec<@A, @Clause0_Item>}::new"]
+axiom smallvec.SmallVec.new
+  {A : Type _} {Clause0_Item : Type _} (ArrayInst : smallvec.Array A
+  Clause0_Item) :
+  Result (smallvec.SmallVec A Clause0_Item)
+
+/-- [smallvec::{smallvec::SmallVec<A, Clause0_Item>}::push]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 1261:4-1261:42
+    Name pattern: [smallvec::{smallvec::SmallVec<@A, @Clause0_Item>}::push]
+    Visibility: public -/
+@[rust_fun "smallvec::{smallvec::SmallVec<@A, @Clause0_Item>}::push"]
+axiom smallvec.SmallVec.push
+  {A : Type _} {Clause0_Item : Type _} (ArrayInst : smallvec.Array A
+  Clause0_Item) :
+  smallvec.SmallVec A Clause0_Item → Clause0_Item → Result
+    (smallvec.SmallVec A Clause0_Item)
+
+/-- [merc_sabre::set_automaton::automaton::data_arguments_vec]:
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1066:0-1066:64
+    Name pattern: [merc_sabre::set_automaton::automaton::data_arguments_vec] -/
+@[rust_fun "merc_sabre::set_automaton::automaton::data_arguments_vec"]
+axiom merc_sabre.set_automaton.automaton.data_arguments_vec
+  :
+  merc_data.data_expression.inner.DataExpression → Result (alloc.vec.Vec
+    merc_data.data_expression.inner.DataExpression)
+
+/-- [smallvec::{smallvec::SmallVec<A, Clause0_Item>}::len]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 1088:4-1088:30
+    Name pattern: [smallvec::{smallvec::SmallVec<@A, @Clause0_Item>}::len]
+    Visibility: public -/
+@[rust_fun "smallvec::{smallvec::SmallVec<@A, @Clause0_Item>}::len"]
+axiom smallvec.SmallVec.len
+  {A : Type _} {Clause0_Item : Type _} (ArrayInst : smallvec.Array A
+  Clause0_Item) :
+  smallvec.SmallVec A Clause0_Item → Result Std.Usize
+
+/-- [smallvec::{impl core::ops::deref::Deref<[Clause0_Item]> for smallvec::SmallVec<A, Clause0_Item>}::deref]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2104:4-2104:33
+    Name pattern: [smallvec::{core::ops::deref::Deref<smallvec::SmallVec<@A, @Clause0_Item>, [@Clause0_Item]>}::deref]
+    Visibility: public -/
+@[rust_fun
+  "smallvec::{core::ops::deref::Deref<smallvec::SmallVec<@A, @Clause0_Item>, [@Clause0_Item]>}::deref"]
+axiom smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref
+  {A : Type _} {Clause0_Item : Type _} (ArrayInst : smallvec.Array A
+  Clause0_Item) :
+  smallvec.SmallVec A Clause0_Item → Result (Slice Clause0_Item)
+
+/-- [smallvec::{impl core::convert::From<&'a [Clause0_Item]> for smallvec::SmallVec<A, Clause0_Item>}::from]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2267:4-2267:48
+    Name pattern: [smallvec::{core::convert::From<smallvec::SmallVec<@A, @Clause0_Item>, &'a [@Clause0_Item]>}::from]
+    Visibility: public -/
+@[rust_fun
+  "smallvec::{core::convert::From<smallvec::SmallVec<@A, @Clause0_Item>, &'a [@Clause0_Item]>}::from"]
+axiom smallvec.SmallVec.Insts.CoreConvertFromSharedASlice.from
+  {A : Type _} {Clause0_Item : Type _} (ArrayInst : smallvec.Array A
+  Clause0_Item) (corecloneCloneInst : core.clone.Clone Clause0_Item) :
+  Slice Clause0_Item → Result (smallvec.SmallVec A Clause0_Item)
 

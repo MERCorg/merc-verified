@@ -37,6 +37,16 @@ structure core.hash.BuildHasher (Self : Type _) (Self_Hasher : Type _) where
 @[reducible, rust_type "core::marker::PhantomData"]
 def core.marker.PhantomData (T : Type _) := Unit
 
+/-- Trait declaration: [merc_aterm::aterm::Term]
+    Source: '3rd-party/merc/crates/core/aterm/src/aterm.rs', lines 36:0-36:14
+    Name pattern: [merc_aterm::aterm::Term]
+    Visibility: public -/
+@[rust_trait "merc_aterm::aterm::Term"]
+structure merc_aterm.aterm.Term (Self : Type _) where
+  borrow : Self → Result merc_aterm.aterm.ATermRef
+  shared : Self → Result (merc_unsafety.stable_pointer_set.StablePointer
+    merc_aterm.storage.shared_term.SharedTerm)
+
 /-- Trait declaration: [merc_collections::compressed_vec::CompressedEntry]
     Source: '3rd-party/merc/crates/core/collections/src/compressed_vec.rs', lines 469:0-469:25
     Name pattern: [merc_collections::compressed_vec::CompressedEntry]
@@ -277,7 +287,7 @@ inductive merc_reduction.sort_topological.Mark where
 | Permanent : merc_reduction.sort_topological.Mark
 
 /-- [merc_reduction::signature_refinement::branching_bisim_sigref_impl::{closure}]
-    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1234:32-1234:34
+    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1212:32-1212:34
     Name pattern: [merc_reduction::signature_refinement::branching_bisim_sigref_impl::closure] -/
 @[rust_type
   "merc_reduction::signature_refinement::branching_bisim_sigref_impl::closure"]
@@ -286,7 +296,7 @@ def merc_reduction.signature_refinement.branching_bisim_sigref_impl.closure (L
   L × merc_lts.incoming_transitions.IncomingTransitions
 
 /-- [merc_reduction::signature_refinement::branching_signature_refinement::{closure}]
-    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1782:50-1782:52
+    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1760:50-1760:52
     Name pattern: [merc_reduction::signature_refinement::branching_signature_refinement::closure] -/
 @[reducible, rust_type
   "merc_reduction::signature_refinement::branching_signature_refinement::closure"]
@@ -302,7 +312,7 @@ Unit
 def rustc_hash.FxBuildHasher := Unit
 
 /-- [merc_reduction::signature_refinement::WorklistContextBranching]
-    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1673:0-1673:31
+    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1651:0-1651:31
     Name pattern: [merc_reduction::signature_refinement::WorklistContextBranching] -/
 @[rust_type "merc_reduction::signature_refinement::WorklistContextBranching"]
 structure merc_reduction.signature_refinement.WorklistContextBranching where
@@ -319,7 +329,7 @@ structure merc_reduction.signature_refinement.WorklistContextBranching where
     merc_collections.indexed_partition.BlockTag)
 
 /-- [merc_reduction::signature_refinement::strong_bisim_sigref::{closure}]
-    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1218:48-1218:50
+    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1196:48-1196:50
     Name pattern: [merc_reduction::signature_refinement::strong_bisim_sigref::closure] -/
 @[rust_type
   "merc_reduction::signature_refinement::strong_bisim_sigref::closure"]
@@ -328,7 +338,7 @@ def merc_reduction.signature_refinement.strong_bisim_sigref.closure (L :
   L × merc_lts.incoming_transitions.IncomingTransitions
 
 /-- [merc_reduction::signature_refinement::strong_signature_refinement::{closure}]
-    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1531:50-1531:52
+    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1509:50-1509:52
     Name pattern: [merc_reduction::signature_refinement::strong_signature_refinement::closure] -/
 @[reducible, rust_type
   "merc_reduction::signature_refinement::strong_signature_refinement::closure"]
@@ -337,7 +347,7 @@ def merc_reduction.signature_refinement.strong_signature_refinement.closure (L
 Unit
 
 /-- [merc_reduction::signature_refinement::WorklistContextStrong]
-    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1414:0-1414:28
+    Source: '3rd-party/merc/crates/transition_systems/reduction/src/signature_refinement.rs', lines 1392:0-1392:28
     Name pattern: [merc_reduction::signature_refinement::WorklistContextStrong] -/
 @[rust_type "merc_reduction::signature_refinement::WorklistContextStrong"]
 structure merc_reduction.signature_refinement.WorklistContextStrong where
@@ -352,5 +362,133 @@ structure merc_reduction.signature_refinement.WorklistContextStrong where
   split_builder : merc_reduction.block_partition.BlockPartitionBuilder
   state_to_key : alloc.vec.Vec (merc_utilities.tagged_index.TagIndex Std.Usize
     merc_collections.indexed_partition.BlockTag)
+
+/-- [merc_sabre::rewrite_specification::Condition]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/rewrite_specification.rs', lines 92:0-92:20
+    Name pattern: [merc_sabre::rewrite_specification::Condition]
+    Visibility: public -/
+@[rust_type "merc_sabre::rewrite_specification::Condition"]
+structure merc_sabre.rewrite_specification.Condition where
+  lhs : merc_data.data_expression.inner.DataExpression
+  rhs : merc_data.data_expression.inner.DataExpression
+  equality : Bool
+
+/-- [merc_sabre::rewrite_specification::Rule]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/rewrite_specification.rs', lines 107:0-107:15
+    Name pattern: [merc_sabre::rewrite_specification::Rule]
+    Visibility: public -/
+@[rust_type "merc_sabre::rewrite_specification::Rule"]
+structure merc_sabre.rewrite_specification.Rule where
+  conditions : alloc.vec.Vec merc_sabre.rewrite_specification.Condition
+  lhs : merc_data.data_expression.inner.DataExpression
+  rhs : merc_data.data_expression.inner.DataExpression
+
+/-- Trait declaration: [smallvec::Array]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6/src/lib.rs', lines 2549:0-2549:22
+    Name pattern: [smallvec::Array]
+    Visibility: public -/
+@[rust_trait "smallvec::Array"]
+structure smallvec.Array (Self : Type _) (Self_Item : Type _) where
+  size : Result Std.Usize
+
+/-- [merc_sabre::utilities::position::ExplicitPosition]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/utilities/position.rs', lines 20:0-20:27
+    Name pattern: [merc_sabre::utilities::position::ExplicitPosition]
+    Visibility: public -/
+@[rust_type "merc_sabre::utilities::position::ExplicitPosition"]
+structure merc_sabre.utilities.position.ExplicitPosition where
+  indices : smallvec.SmallVec (Array Std.Usize 4#usize) Std.Usize
+
+/-- [merc_sabre::utilities::data_position::DataPosition]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/utilities/data_position.rs', lines 15:0-15:23
+    Name pattern: [merc_sabre::utilities::data_position::DataPosition]
+    Visibility: public -/
+@[reducible, rust_type "merc_sabre::utilities::data_position::DataPosition"]
+def merc_sabre.utilities.data_position.DataPosition :=
+  merc_sabre.utilities.position.ExplicitPosition
+
+/-- [merc_sabre::set_automaton::automaton::MatchAnnouncement]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 60:0-60:28
+    Name pattern: [merc_sabre::set_automaton::automaton::MatchAnnouncement]
+    Visibility: public -/
+@[rust_type "merc_sabre::set_automaton::automaton::MatchAnnouncement"]
+structure merc_sabre.set_automaton.automaton.MatchAnnouncement where
+  rule : merc_sabre.rewrite_specification.Rule
+  position : merc_sabre.utilities.data_position.DataPosition
+  symbols_seen : Std.Usize
+
+/-- [merc_sabre::set_automaton::automaton::MatchObligation]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 93:0-93:26
+    Name pattern: [merc_sabre::set_automaton::automaton::MatchObligation]
+    Visibility: public -/
+@[rust_type "merc_sabre::set_automaton::automaton::MatchObligation"]
+structure merc_sabre.set_automaton.automaton.MatchObligation where
+  pattern : merc_data.data_expression.inner.DataExpression
+  position : merc_sabre.utilities.data_position.DataPosition
+
+/-- [merc_sabre::set_automaton::match_goal::MatchGoal]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 18:0-18:20
+    Name pattern: [merc_sabre::set_automaton::match_goal::MatchGoal]
+    Visibility: public -/
+@[rust_type "merc_sabre::set_automaton::match_goal::MatchGoal"]
+structure merc_sabre.set_automaton.match_goal.MatchGoal where
+  obligations : alloc.vec.Vec
+    merc_sabre.set_automaton.automaton.MatchObligation
+  announcement : merc_sabre.set_automaton.automaton.MatchAnnouncement
+
+/-- [merc_sabre::set_automaton::automaton::GoalsOrInitial]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 111:0-111:19
+    Name pattern: [merc_sabre::set_automaton::automaton::GoalsOrInitial] -/
+@[discriminant isize, rust_type
+  "merc_sabre::set_automaton::automaton::GoalsOrInitial"]
+inductive merc_sabre.set_automaton.automaton.GoalsOrInitial where
+| InitialState : merc_sabre.set_automaton.automaton.GoalsOrInitial
+| Goals :
+  alloc.vec.Vec merc_sabre.set_automaton.match_goal.MatchGoal →
+  merc_sabre.set_automaton.automaton.GoalsOrInitial
+
+/-- [merc_sabre::set_automaton::automaton::Derivative]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 412:0-412:21
+    Name pattern: [merc_sabre::set_automaton::automaton::Derivative]
+    Visibility: public -/
+@[rust_type "merc_sabre::set_automaton::automaton::Derivative"]
+structure merc_sabre.set_automaton.automaton.Derivative where
+  completed : alloc.vec.Vec merc_sabre.set_automaton.match_goal.MatchGoal
+  unchanged : alloc.vec.Vec merc_sabre.set_automaton.match_goal.MatchGoal
+  reduced : alloc.vec.Vec merc_sabre.set_automaton.match_goal.MatchGoal
+
+/-- [merc_sabre::set_automaton::automaton::MatchGoalClassification]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 420:0-420:28
+    Name pattern: [merc_sabre::set_automaton::automaton::MatchGoalClassification] -/
+@[discriminant isize, rust_type
+  "merc_sabre::set_automaton::automaton::MatchGoalClassification"]
+inductive merc_sabre.set_automaton.automaton.MatchGoalClassification where
+| Completed : merc_sabre.set_automaton.automaton.MatchGoalClassification
+| Discarded : merc_sabre.set_automaton.automaton.MatchGoalClassification
+| Unchanged : merc_sabre.set_automaton.automaton.MatchGoalClassification
+| Reducible : merc_sabre.set_automaton.automaton.MatchGoalClassification
+
+/-- [merc_sabre::set_automaton::automaton::State]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 427:0-427:16
+    Name pattern: [merc_sabre::set_automaton::automaton::State]
+    Visibility: public -/
+@[rust_type "merc_sabre::set_automaton::automaton::State"]
+structure merc_sabre.set_automaton.automaton.State where
+  label : merc_sabre.utilities.data_position.DataPosition
+  match_goals : alloc.vec.Vec merc_sabre.set_automaton.match_goal.MatchGoal
+
+/-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{closure}]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 916:57-916:62
+    Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure] -/
+@[reducible, rust_type
+  "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure"]
+def merc_sabre.set_automaton.automaton.State.compute_derivative.closure := Unit
+
+/-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::derive_transition::{closure}]
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 516:38-516:60
+    Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::derive_transition::closure] -/
+@[reducible, rust_type
+  "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::derive_transition::closure"]
+def merc_sabre.set_automaton.automaton.State.derive_transition.closure := Unit
 
 end verified

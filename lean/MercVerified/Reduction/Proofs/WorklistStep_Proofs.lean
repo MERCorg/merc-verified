@@ -92,7 +92,7 @@ private theorem strong_process_worklist_block_step {L Label : Type}
     { ctx with worklist := w } b hbN _ hb0 (partInv_blockWF hp hbN) hbmark
   obtain ⟨idm, hidm, hid⟩ := std.collections.hash.map.HashMapKVSGlobal.default_spec
     (alloc.vec.Vec ((TagIndex Std.Usize LabelTag) × BT)) BT
-    verified.rustc_hash.FxBuildHasher.Insts.CoreDefaultDefault
+    verified.rustc_hash.FxBuildHasher.Insts.CoreDefaultDefault ⟨_, rfl⟩
   have hkts : (alloc.vec.Vec.new (VecTy ((TagIndex Std.Usize LabelTag) × BT))).val = [] := rfl
   obtain ⟨nbi, p1, id1, kts1, sigb1, sb1, stk1, hspm, hstk1, hsplit⟩ :=
     strong_partition_marked_spec LTSInst sys hwf hfit nU hns hp b hbN hbmark idm

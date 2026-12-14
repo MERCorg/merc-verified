@@ -19,6 +19,15 @@ name = "MercLibTest"
 globs = ["MercLibTest.+"]
 allowNonModules = true
 
+# Tests of the `MercVerified` statements on concrete merc states (`lake build MercVerifiedTest`),
+# one file per area under `MercVerifiedTest/`, mirroring `MercVerified/`: that the hypotheses of a
+# headline hold together on a real state, and where it matters that dropping one breaks it. They
+# need the models of `MercVerified/Code/` to compute with. Plain (non-module) Lean files.
+[[lean_lib]]
+name = "MercVerifiedTest"
+globs = ["MercVerifiedTest.+"]
+allowNonModules = true
+
 # `lake comparator` challenges/solutions (see `comparator.json` for `MercLib` and
 # `comparator_MercVerified.json` for `MercVerified`); not a default target, since the
 # challenges state their theorems with `sorry`.
