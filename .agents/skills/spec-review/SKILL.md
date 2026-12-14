@@ -39,11 +39,24 @@ memory of it). Then check:
    `opaque` with no meaning) where the source has real content.
 7. **Citations.** A cited key exists in `docbuild/docs/references.bib`, and the theorem or section number in the docstring says what the docstring
    claims. Never cite from memory.
-8. **Trusted base of translated code.** A contract about Rust code holds only for the code that
-   was translated. Functions in the `opaque` list of `verified/Cargo.toml`, and the `axiom`s and
-   stubs in `MercVerified/Code/*External*.lean`, are assumed, not proved. List the ones the
-   statement depends on. A new entry in either place weakens what the theorem says about merc and
-   is reviewed like a statement change, never added to make a proof go through.
+8. **Trusted base of translated code (External models and opaque lists).** A contract about Rust
+   code holds only for the code that was translated. Functions in the `opaque` list of
+   `verified/Cargo.toml`, and every external **model** in
+   `MercVerified/Code/{TypesExternal,FunsExternal,FunsExternalSpecs}.lean` (there must be zero
+   `axiom`s, enforced by `scripts/CheckExternal.lean`), are part of the trusted
+   statement. List the ones the statement depends on and review each model line-by-line against its
+   cited Rust source:
+   - Does the model match the Rust code, including panic conditions (`fail .panic`)?
+   - Does it avoid over-committing unspecified Rust behaviour (sort stability/tie-breaking, hash
+     values, pool/pointer ordering must stay unspecified via `Classical.choose`/`Classical.choice`)?
+   - Are model function definitions `@[irreducible]`, and do proofs never unfold them directly?
+   - For public API specs: do preconditions cover all documented Rust API usages, and are
+     postconditions direct functional equalities (no decomposed internal-state existentials)?
+   A new opaque entry or external model weakens or changes what the theorem says about merc and is
+   reviewed like a statement change, never added to make a proof go through.
+9. **Never trust comments at face value.** Independently verify every claim a docstring or comment
+   makes (invariant preservation, soundness rationale, cited paper theorem number, Rust file/line).
+   Comments can be stale or wrong; only the Lean statement and source text count.
 
 ## Who reviews
 

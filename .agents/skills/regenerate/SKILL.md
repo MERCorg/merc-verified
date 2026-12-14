@@ -21,7 +21,22 @@ cd ..
 python3 scripts/strip_source_paths.py
 ```
 
-Then update `MercVerified/Code/*External.lean` to implement any new external function stubs.
+Then update `MercVerified/Code/TypesExternal.lean` and `MercVerified/Code/FunsExternal.lean` to
+**model** any new declarations appearing in `TypesExternal_Template.lean` /
+`FunsExternal_Template.lean`:
+- Write a Lean model (`structure` / `inductive` / `def`) citing its Rust source file and line
+  numbers — never leave new declarations as `axiom`, and never use `partial` or `private` on
+  template declarations (see the `aeneas-proofs` skill).
+- Leave unspecified Rust behaviour unspecified (`Classical.choose` / `Classical.choice`), and model
+  Rust panics as `fail .panic`.
+- Mark function models `@[irreducible]` (after their spec theorems) and prove spec theorems in
+  `FunsExternal.lean` / `FunsExternalSpecs.lean`.
+- After rebuilding from `lean/` (`lake build`), run `lake env lean --run ../scripts/CheckExternal.lean`
+  to verify zero axioms, full template coverage with matching types, no template imports, and
+  `@[irreducible]` on every external function model.
+- Note: `merc-verified` currently runs Aeneas in default `loop` combinator mode (without
+  `-loops-to-rec`), so existing proofs use `loop.spec_decr_nat`. Do not add `-loops-to-rec`
+  without planning a campaign to migrate existing loop proofs.
 
 ## Updating Aeneas
 

@@ -47,14 +47,29 @@ opencode uses its own default. Check `opencode models` for what is available. `-
 0. **Statements first.** Delegate the proof of a headline only once its statement has been
    reviewed (the `spec-review` skill, then a human). Workers prove statements; they never choose
    or repair them.
-1. **Inventory.** List the open goals: `grep -rn --include=*.lean '\bsorry\b' MercLib MercVerified`
-   (the `sorry`s in `Challenges/` are intended). For each, note the file and the enclosing
-   declaration.
-2. **Triage.** `lean_goal` on each `sorry` and one `lean_multi_attempt` with
-   `["grind", "simp_all", "omega", "aesop"]`. A goal that closes is done; just apply it. A goal
-   that automation nearly closes, or that is a small self-contained fact, goes to opencode. The
-   rest goes to `lean-prover`, grouped by file.
-3. **Fan out.**
+1. **Resource budget & isolation (before launching workers).**
+   - Each Lean LSP server uses ~8 GB RAM: keep `max parallel heavy Lean agents ≤ RAM_GB / 8`
+     (read-only research/review agents are lightweight and do not count against this limit).
+   - Never give two agents the same file, and never edit an upstream dependency file while a
+     downstream worker is running (check transitive imports first). Do shared cleanup (moving
+     helpers, fixing upstream specs, deduplicating lemmas) in a **cleaning pass between waves
+     only**, after every worker in the wave has finished.
+   - **Never run destructive git commands** (`git checkout`, `git restore`, `git stash`,
+     `git reset`) in multi-agent sessions: they silently wipe sibling workers' uncommitted edits.
+   - Workers must **not** spawn heavy nested Lean subagents (other than single-lemma
+     `delegate_proof.py` within the RAM budget).
+2. **Inventory.** List the open goals: `grep -rn --include=*.lean '\bsorry\b' MercLib MercVerified`
+   (the `sorry`s in `Challenges/` are intended). For each, note the file, enclosing declaration,
+   and estimated difficulty (easy / medium / hard).
+3. **Triage & sizing.** `lean_goal` on each `sorry` and one `lean_multi_attempt` with
+   `["agrind", "grind", "simp_all", "scalar_tac", "aesop"]` (in `MercLib/`: `["grind", "simp_all",
+   "omega", "aesop"]`). A goal that closes is done; just apply it. Size each worker unit by
+   difficulty: **3–5 easy**, **1–2 medium**, or **1 hard** `sorry` per worker. Routine goals go to
+   opencode; multi-lemma / invariant proofs go to `lean-prover`, grouped by file.
+4. **Fan out (invoke skills first).**
+   - Every worker prompt must start by telling the worker to read the relevant skills first
+     (`prove`, `lean-conventions`, and `aeneas-proofs` for `MercVerified/`) and verify that
+     `lean-lsp-mcp` tools are available before starting.
    - Opencode: one `scripts/opencode/delegate_proof.py` per lemma, run with `run_in_background`. Runs on
      *different* files may go in parallel (the script refuses a second run on the same file, and
      serialises the `lake build`s). Lemmas in the same file go one after another.
@@ -69,14 +84,22 @@ opencode uses its own default. Check `opencode models` for what is available. `-
      helper a doc comment naming the step of the source proof it is, and when the work spans
      sessions, record the plan (helpers, their sources, who proves what, what is open) in the
      workspace's `plans/` so that a fresh session can continue.
-4. **Collect.** For each `FAILED`, read the explanation. If it says the statement is false or
-   lacks a hypothesis, fix the statement (it is your helper lemma, not a spec) or rethink the
-   plan, rather than retrying the same thing. Retry with another model or a hint at most once;
-   then give the lemma to `lean-prover` or prove it yourself.
-5. **Check once at the end.** Run `lake build`, both comparator configs and the export check, as
-   listed in the `build` skill, and the audit in the `prove` skill's "Accepting a proof". Helpers added by
-   workers are `private`, so `EXPORTS.md` should not change; if it does, a worker exported
-   something by mistake.
+5. **Collect & review from scratch.**
+   - For each `FAILED`, read the explanation. If it says the statement is false or lacks a
+     hypothesis, fix the statement (it is your helper lemma, not a spec) or rethink the plan,
+     rather than retrying the same thing. Retry with another model or a hint at most once; then
+     give the lemma to `lean-prover` or prove it yourself.
+   - When running a review pass on completed proofs, run every review **from scratch** (do not bias
+     the reviewer with prior round findings; the reviewer must **read** the modified files, not
+     just grep, and never trust comments). If a 3rd review round still finds issues, escalate to
+     the user.
+   - Between waves, triage new helpers into: (a) shared project helpers (move to a shared proof
+     utility respecting the import DAG), (b) upstream Aeneas stdlib candidates (report to user),
+     and (c) file-local `private` helpers.
+6. **Check once at the end.** Run `lake build`, both comparator configs and the export check, as
+   listed in the `build` skill, and the full audit in the `prove` skill's "Accepting a proof".
+   Helpers added by workers are `private`, so `EXPORTS.md` should not change; if it does, a worker
+   exported something by mistake.
 
 ## Rules
 

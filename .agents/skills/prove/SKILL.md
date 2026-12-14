@@ -5,11 +5,21 @@ description: lean-lsp MCP workflow, key tools, and definitions for interactive L
 
 ## AI Agent Workflow (lean-lsp MCP)
 
-Prove interactively with the `lean-lsp` MCP server; check that it is available. Its own
-instructions describe the tools. Search this repository with `lean_local_search` before the
-rate-limited Mathlib/cslib searches.
+Prove interactively with the `lean-lsp` MCP server. **If `lean_goal` and `lean_diagnostic_messages`
+are not available in your tool palette, STOP IMMEDIATELY and ask the user to connect `lean-lsp-mcp`**
+— do not fall back to `lake build` loops or dispatch proof agents without it.
 
-With several open goals, or a proof that breaks into independent helper lemmas, split the work across `lean-prover` subagents and opencode instances: see the `delegate-proofs` skill.
+- **Initial warm-up:** run `lake build` **once** from `lean/` at session start (or after a
+  `git pull`/`merge`/branch switch) so `.olean` caches exist and the LSP does not hit cold-start
+  timeouts. **Never run `lake clean` or delete `.lake/`.**
+- **LSP timeout / crash recovery:** on `"Error: Not connected"` or `-32001: Request timed out`,
+  **never reflexively call `lean_build`**. The LSP auto-restarts in 1–2 minutes; wait ~2 minutes
+  and retry (up to 3× before considering `lean_build`).
+- Search this repository with `lean_local_search` (fast, unlimited) before rate-limited external
+  searches (`lean_leansearch`, `lean_loogle`, `lean_hammer_premise`).
+- With several open goals, or a proof that breaks into independent helper lemmas, split the work
+  across `lean-prover` subagents and opencode instances: see the `delegate-proofs` skill.
+- When working in `MercVerified/`, also load and follow the `aeneas-proofs` skill.
 
 ## Checking a file — prefer `lean_diagnostic_messages` over `lake build`
 
@@ -31,29 +41,54 @@ Per the lean-conventions skill's spec/Proofs/challenge split, headline theorems 
 lean_verify(file_path="<absolute path of the Proofs file>", theorem_name="<fully qualified name, as in the comparator config>")
 ```
 
-Only scans the given file, not its imports, so run it on the file that actually declares the theorem. Permitted axioms are `propext`, `Classical.choice`, `Quot.sound`, and for `MercVerified` the Aeneas boundary axioms listed in `comparator_MercVerified.json`. Before calling a headline done, run the matching `lake comparator --config ...` (see the `build` skill): it also catches a statement that drifted from its challenge.
+Only scans the given file, not its imports, so run it on the file that actually declares the theorem. Permitted axioms are `propext`, `Classical.choice`, and `Quot.sound` only (in both `comparator.json` and `comparator_MercVerified.json`). Before calling a headline done, run the matching `lake comparator --config ...` (see the `build` skill): it also catches a statement that drifted from its challenge.
 
 ## Accepting a proof
 
-A proof, whoever wrote it, counts as done only after this audit. Run it on the diff of the work,
-not on the worker's report.
+<!-- ⚠️ SYNC RULE: source of truth is the `aeneas-proofs` and `lean-conventions` skills -->
 
-1. No `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` or
-   `set_option debug.*` was added: `git diff -U0 -- '*.lean' | grep -E '^\+.*\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe)\b'`.
-2. No placeholder definition was added to make a goal go away: a `def` that is `True`, a constant,
-   an `opaque`, or a `Classical.choose` of something that was never proved to exist.
-3. The human-vetted files did not change, unless that change was the task: `git diff --stat --
-   Challenges comparator*.json EXPORTS.md` (from `lean/`) and the spec files of the area. A changed statement is
-   a contract change and goes to the user (see the `spec-review` skill).
-4. `lean_verify` on each headline touched shows only the permitted axioms, and
-   `lake comparator` and `lake env lean --run ../scripts/CheckExports.lean` pass (see the `build`
-   skill).
-5. The proof uses the hypotheses its source uses. If it closes from automation alone, or never
-   uses a hypothesis, run the `spec-review` checks before reporting it as done.
+A proof, whoever wrote it, counts as done only after this audit. Run it on the diff and by
+**reading the modified files** (not just grep, and never taking the worker's report or comments at
+face value).
+
+1. **Zero trust-boundary cheats:** no `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`,
+   `extern`, `unsafe`, `def ... := sorry`, or `set_option debug.*` was added:
+   `git diff -U0 -- '*.lean' | grep -E '^\+.*\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe)\b'`.
+   Never convert a `sorry` into an `axiom`, and never axiomatise a transparent function.
+2. **No banned constructs (mechanical check):**
+   - Everywhere: no `all_goals`, no `maxRecDepth`, no `set_option ... in` inside a `by` block, no
+     `maxHeartbeats` ≥ 8M, and **zero compiler warnings** (unused `simp` args, dead tactics, unused
+     variables, too many ids, unnecessary `<;>` — including around any remaining `sorry`).
+   - In `MercVerified/` (see the `aeneas-proofs` skill): no `omega`, `linarith`, `nlinarith`, bare
+     `congr` (use `fcongr`), `step* <;>`, named `cases ... with | Ctor =>` arms,
+     `partial_fixpoint_induct`, `unfold` of Aeneas stdlib (`Aeneas.*`, `Std.*`, `core.*`, `alloc.*`),
+     or unfolding of `FunsExternal.lean` model definitions (always go through spec theorems).
+3. **Manual structural & performance check (read the files):**
+   - No placeholder definition (`True`, a constant, an `opaque`, or an unproved `Classical.choose`).
+   - No multi-line or 3+ inline `(by ...)` arguments in `exact`/`apply`/`refine`, and no expensive
+     `(by cases ... <;> simp_all ...)` in theorem type signatures.
+   - Proof and file wall-clock time **< 60s** (check with `time lake env lean <file>` or the
+     `measure` tactic from the `aeneas-proofs` skill — remember `trace.profiler` misses kernel
+     type-checking time!).
+   - Any `sorry`'d proof is plain `sorry` (no slow `step*` before `sorry`).
+4. **Human-vetted files untouched**, unless that change was the task: `git diff --stat --
+   Challenges comparator*.json EXPORTS.md` (from `lean/`) and the spec files of the area. A changed
+   statement is a contract change and goes to the user (see the `spec-review` skill).
+5. **Checkers pass:** `lean_verify` on each headline touched shows only the standard axioms
+   (`propext`, `Classical.choice`, `Quot.sound`), and `lake comparator`,
+   `lake env lean --run ../scripts/CheckExports.lean`, and (for `MercVerified`)
+   `lake env lean --run ../scripts/CheckExternal.lean` pass (see the `build` skill).
+6. **Hypotheses used:** the proof uses the hypotheses its source uses. If it closes from automation
+   alone, or never uses a hypothesis, run the `spec-review` checks before reporting it as done.
 
 ## Proof idioms in this repo
 
-- **Translated-code contracts** (theorems about Aeneas-translated Rust in `MercVerified/`) go through `Aeneas.Std.WP`: `spec_bind`, `spec_imp_exists`, `loop.spec_decr_nat` with explicit `measure`/`inv`/`post`, and `unfold <def>` before stepping through a `do`-block. The shape is fairly fixed: read an existing loop proof first (`grep -rln spec_decr_nat MercVerified`).
+- **Translated-code contracts (`MercVerified/`)**: follow the `aeneas-proofs` skill — `@[step]` /
+  `@[local step]` specs using `⦃ (res : T) => ... ⦄`, `step` / `step*` / `step*?` with immediate
+  `· agrind` scaffolding, `loop.spec_decr_nat` for `loop` combinators, fold decomposition for large
+  functions (>10 monadic steps or >15 residual `step*` goals), `agrind` > `grind` > `scalar_tac`,
+  and `fcongr`. Always report misbehaving Aeneas tactics (`step`, `agrind`, `scalar_tac`) rather
+  than working around them with hacks.
 - **`while`/`for` loops in `Id.run do` pseudocode** (`MercLib/Algorithms/`): prefer Hoare triples (`Std.Do`, `import Std.Tactic.Do`) and `mvcgen` where the loop has a real invariant. Examples: `grep -rln mvcgen MercLib`. The pattern:
   ```
   open Std.Do in

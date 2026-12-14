@@ -19,12 +19,21 @@ lake build MercLib.Theory.Graph.Proofs.Scc_Proofs
 # Run the MercLib tests (MercLibTest/)
 lake test
 
+# Build the MercVerified statement tests (MercVerifiedTest/)
+lake build MercVerifiedTest
+
+# Measure elaboration time of a single file in isolation (target: < 60s)
+time lake env lean MercVerified/Sabre/Proofs/Positions_Proofs.lean
+
 # Check headline theorems (statements and axioms) against the human-vetted challenges
 lake comparator --config comparator.json                # MercLib
 lake comparator --config comparator_MercVerified.json   # MercVerified
 
 # Check the exported API against EXPORTS.md (`--write` regenerates it for review)
 lake env lean --run ../scripts/CheckExports.lean
+
+# Check External models (zero axioms, template coverage, @[irreducible], no template imports)
+lake env lean --run ../scripts/CheckExternal.lean
 
 # --- From the repository root ---
 
