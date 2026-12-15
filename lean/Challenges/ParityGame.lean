@@ -1,10 +1,16 @@
 import MercLib.Theory.ParityGame.Game
 import MercLib.Theory.ParityGame.Attractor
+import MercLib.Theory.ParityGame.Layered
 import MercLib.Theory.ParityGame.FatalAttractor
 import MercLib.Implementation.ParityGame.FatalAttractor
 import MercLib.Implementation.ParityGame.FatalAttractorsAlt
 import MercLib.Algorithms.ParityGame.Zielonka
 import MercLib.Algorithms.ParityGame.ZielonkaSymbolic
+import MercLib.Algorithms.ParityGame.SymbolicSets
+import MercLib.Algorithms.ParityGame.SymbolicAttractor
+import MercLib.Algorithms.ParityGame.LayerTree
+import MercLib.Algorithms.ParityGame.ZielonkaLayered
+import MercLib.Algorithms.ParityGame.VerifyStrategy
 import MercLib.Theory.ParityGame.Valuation
 import MercLib.Theory.ParityGame.Incomplete
 import MercLib.Algorithms.ParityGame.Incomplete
@@ -142,6 +148,80 @@ that wins from every vertex of its region. See `Game.ZielonkaSymCorrect`
 (`Algorithms/ParityGame/ZielonkaSymbolic.lean`). -/
 theorem Game.zielonkaSym_correct [Fintype V] [DecidableEq V] (G : Game V)
     [DecidableRel G.edge] : G.ZielonkaSymCorrect := sorry
+
+/-! ## Layered strategies and symbolic attractors -/
+
+/-- **An attractor layering forces play into `U`.** If `X` is a subgame of `G`, `U ⊆ X`, and `ls`
+is a valid attractor layering (`Game.AttrLayers`) of `U` for player `α` in `X`, then every vertex
+of `α` in `G.attr X α U \ U` has a `PieceMoves`-move into an earlier layer, and every play in `X`
+starting in `G.attr X α U` and conforming to a positional strategy taking only `PieceMoves`-moves on
+`G.attr X α U \ U` eventually reaches `U`. See `Game.LayeredAttractorForces`
+(`Theory/ParityGame/Layered.lean`). -/
+theorem Game.layeredAttractorForces (G : Game V) (X : Set V) (α : Player) (U : Set V)
+    (ls : List (Set V)) : G.LayeredAttractorForces X α U ls := sorry
+
+/-- **The symbolic frontier attractor is correct.** Over a valid finite-set model `M` of `G`, for a
+valid total subgame `X` and valid `U ⊆ X`, `attrFrontier O X α U O.empty` returns a valid set
+denoting `G.attr (M.denote X) α (M.denote U)` and valid layers forming an `AttrLayers` witness. See
+`AttrFrontierCorrect` (`Algorithms/ParityGame/SymbolicAttractor.lean`). -/
+theorem attrFrontierCorrect {S : Type*} (G : Game V) (O : SetOps S) (M : SetModel V G O)
+    (X : S) (α : Player) (U : S) : AttrFrontierCorrect G O M X α U := sorry
+
+/-- **The symbolic chaining attractor is correct.** Under the hypotheses of `attrFrontierCorrect`,
+`attrChaining O X α U O.empty` computes `G.attr (M.denote X) α (M.denote U)` together with a valid
+`AttrLayers` witness. See `AttrChainingCorrect`
+(`Algorithms/ParityGame/SymbolicAttractor.lean`). -/
+theorem attrChainingCorrect {S : Type*} (G : Game V) (O : SetOps S) (M : SetModel V G O)
+    (X : S) (α : Player) (U : S) : AttrChainingCorrect G O M X α U := sorry
+
+/-- **Layer splitting by chaining is correct.** Over a valid finite-set model `M` of `G`, if valid
+`pulled` and `frontier₀` are disjoint and every vertex of `pulled` reaches `frontier₀` along edges
+staying inside `pulled`, then `chainLayers O pulled frontier₀` returns valid pairwise-disjoint
+layers partitioning `pulled` such that every vertex of layer `i` has an edge into `frontier₀` or an
+earlier layer `j < i`. See `ChainLayersCorrect`
+(`Algorithms/ParityGame/SymbolicAttractor.lean`). -/
+theorem chainLayersCorrect {S : Type*} (G : Game V) (O : SetOps S) (M : SetModel V G O)
+    (pulled frontier₀ : S) : ChainLayersCorrect G O M pulled frontier₀ := sorry
+
+/-- **The symbolic saturation attractor is correct.** Under the hypotheses of `attrFrontierCorrect`,
+`attrSaturation O X α U O.empty` computes `G.attr (M.denote X) α (M.denote U)` together with a valid
+`AttrLayers` witness. See `AttrSaturationCorrect`
+(`Algorithms/ParityGame/SymbolicAttractor.lean`). -/
+theorem attrSaturationCorrect {S : Type*} (G : Game V) (O : SetOps S) (M : SetModel V G O)
+    (X : S) (α : Player) (U : S) : AttrSaturationCorrect G O M X α U := sorry
+
+/-- **The balanced layer tree yields the exact piece moves.** Over a valid finite-set model `M` of
+`G`, for valid `owned`, a non-empty valid piece `piece`, valid `u`, and valid `v` (if given), the
+union of `M.denote s × M.denote t` over `LayerTree.visit O (LayerTree.build O owned piece 0) u v`
+equals the set of pairs `(x, y)` with `x ∈ u ∩ owned`, `y ∈ v` (if given), and `x ∈ L_i`, `y ∈ L_j`
+for some `j < i`. See `LayerTreeMovesCorrect` (`Algorithms/ParityGame/LayerTree.lean`). -/
+theorem layerTreeMovesCorrect {S : Type*} (G : Game V) (O : SetOps S) (M : SetModel V G O)
+    (owned : S) (piece : List S) (u : S) (v : Option S) :
+    LayerTreeMovesCorrect G O M owned piece u v := sorry
+
+/-- **Symbolic Zielonka with layered strategies is correct.** Over a valid finite-set model `M` of a
+finite parity game `G`, for any attractor algorithm `alg`, `zielonkaLayered O alg` returns valid
+winning regions partitioning `Set.univ` and valid layered strategies whose `LayeredMoves` win each
+player's region (`Game.MovesWin`). See `ZielonkaLayeredCorrect`
+(`Algorithms/ParityGame/ZielonkaLayered.lean`). -/
+theorem zielonkaLayeredCorrect {S : Type*} (G : Game V) [Finite V] (O : SetOps S)
+    (M : SetModel V G O) (alg : AttractorAlg) : ZielonkaLayeredCorrect G O M alg := sorry
+
+/-- **Restricted predecessors match the strategy-restricted edges.** Over a valid finite-set model
+`M` of `G`, for valid `pieces`, `u` and `v`, `preRestricted` is valid and denotes the vertices of
+`u` with an edge into `v` that, when owned by `α`, is permitted by `pieces`. See
+`PreRestrictedCorrect` (`Algorithms/ParityGame/VerifyStrategy.lean`). -/
+theorem preRestrictedCorrect {S : Type*} (G : Game V) (O : SetOps S) (M : SetModel V G O)
+    (α : Player) (pieces : List (List S)) (u v : S) :
+    PreRestrictedCorrect G O M α pieces u v := sorry
+
+/-- **Symbolic strategy verification is sound.** Over a valid finite-set model `M` of a finite
+parity game `G`, if `verifyStrategy O alg α W pieces = true` for valid `W` and `pieces`, then
+`pieces` wins `W` for player `α` in `G` (`Game.MovesWin`). See `VerifySound`
+(`Algorithms/ParityGame/VerifyStrategy.lean`). -/
+theorem verifySound {S : Type*} (G : Game V) [Finite V] (O : SetOps S) (M : SetModel V G O)
+    (alg : AttractorAlg) (α : Player) (W : S) (pieces : List (List S)) :
+    VerifySound G O M alg α W pieces := sorry
 
 /-! ## Incomplete parity games ([Laveaux2022]) -/
 

@@ -3,6 +3,7 @@ import MercLib.Algorithms.LDD.SetOperations
 import MercLib.Algorithms.LDD.Cube
 import MercLib.Algorithms.LDD.Relational
 import MercLib.Algorithms.LDD.Reachability
+import MercLib.Algorithms.LDD.PreSaturation
 
 /-!
 # Comparator challenge: list decision diagrams (human-vetted)
@@ -80,6 +81,15 @@ See `SuccessorsCorrect` (`Algorithms/LDD/Relational.lean`). -/
 theorem successorsCorrect (m : List Access) (X R : Ldd α) (n : ℕ) : SuccessorsCorrect m X R n :=
   sorry
 
+/-- **Relational predecessors are correct.** If `X` and `U` are well-formed LDDs of height `n`, the
+meta description `m` has at most `n` entries, and `R` is a well-formed LDD of height `relWidth m`,
+then `Ldd.predecessors m X R U` is a well-formed LDD of height `n` representing the vectors `x ∈ U`
+with `Apply m t x y` for some `y ∈ X` and `t ∈ R`. See `PredecessorsCorrect`
+(`Algorithms/LDD/Relational.lean`). -/
+theorem predecessorsCorrect (m : List Access) (X R U : Ldd α) (n : ℕ) :
+    PredecessorsCorrect m X R U n :=
+  sorry
+
 /-! ## Reachability -/
 
 /-- **Breadth-first search is correct.** If every event of `E` is well-formed for vectors of length
@@ -154,6 +164,27 @@ of `X` at `p` from a well-formed `S` of height `n - p` between `X` and its reach
 changes nothing, which stops the loop, or yields a strictly larger set of vectors reachable from
 `X`. See `ReachTerminates` (`Algorithms/LDD/Reachability.lean`). -/
 theorem reachTerminates (E : List (Event α)) (n p : ℕ) (X : Ldd α) : ReachTerminates E n p X :=
+  sorry
+
+/-! ## Constrained backward saturation ([Zhao2009]) -/
+
+/-- **Constrained backward saturation is correct ([Zhao2009]).** If every event of `E` is
+well-formed for vectors of length `n`, `p ≤ n`, and `X` and `C` are well-formed LDDs of height
+`n - p`, then `Ldd.saturatePre E n p C X` is a well-formed LDD of height `n - p` representing
+`PreSat E p C.denote X.denote` (`μY. X ∪ (C ∩ pre(Y))` for events with `top ≥ p`). No finiteness
+hypothesis is needed because `PreSat E p C X ⊆ X ∪ C` is already finite. See `SaturatePreCorrect`
+(`Algorithms/LDD/PreSaturation.lean`). -/
+theorem saturatePreCorrect (E : List (Event α)) (n p : ℕ) (C X : Ldd α) :
+    SaturatePreCorrect E n p C X :=
+  sorry
+
+/-- **Constrained backward saturation terminates ([Zhao2009]).** Under the hypotheses of
+`saturatePreCorrect` with `p < n`, a round of the loop of `Ldd.saturatePre E n p C X` from a
+well-formed `S` of height `n - p` between `X` and `PreSat E p C X`, in which firing the events at
+`p` backward within `C` changes `S`, ends in a strictly larger subset of `PreSat E p C X`. See
+`SaturatePreTerminates` (`Algorithms/LDD/PreSaturation.lean`). -/
+theorem saturatePreTerminates (E : List (Event α)) (n p : ℕ) (C X : Ldd α) :
+    SaturatePreTerminates E n p C X :=
   sorry
 
 end MercLib.LDD

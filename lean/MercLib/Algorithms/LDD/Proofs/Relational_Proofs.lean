@@ -518,4 +518,9 @@ theorem successorsCorrect (m : List Access) (X R : Ldd α) (n : ℕ) : Successor
   fun hm hX hR =>
     ⟨(successors_correct m hm hX hR).1, Set.ext (successors_correct m hm hX hR).2⟩
 
+/-- **Relational predecessors are correct.** -/
+theorem predecessorsCorrect (m : List Access) (X R U : Ldd α) (n : ℕ) :
+    PredecessorsCorrect m X R U n := by
+  sorry
+
 end MercLib.LDD
