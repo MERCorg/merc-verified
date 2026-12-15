@@ -65,16 +65,13 @@ structure Automaton (F : Type) where
   delta : Finset (Transition F)
   eta : Finset (Output F)
 
-/-- A configuration `(s, p)`: state `s` is to be evaluated at position `p` of the term. -/
-abbrev Config (F : Type) := State F × Position
-
 section Construct
 
 variable [Fintype F] (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → Position)
 
 /-- The entries of the table `δ` for the state `s`. -/
 def edges (s : State F) : Finset (Transition F) :=
-  Finset.univ.biUnion fun f => (delta ar Ls s (L s) f).image fun n => ⟨s, f, n.1, n.2⟩
+  Finset.univ.biUnion fun f => (delta ar Ls s (L s) f).image fun n => ⟨s, f, n.state, n.pos⟩
 
 /-- The entries of the table `η` for the state `s`. -/
 def outputs (s : State F) : Finset (Output F) :=
@@ -103,29 +100,29 @@ variable (M : Automaton F) (L : State F → Position)
 
 /-- The matches announced in configuration `c` of the evaluation of `t`. -/
 def Automaton.announced (t : Pat F) (c : Config F) : Finset (At F) :=
-  match headAt t (c.2 ++ L c.1) with
-  | some f => (M.eta.filter fun o => o.state = c.1 ∧ o.symbol = f).image fun o =>
-      ⟨o.announcement.pat, c.2 ++ o.announcement.pos⟩
+  match headAt t (c.pos ++ L c.state) with
+  | some f => (M.eta.filter fun o => o.state = c.state ∧ o.symbol = f).image fun o =>
+      ⟨o.announcement.pat, c.pos ++ o.announcement.pos⟩
   | none => ∅
 
 /-- The configurations that configuration `c` of the evaluation of `t` leads to. -/
 def Automaton.successors (t : Pat F) (c : Config F) : Finset (Config F) :=
-  match headAt t (c.2 ++ L c.1) with
-  | some f => (M.delta.filter fun e => e.source = c.1 ∧ e.symbol = f).image fun e =>
-      (e.target, c.2 ++ e.pos)
+  match headAt t (c.pos ++ L c.state) with
+  | some f => (M.delta.filter fun e => e.source = c.state ∧ e.symbol = f).image fun e =>
+      ⟨e.target, c.pos ++ e.pos⟩
   | none => ∅
 
 /-- Evaluate the automaton `M` on `t`: the matches, and the positions inspected with multiplicity.
 `pick` chooses the configurations to process next. -/
 def findMatches (pick : Finset (Config F) → Finset (Config F)) (t : Pat F) :
     Finset (At F) × Multiset Position := Id.run do
-  let mut W : Finset (Config F) := {(M.init, [])}
+  let mut W : Finset (Config F) := {⟨M.init, []⟩}
   let mut A : Finset (At F) := ∅
   let mut inspected : Multiset Position := 0
   while W ≠ ∅ do
     let B := pick W
     A := A ∪ B.biUnion (M.announced L t)
-    inspected := inspected + B.val.map fun c => c.2 ++ L c.1
+    inspected := inspected + B.val.map fun c => c.pos ++ L c.state
     W := (W \ B) ∪ B.biUnion (M.successors L t)
   return (A, inspected)
 
@@ -140,7 +137,7 @@ def ConstructCorrect : Prop :=
     let M := construct ar Ls L
     M.init = initial Ls ∧ (∀ s, s ∈ M.states ↔ Reachable ar Ls L s) ∧
       (∀ s f s' p', ⟨s, f, s', p'⟩ ∈ M.delta ↔
-        Reachable ar Ls L s ∧ (s', p') ∈ delta ar Ls s (L s) f) ∧
+        Reachable ar Ls L s ∧ ⟨s', p'⟩ ∈ delta ar Ls s (L s) f) ∧
       (∀ s f a, ⟨s, f, a⟩ ∈ M.eta ↔ Reachable ar Ls L s ∧ a ∈ eta ar s (L s) f)
 
 /-- **Correctness of matching**: for every way of choosing the batches, `findMatches` on the

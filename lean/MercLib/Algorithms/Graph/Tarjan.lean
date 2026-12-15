@@ -52,27 +52,42 @@ structure Ctx (n : ℕ) where
 def init (g : Graph n) : Ctx n :=
   ⟨fun _ => g.unv, fun _ => g.unv, fun _ => false, [], [], 0, 0, fun _ => 0, 0⟩
 
+/-- The result of `scan`. -/
+structure ScanResult (n : ℕ) where
+  /-- The first unvisited edge target, if there is one. -/
+  child : Option (Fin n)
+  /-- The position to resume at. -/
+  resume : ℕ
+  /-- The updated context. -/
+  ctx : Ctx n
+
 /-- `scc_next_child`: scan the remaining transitions `ts` of `s` (the first one at position `idx`);
 returns the first unvisited edge target (marking it queued), the position to resume at and the
 updated context. -/
-def scan (g : Graph n) (s : Fin n) : List (Bool × Fin n) → ℕ → Ctx n → Option (Fin n) × ℕ × Ctx n
-  | [], idx, c => (none, idx, c)
+def scan (g : Graph n) (s : Fin n) : List (Bool × Fin n) → ℕ → Ctx n → ScanResult n
+  | [], idx, c => ⟨none, idx, c⟩
   | (h, v) :: ts, idx, c =>
     if h then
       if c.disc v = g.unv then
-        (some v, idx + 1, { c with disc := Function.update c.disc v 0 })
+        ⟨some v, idx + 1, { c with disc := Function.update c.disc v 0 }⟩
       else if c.onSt v && decide (c.disc v < c.low s) then
         scan g s ts (idx + 1) { c with low := Function.update c.low s (c.disc v) }
       else scan g s ts (idx + 1) c
     else scan g s ts (idx + 1) c
 
+/-- The result of `popComp`: the parts of the context that popping a component changes. -/
+structure Popped (n : ℕ) where
+  stk : List (Fin n)
+  onSt : Fin n → Bool
+  blk : Fin n → ℕ
+
 /-- `scc_pop_component`: pop the stack down to and including `s`, assigning the block `e`.
 `none` if the stack runs empty (an `unwrap` on `None`). -/
 def popComp (s : Fin n) (e : ℕ) :
-    List (Fin n) → (Fin n → Bool) → (Fin n → ℕ) → Option (List (Fin n) × (Fin n → Bool) × (Fin n → ℕ))
+    List (Fin n) → (Fin n → Bool) → (Fin n → ℕ) → Option (Popped n)
   | [], _, _ => none
   | u :: rest, onSt, blk =>
-    if u = s then some (rest, Function.update onSt u false, Function.update blk u e)
+    if u = s then some ⟨rest, Function.update onSt u false, Function.update blk u e⟩
     else popComp s e rest (Function.update onSt u false) (Function.update blk u e)
 
 /-- `scc_finish` (the work stack no longer contains the entry of `s`). -/
@@ -81,9 +96,9 @@ def finish (s : Fin n) (c : Ctx n) : Option (Ctx n) :=
     if c.disc s = c.low s then
       (popComp s c.eq c.stk c.onSt c.blk).map fun r =>
         { c with
-          stk := r.1
-          onSt := r.2.1
-          blk := r.2.2
+          stk := r.stk
+          onSt := r.onSt
+          blk := r.blk
           eq := c.eq + 1 }
     else some c
   c1.map fun c1 =>
@@ -115,8 +130,8 @@ def step (g : Graph n) (c : Ctx n) : Out n :=
   | (s, off) :: W =>
     let c1 := initNode g s { c with work := W }
     match scan g s ((g.adj s).drop off) off c1 with
-    | (some ch, off', c2) => Out.next { c2 with work := (ch, 0) :: (s, off') :: W }
-    | (none, _, c2) =>
+    | ⟨some ch, off', c2⟩ => Out.next { c2 with work := (ch, 0) :: (s, off') :: W }
+    | ⟨none, _, c2⟩ =>
       match finish s c2 with
       | none => Out.fail
       | some c3 => Out.next c3
@@ -146,9 +161,9 @@ def tarjan (g : Graph n) : Option (Ctx n) := Id.run do
         | (s, off) :: W =>                                         -- resume s at offset off
           let c1 := initNode g s { c with work := W }
           match scan g s ((g.adj s).drop off) off c1 with
-          | (some ch, off', c2) =>                                 -- descend into ch
+          | ⟨some ch, off', c2⟩ =>                                 -- descend into ch
             c := { c2 with work := (ch, 0) :: (s, off') :: W }
-          | (none, _, c2) =>                                       -- s is done
+          | ⟨none, _, c2⟩ =>                                       -- s is done
             match finish s c2 with
             | none => failed := true
             | some c3 => c := c3

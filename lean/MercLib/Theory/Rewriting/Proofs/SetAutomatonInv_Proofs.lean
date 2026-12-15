@@ -256,10 +256,10 @@ private theorem label_mem {L : State F → Position} {s : State F}
   exact ⟨g, hg, a, ha, e⟩
 
 private theorem mem_delta {s s' : State F} {l p' : Position} {f : F} :
-    (s', p') ∈ deltaBy R ar Ls s l f ↔ ∃ g ∈ deriv ar Ls s l f,
+    ⟨s', p'⟩ ∈ deltaBy R ar Ls s l f ↔ ∃ g ∈ deriv ar Ls s l f,
       s' = lift (classOfBy (R l f) (deriv ar Ls s l f) g) ∧
         p' = gcpOf (classOfBy (R l f) (deriv ar Ls s l f) g) := by
-  simp only [deltaBy, classesBy, Finset.mem_image, Prod.mk.injEq]
+  simp only [deltaBy, classesBy, Finset.mem_image, Config.mk.injEq]
   constructor
   · rintro ⟨K, ⟨g, hg, rfl⟩, rfl, rfl⟩; exact ⟨g, hg, rfl, rfl⟩
   · rintro ⟨g, hg, rfl, rfl⟩; exact ⟨_, ⟨g, hg, rfl⟩, rfl, rfl⟩

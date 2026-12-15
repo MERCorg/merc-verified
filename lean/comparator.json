@@ -95,6 +95,7 @@
     "MercLib.Sigref.branchingSigrefTerminates",
     "MercLib.Sigref.branchingSigrefTotal",
     "MercLib.Sigref.branchingSigrefRunCorrect",
+    "MercLib.Sigref.Topo.topoSortRunCorrect",
     "MercLib.Sigref.RP.rpSigrefCorrect",
     "MercLib.Sigref.RP.rpSigrefTerminates",
     "MercLib.Sigref.RP.rpSigrefTotal",

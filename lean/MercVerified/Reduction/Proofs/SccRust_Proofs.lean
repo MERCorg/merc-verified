@@ -223,14 +223,14 @@ private theorem next_child_loop_spec {n : Nat} (hn0 : 0 < n) (hnlt : n < Usize.m
           ok (ctx', child, idx') ∧
         SR n ctx' (MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) s
           ((ts.val.drop index.val).map (fun t => (decide (t.label.index.val = 0), toFin hn0 t.to)))
-          index.val c).2.2 ∧
+          index.val c).ctx ∧
         child.map (fun t => t.index.val) =
           ((MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) s
             ((ts.val.drop index.val).map (fun t => (decide (t.label.index.val = 0), toFin hn0 t.to)))
-            index.val c).1).map Fin.val ∧
+            index.val c).child).map Fin.val ∧
         idx'.val = (MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) s
           ((ts.val.drop index.val).map (fun t => (decide (t.label.index.val = 0), toFin hn0 t.to)))
-          index.val c).2.1 := by
+          index.val c).resume := by
   have hgadj : (gOf LTSInst sys hn0 hnlt).adj s =
       ts.val.map (fun t => (decide (t.label.index.val = 0), toFin hn0 t.to)) := by
     simp [gOf, hts]
@@ -271,14 +271,14 @@ private theorem next_child_loop_spec {n : Nat} (hn0 : 0 < n) (hnlt : n < Usize.m
             ok (ctx', child, idx') ∧
           SR n ctx' (MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) s
             ((ts.val.drop (index1.val)).map (fun t => (decide (t.label.index.val = 0), toFin hn0 t.to)))
-            index1.val c1).2.2 ∧
+            index1.val c1).ctx ∧
           child.map (fun t => t.index.val) =
             ((MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) s
               ((ts.val.drop index1.val).map (fun t => (decide (t.label.index.val = 0), toFin hn0 t.to)))
-              index1.val c1).1).map Fin.val ∧
+              index1.val c1).child).map Fin.val ∧
           idx'.val = (MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) s
             ((ts.val.drop index1.val).map (fun t => (decide (t.label.index.val = 0), toFin hn0 t.to)))
-            index1.val c1).2.1 := by
+            index1.val c1).resume := by
       intro ctx1 c1 hsr1 hb
       obtain ⟨ctx', child, idx', hl, h1, h2, h3⟩ := ih index1 ctx1 c1 (by omega) hsr1
       refine ⟨ctx', child, idx', ?_, h1, h2, h3⟩
@@ -381,8 +381,8 @@ private theorem next_child_loop_spec {n : Nat} (hn0 : 0 < n) (hnlt : n < Usize.m
         have hsc : MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) s
             ((true, toFin hn0 t.to) :: List.map (fun t => (decide (t.label.index.val = 0), toFin hn0 t.to))
               (ts.val.drop index1.val)) index.val c =
-            (some (toFin hn0 t.to), index.val + 1,
-              { c with disc := Function.update c.disc (toFin hn0 t.to) 0 }) := by
+            ⟨some (toFin hn0 t.to), index.val + 1,
+              { c with disc := Function.update c.disc (toFin hn0 t.to) 0 }⟩ := by
           simp [MercLib.Tarjan.scan, hu1, hunv']
         rw [← hdr1] at hsc
         rw [hsc]
@@ -489,7 +489,7 @@ private theorem pop_loop_spec {n : Nat} (s : Fin n) (su : Std.Usize) (hsu : su.v
     (he : e < Usize.max) :
     ∀ (stk : List (Fin n)) (onSt : Fin n → Bool) (blk : Fin n → ℕ) (ctx : SC)
       (rest : List (Fin n)) (onSt' : Fin n → Bool) (blk' : Fin n → ℕ),
-      MercLib.Tarjan.popComp s e stk onSt blk = some (rest, onSt', blk') →
+      MercLib.Tarjan.popComp s e stk onSt blk = some ⟨rest, onSt', blk'⟩ →
       ctx.scc_stack.val.map (fun u : Std.Usize => u.val) = (stk.map Fin.val).reverse →
       view n (fun b : Bool => b) false ctx.on_scc_stack.val = onSt →
       ctx.on_scc_stack.val.length = n →
@@ -587,7 +587,7 @@ private theorem pop_loop_spec {n : Nat} (s : Fin n) (su : Std.Usize) (hsu : su.v
       exact loop_done' _ _ _ (hdone ctx1)
     · have hus : u ≠ s := fun h => hxs (UScalar.eq_of_val_eq (by rw [hxu, h, hsu]))
       have hpop' : MercLib.Tarjan.popComp s e rest0 (Function.update onSt u false)
-          (Function.update blk u e) = some (rest, onSt', blk') := by
+          (Function.update blk u e) = some ⟨rest, onSt', blk'⟩ := by
         simpa [MercLib.Tarjan.popComp, hus] using hpop
       have hb' : scc_pop_component_loop.body su ctx false = ok (cont (ctx1, false)) := by
         rw [hbodyfalse, ite_eq_right hxs]
@@ -782,11 +782,11 @@ private theorem next_child_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys) 
     (ctx : SC) (c : MercLib.Tarjan.Ctx n0.val) (hsr : SR n0.val ctx c) :
     ∃ child idx ctx1, scc_next_child LTSInst sys ctx sv off = ok ((child, idx), ctx1) ∧
       SR n0.val ctx1 (MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) (toFin hn0 sv)
-        (((gOf LTSInst sys hn0 hnlt).adj (toFin hn0 sv)).drop off.val) off.val c).2.2 ∧
+        (((gOf LTSInst sys hn0 hnlt).adj (toFin hn0 sv)).drop off.val) off.val c).ctx ∧
       child.map (fun t => t.index.val) = ((MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) (toFin hn0 sv)
-        (((gOf LTSInst sys hn0 hnlt).adj (toFin hn0 sv)).drop off.val) off.val c).1).map Fin.val ∧
+        (((gOf LTSInst sys hn0 hnlt).adj (toFin hn0 sv)).drop off.val) off.val c).child).map Fin.val ∧
       idx.val = (MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) (toFin hn0 sv)
-        (((gOf LTSInst sys hn0 hnlt).adj (toFin hn0 sv)).drop off.val) off.val c).2.1 := by
+        (((gOf LTSInst sys hn0 hnlt).adj (toFin hn0 sv)).drop off.val) off.val c).resume := by
   obtain ⟨_, hout, _⟩ := hwf
   obtain ⟨ts, hts, htlt⟩ := hout n0 hns sv hsv
   have hn : n0.val ≤ Usize.max := hnlt.le
@@ -822,7 +822,7 @@ private theorem step_rest_spec (hwf : MercVerified.Lts.WellFormed LTSInst sys) (
     (c' : MercLib.Tarjan.Ctx n0.val)
     (chm : Option (Fin n0.val)) (offm : ℕ) (c2 : MercLib.Tarjan.Ctx n0.val)
     (hsc : MercLib.Tarjan.scan (gOf LTSInst sys hn0 hnlt) (toFin hn0 sv)
-        (((gOf LTSInst sys hn0 hnlt).adj (toFin hn0 sv)).drop off.val) off.val c1 = (chm, offm, c2))
+        (((gOf LTSInst sys hn0 hnlt).adj (toFin hn0 sv)).drop off.val) off.val c1 = ⟨chm, offm, c2⟩)
     (hres1 : ∀ ch, chm = some ch → c' = { c2 with work := (ch, 0) :: (toFin hn0 sv, offm) :: W })
     (hres2 : chm = none → MercLib.Tarjan.finish (toFin hn0 sv) c2 = some c') :
     ∃ ctx', (do

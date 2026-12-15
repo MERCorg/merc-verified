@@ -18,7 +18,10 @@ are not self-loops, in the order of the transitions.
 
 The model is a deterministic small-step function `step`; one step is one iteration of the loop of
 `sort_topological_visit_hidden`, or one iteration of the outer loop of `sort_topological_visit_all`
-(`idx` is its counter). Claims (stated and proved in `Proofs/TopoSort_Proofs.lean`):
+(`idx` is its counter). `topoSort` is the same search written as a loop: a run of `step` that returns
+the order, or `none` if the flag is cleared (`topoSort_run` in `Proofs/TopoSort_Proofs.lean`).
+
+Claims (stated and proved in `Proofs/TopoSort_Proofs.lean`):
 
 * `TopoSortCorrect`: on an acyclic graph the run ends with `acyc = true`, and `order` lists every state
   once, every state after all its successors (so the permutation `order_to_permutation out`
@@ -79,6 +82,34 @@ def step (succ : Fin n → List (Fin n)) (c : Cfg n) : Option (Cfg n) :=
 /-- The initial configuration: nothing marked, empty stack. -/
 def init (n : ℕ) : Cfg n := ⟨fun _ => none, [], [], true, 0⟩
 
+/-- The topological sort: the finishing order of a depth-first search from every state, or `none` if
+the search finds a cycle. It is the loop form of `step`: the iterations of the `while` loop, and those
+of the outer loop, are steps. -/
+def topoSort (succ : Fin n → List (Fin n)) : Option (List (Fin n)) := Id.run do
+  let mut marks : Fin n → Option Mark := fun _ => none
+  let mut order : List (Fin n) := []
+  let mut acyc := true
+  for root in List.finRange n do
+    if marks root = none then
+      let mut depth := [root]
+      while h : depth ≠ [] do
+        let x := depth.head h
+        depth := depth.tail
+        match marks x with
+        | none =>
+          marks := Function.update marks x (some .temp)
+          depth := x :: depth                         -- finish `x` after its successors
+          for w in succ x do
+            match marks w with
+            | some .temp => acyc := false             -- `w` is on the current path: a cycle
+            | none => depth := w :: depth
+            | some .perm => pure ()
+        | some .temp =>                               -- all successors of `x` are finished
+          marks := Function.update marks x (some .perm)
+          order := order ++ [x]
+        | some .perm => pure ()
+  return if acyc then some order else none
+
 /-- A termination measure: it decreases at every step. -/
 def measure (succ : Fin n → List (Fin n)) (c : Cfg n) : ℕ :=
   2 * (n - c.idx) + (Finset.univ.filter (fun u => c.marks u = none)).card + c.depth.length +
@@ -87,5 +118,17 @@ def measure (succ : Fin n → List (Fin n)) (c : Cfg n) : ℕ :=
 /-- The graph has no cycle. -/
 def Acyclic (succ : Fin n → List (Fin n)) : Prop :=
   ∀ v, ¬ Relation.TransGen (fun a b => b ∈ succ a) v v
+
+/-- `order` lists every state once, every state after all its successors. -/
+def IsTopoOrder (succ : Fin n → List (Fin n)) (order : List (Fin n)) : Prop :=
+  order.Nodup ∧ (∀ v, v ∈ order) ∧
+    ∀ l₁ v l₂, order = l₁ ++ v :: l₂ → ∀ w ∈ succ v, w ∈ l₁
+
+/-- **Correctness of `topoSort`**: it terminates, an order that it returns is a topological order, and
+it returns `none` only if the graph has a cycle. -/
+def TopoSortRunCorrect (succ : Fin n → List (Fin n)) : Prop :=
+  match topoSort succ with
+  | some order => IsTopoOrder succ order
+  | none => ¬ Acyclic succ
 
 end MercLib.Sigref.Topo

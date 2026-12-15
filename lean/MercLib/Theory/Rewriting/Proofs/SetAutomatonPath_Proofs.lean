@@ -10,7 +10,7 @@ import all MercLib.Theory.Rewriting.Proofs.SetAutomatonEval_Proofs
 
 The shape of the evaluation tree of a term, as the rewrite procedures of [Bouwman2023] need it, on
 top of the proof of Theorem 1 of [Erkens2021] in `SetAutomatonEval_Proofs` (its `Path`, `Child`,
-`W` and `Hyp`). `φ(n) = n.2 ++ L n.1` is the position a node inspects.
+`W` and `Hyp`). `φ(n) = n.pos ++ L n.state` is the position a node inspects.
 
 - Paths are acyclic (`path_antisymm`), and a node inspecting `p` is an ancestor of every node that
   inspects a position below `p` (`path_of_prefix`).
@@ -26,34 +26,34 @@ variable {F : Type} [DecidableEq F] {ar : F → ℕ} {Ls : Finset (Pat F)} {L : 
   {R : Position → F → Goal F → Goal F → Prop} [∀ l f, DecidableRel (R l f)]
 
 /-- A node is reachable from the root. -/
-private theorem path_root {n : State F × Position} (h : NodeBy R ar Ls L t n) :
-    Path R ar Ls L t (initial Ls, []) n :=
+private theorem path_root {n : Config F} (h : NodeBy R ar Ls L t n) :
+    Path R ar Ls L t ⟨initial Ls, []⟩ n :=
   path_of_node h
 
 /-- Every position of `t` is inspected by a node. -/
 private theorem inspector_exists (H : Hyp R ar Ls L t) {p : Position} (hp : p ∈ t.dom) :
-    ∃ n, NodeBy R ar Ls L t n ∧ n.2 ++ L n.1 = p :=
+    ∃ n, NodeBy R ar Ls L t n ∧ n.pos ++ L n.state = p :=
   (inspects_once H).surjOn hp
 
 /-- Two nodes that inspect the same position are equal (Corollary 4 of [Erkens2021]). -/
-private theorem inspector_unique (H : Hyp R ar Ls L t) {n m : State F × Position}
-    (hn : NodeBy R ar Ls L t n) (hm : NodeBy R ar Ls L t m) (e : n.2 ++ L n.1 = m.2 ++ L m.1) :
+private theorem inspector_unique (H : Hyp R ar Ls L t) {n m : Config F}
+    (hn : NodeBy R ar Ls L t n) (hm : NodeBy R ar Ls L t m) (e : n.pos ++ L n.state = m.pos ++ L m.state) :
     n = m :=
   (inspects_once H).injOn hn hm e
 
 /-- The inspected position of a node is in its work set, so work sets are non-empty. -/
-private theorem phi_mem_W' (H : Hyp R ar Ls L t) {n : State F × Position}
-    (hn : NodeBy R ar Ls L t n) : n.2 ++ L n.1 ∈ W t n := by
+private theorem phi_mem_W' (H : Hyp R ar Ls L t) {n : Config F}
+    (hn : NodeBy R ar Ls L t n) : n.pos ++ L n.state ∈ W t n := by
   obtain ⟨f, A⟩ := exists_head H hn
   exact phi_mem_W A
 
 /-- The work set shrinks along a path. -/
-private theorem W_path (H : Hyp R ar Ls L t) {n m : State F × Position}
+private theorem W_path (H : Hyp R ar Ls L t) {n m : Config F}
     (hn : NodeBy R ar Ls L t n) (h : Path R ar Ls L t n m) : W t m ⊆ W t n :=
   path_W H hn h
 
 /-- Paths are acyclic. -/
-private theorem path_antisymm (H : Hyp R ar Ls L t) {a b : State F × Position}
+private theorem path_antisymm (H : Hyp R ar Ls L t) {a b : Config F}
     (ha : NodeBy R ar Ls L t a) (h₁ : Path R ar Ls L t a b) (h₂ : Path R ar Ls L t b a) : a = b := by
   rcases Relation.ReflTransGen.cases_head h₁ with e | ⟨c, hc, p⟩
   · exact e
@@ -67,14 +67,14 @@ private theorem path_antisymm (H : Hyp R ar Ls L t) {a b : State F × Position}
     omega
 
 /-- A node is not its own child. -/
-private theorem child_ne (H : Hyp R ar Ls L t) {a c : State F × Position}
+private theorem child_ne (H : Hyp R ar Ls L t) {a c : Config F}
     (ha : NodeBy R ar Ls L t a) (h : Child R ar Ls L t a c) : a ≠ c := by
   rintro rfl
   obtain ⟨f, A⟩ := exists_head H ha
   exact lt_irrefl _ (ncard_child_lt A h)
 
 /-- Two children of a node whose work sets meet are equal (Lemma 3.2 of [Erkens2021]). -/
-private theorem child_eq_of_W (H : Hyp R ar Ls L t) {a c₁ c₂ : State F × Position}
+private theorem child_eq_of_W (H : Hyp R ar Ls L t) {a c₁ c₂ : Config F}
     (ha : NodeBy R ar Ls L t a) (h₁ : Child R ar Ls L t a c₁) (h₂ : Child R ar Ls L t a c₂)
     {x : Position} (hx₁ : x ∈ W t c₁) (hx₂ : x ∈ W t c₂) : c₁ = c₂ := by
   by_contra hne
@@ -83,24 +83,24 @@ private theorem child_eq_of_W (H : Hyp R ar Ls L t) {a c₁ c₂ : State F × Po
 
 /-- A child of a node is a child in the evaluation tree: the head symbol at the inspected position,
 and a transition. -/
-private theorem child_iff {a c : State F × Position} :
-    Child R ar Ls L t a c ↔ ∃ f, headAt t (a.2 ++ L a.1) = some f ∧
-      c ∈ (deltaBy R ar Ls a.1 (L a.1) f).image fun n => (n.1, a.2 ++ n.2) := by
+private theorem child_iff {a c : Config F} :
+    Child R ar Ls L t a c ↔ ∃ f, headAt t (a.pos ++ L a.state) = some f ∧
+      c ∈ (deltaBy R ar Ls a.state (L a.state) f).image fun n => ⟨n.state, a.pos ++ n.pos⟩ := by
   constructor
   · rintro ⟨f, s', p', hf, hd, rfl⟩
-    exact ⟨f, hf, Finset.mem_image.2 ⟨(s', p'), hd, rfl⟩⟩
+    exact ⟨f, hf, Finset.mem_image.2 ⟨⟨s', p'⟩, hd, rfl⟩⟩
   · rintro ⟨f, hf, hc⟩
     obtain ⟨⟨s', p'⟩, hd, rfl⟩ := Finset.mem_image.1 hc
     exact ⟨f, s', p', hf, hd, rfl⟩
 
 /-- A node inspecting `p` is an ancestor of every node that inspects a position below `p`. -/
-private theorem path_of_prefix (H : Hyp R ar Ls L t) {n m : State F × Position}
+private theorem path_of_prefix (H : Hyp R ar Ls L t) {n m : Config F}
     (hn : NodeBy R ar Ls L t n) (hm : NodeBy R ar Ls L t m)
-    (h : n.2 ++ L n.1 <+: m.2 ++ L m.1) : Path R ar Ls L t n m := by
+    (h : n.pos ++ L n.state <+: m.pos ++ L m.state) : Path R ar Ls L t n m := by
   obtain ⟨f, A⟩ := exists_head H hn
   obtain ⟨g, hg, d, hd, hdl⟩ := A.lab
   obtain ⟨y, hy⟩ := h
-  have hW : m.2 ++ L m.1 ∈ W t n := by
+  have hW : m.pos ++ L m.state ∈ W t n := by
     obtain ⟨fm, Am⟩ := exists_head H hm
     exact ⟨(phi_mem_W Am).1, g, hg, d, hd, y, by rw [← hy, hdl]⟩
   obtain ⟨m', p, e⟩ := phi_surjective H _ n le_rfl hn _ hW
@@ -110,30 +110,30 @@ private theorem path_of_prefix (H : Hyp R ar Ls L t) {n m : State F × Position}
 
 /-- A node announces only matches that end at its inspected position: the announced pattern `ℓ@q`
 has a non-variable position `r` with `q.r = φ(n)`. -/
-private theorem eta_inspects (H : Hyp R ar Ls L t) {m : State F × Position} {f : F} {a : At F}
-    (hm : NodeBy R ar Ls L t m) (_hf : headAt t (m.2 ++ L m.1) = some f)
-    (ha : a ∈ eta ar m.1 (L m.1) f) :
-    ∃ r l', a.pat.at r = some l' ∧ l' ≠ .omega ∧ m.2 ++ L m.1 = m.2 ++ a.pos ++ r := by
+private theorem eta_inspects (H : Hyp R ar Ls L t) {m : Config F} {f : F} {a : At F}
+    (hm : NodeBy R ar Ls L t m) (_hf : headAt t (m.pos ++ L m.state) = some f)
+    (ha : a ∈ eta ar m.state (L m.state) f) :
+    ∃ r l', a.pat.at r = some l' ∧ l' ≠ .omega ∧ m.pos ++ L m.state = m.pos ++ a.pos ++ r := by
   obtain ⟨f', A⟩ := exists_head H hm
   obtain ⟨g, hg, e1, rfl⟩ := mem_eta.1 ha
-  have ha0 : (⟨shallow ar f, L m.1⟩ : At F) ∈ g.obligations := by rw [e1]; exact Finset.mem_singleton_self _
+  have ha0 : (⟨shallow ar f, L m.state⟩ : At F) ∈ g.obligations := by rw [e1]; exact Finset.mem_singleton_self _
   obtain ⟨-, -, goals⟩ := A.I.goals g hg
   obtain ⟨r, e, hat, hne⟩ := goals _ ha0
   exact ⟨r, _, hat, hne, by rw [List.append_assoc, ← e]⟩
 
 /-- The invariant of goal tracking: every non-variable position of the pattern of a goal is pending
 in its obligations, or inspected by an ancestor. -/
-private theorem track_node (H : Hyp R ar Ls L t) {c : State F × Position}
-    (hc : NodeBy R ar Ls L t c) : ∀ g ∈ c.1, ∀ r l', g.announcement.pat.at r = some l' → l' ≠ .omega →
+private theorem track_node (H : Hyp R ar Ls L t) {c : Config F}
+    (hc : NodeBy R ar Ls L t c) : ∀ g ∈ c.state, ∀ r l', g.announcement.pat.at r = some l' → l' ≠ .omega →
       (∃ b ∈ g.obligations, b.pos <+: g.announcement.pos ++ r) ∨
-        ∃ n, NodeBy R ar Ls L t n ∧ n.2 ++ L n.1 = c.2 ++ (g.announcement.pos ++ r) ∧ Path R ar Ls L t n c := by
+        ∃ n, NodeBy R ar Ls L t n ∧ n.pos ++ L n.state = c.pos ++ (g.announcement.pos ++ r) ∧ Path R ar Ls L t n c := by
   induction hc with
   | root =>
     intro g hg r l' _ _
     obtain ⟨p, -, rfl⟩ := Finset.mem_image.1 hg
     exact Or.inl ⟨_, Finset.mem_singleton_self _, by simp⟩
   | @step s s' p p' f hn hf hd ih =>
-    have hch : Child R ar Ls L t (s, p) (s', p ++ p') := ⟨f, s', p', hf, hd, rfl⟩
+    have hch : Child R ar Ls L t ⟨s, p⟩ ⟨s', p ++ p'⟩ := ⟨f, s', p', hf, hd, rfl⟩
     obtain ⟨f', A⟩ := exists_head H hn
     have ef : f' = f := Option.some.inj (A.hf.symm.trans hf)
     subst ef
@@ -141,8 +141,8 @@ private theorem track_node (H : Hyp R ar Ls L t) {c : State F × Position}
     have hQ : QOk (R (L s) f') := A.hQ
     have hX : ∀ h ∈ deriv ar Ls s (L s) f', ∀ r l', h.announcement.pat.at r = some l' → l' ≠ .omega →
         (∃ b ∈ h.obligations, b.pos <+: h.announcement.pos ++ r) ∨
-          ∃ n, NodeBy R ar Ls L t n ∧ n.2 ++ L n.1 = p ++ (h.announcement.pos ++ r) ∧
-            Path R ar Ls L t n (s, p) := by
+          ∃ n, NodeBy R ar Ls L t n ∧ n.pos ++ L n.state = p ++ (h.announcement.pos ++ r) ∧
+            Path R ar Ls L t n ⟨s, p⟩ := by
       intro h hh r l' hat hne
       rcases mem_deriv.1 hh with ⟨hs, -⟩ | ⟨g₀, hs, ⟨b, hb, hbl, hbf⟩, rfl, -⟩ |
           ⟨q, -, i, -, -, rfl⟩
@@ -169,7 +169,7 @@ private theorem track_node (H : Hyp R ar Ls L t) {c : State F × Position}
         have hel : g₀.announcement.pos ++ ra = L s := by rw [← ea, hal]
         cases x with
         | nil =>
-          refine Or.inr ⟨(s, p), hn, ?_, .refl⟩
+          refine Or.inr ⟨⟨s, p⟩, hn, ?_, .refl⟩
           show p ++ L s = p ++ (g₀.announcement.pos ++ (ra ++ []))
           rw [List.append_nil, hel]
         | cons i x =>
@@ -212,11 +212,11 @@ every non-variable position `r` of `ℓ`. Proved by induction along the path fro
 invariant that, for every goal of a node with announcement `ℓ@q` and every non-variable position `r`
 of `ℓ` that is not pending in the obligations of the goal, `q.r` is inspected by an ancestor (this
 refines `NInv.sound`). -/
-private theorem goal_tracking (H : Hyp R ar Ls L t) {m : State F × Position} {f : F} {a : At F}
-    (hm : NodeBy R ar Ls L t m) (hf : headAt t (m.2 ++ L m.1) = some f)
-    (ha : a ∈ eta ar m.1 (L m.1) f) {r : Position} {l' : Pat F} (hr : a.pat.at r = some l')
+private theorem goal_tracking (H : Hyp R ar Ls L t) {m : Config F} {f : F} {a : At F}
+    (hm : NodeBy R ar Ls L t m) (hf : headAt t (m.pos ++ L m.state) = some f)
+    (ha : a ∈ eta ar m.state (L m.state) f) {r : Position} {l' : Pat F} (hr : a.pat.at r = some l')
     (hne : l' ≠ .omega) :
-    ∃ n, NodeBy R ar Ls L t n ∧ n.2 ++ L n.1 = m.2 ++ a.pos ++ r ∧ Path R ar Ls L t n m := by
+    ∃ n, NodeBy R ar Ls L t n ∧ n.pos ++ L n.state = m.pos ++ a.pos ++ r ∧ Path R ar Ls L t n m := by
   obtain ⟨f', A⟩ := exists_head H hm
   have ef : f' = f := Option.some.inj (A.hf.symm.trans hf)
   subst ef
@@ -224,11 +224,11 @@ private theorem goal_tracking (H : Hyp R ar Ls L t) {m : State F × Position} {f
   rcases track_node H hm g hg r l' hr hne with ⟨b, hb, hp⟩ | ⟨n, hn, e, pa⟩
   · rw [e1, Finset.mem_singleton] at hb
     subst hb
-    have ha0 : (⟨shallow ar f', L m.1⟩ : At F) ∈ g.obligations := by
+    have ha0 : (⟨shallow ar f', L m.state⟩ : At F) ∈ g.obligations := by
       rw [e1]; exact Finset.mem_singleton_self _
     obtain ⟨-, -, goals⟩ := A.I.goals g hg
     obtain ⟨r₀, e₀, hat₀, -⟩ := goals _ ha0
-    replace e₀ : L m.1 = g.announcement.pos ++ r₀ := e₀
+    replace e₀ : L m.state = g.announcement.pos ++ r₀ := e₀
     rw [e₀] at hp
     obtain ⟨x, rfl⟩ := (List.prefix_append_right_inj _).1 hp
     rw [Pat.at_append, hat₀] at hr
@@ -240,11 +240,11 @@ private theorem goal_tracking (H : Hyp R ar Ls L t) {m : State F × Position} {f
   · exact ⟨n, hn, by rw [e]; simp, pa⟩
 
 /-- A match is announced by a single node. -/
-private theorem announcer_unique (H : Hyp R ar Ls L t) {m₁ m₂ : State F × Position} {f₁ f₂ : F}
+private theorem announcer_unique (H : Hyp R ar Ls L t) {m₁ m₂ : Config F} {f₁ f₂ : F}
     {a₁ a₂ : At F} (hm₁ : NodeBy R ar Ls L t m₁) (hm₂ : NodeBy R ar Ls L t m₂)
-    (hf₁ : headAt t (m₁.2 ++ L m₁.1) = some f₁) (hf₂ : headAt t (m₂.2 ++ L m₂.1) = some f₂)
-    (ha₁ : a₁ ∈ eta ar m₁.1 (L m₁.1) f₁) (ha₂ : a₂ ∈ eta ar m₂.1 (L m₂.1) f₂)
-    (e₁ : a₁.pat = a₂.pat) (e₂ : m₁.2 ++ a₁.pos = m₂.2 ++ a₂.pos) : m₁ = m₂ := by
+    (hf₁ : headAt t (m₁.pos ++ L m₁.state) = some f₁) (hf₂ : headAt t (m₂.pos ++ L m₂.state) = some f₂)
+    (ha₁ : a₁ ∈ eta ar m₁.state (L m₁.state) f₁) (ha₂ : a₂ ∈ eta ar m₂.state (L m₂.state) f₂)
+    (e₁ : a₁.pat = a₂.pat) (e₂ : m₁.pos ++ a₁.pos = m₂.pos ++ a₂.pos) : m₁ = m₂ := by
   obtain ⟨r₁, l₁, hr₁, hl₁, e₁'⟩ := eta_inspects H hm₁ hf₁ ha₁
   obtain ⟨r₂, l₂, hr₂, hl₂, e₂'⟩ := eta_inspects H hm₂ hf₂ ha₂
   obtain ⟨n₁, hn₁, en₁, p₁⟩ := goal_tracking H hm₂ hf₂ ha₂ (e₁ ▸ hr₁) hl₁

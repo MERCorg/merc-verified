@@ -31,6 +31,7 @@ oracle: which conditions merc evaluates, and how, is not fixed here.
 - `replace`: `t[u]_p`.
 - `RewritesAt`, `Step`: `t →(ℓ→r)@p t'` and the rewrite relation on ground terms.
 - `PreMatches`, `Consistent`: pre-matching and consistency with `π(ℓ)` (Section 6).
+- `RuleAt`: a rule at a position, a redex or a pre-match.
 - `Rule.guarded`, `sideCheck`, `sensitive`: the rules whose matches need a check, the check, and
   the variable positions it depends on.
 - `CT`: configuration trees, with `CT.nodes`, `CT.buds`, `CT.grow`, `CT.prune` and
@@ -226,11 +227,20 @@ variable [DecidableEq V]
 non-linear, or it has a condition. The other rules are handled as in Algorithm 1. -/
 def Rule.guarded (r : Rule F V) : Bool := !decide r.lhs.vars.Nodup || r.cond.isSome
 
+/-- `i@p`: the rule `R i` at a position, as `At` is a pattern at a position. It is a redex or a
+pre-match, depending on the set it is in. -/
+structure RuleAt (ι : Type) where
+  /-- The index `i` of the rule. -/
+  rule : ι
+  /-- The position `p`. -/
+  pos : Position
+deriving DecidableEq
+
 /-- The check of a pre-match `(i, p)` (line 14): `t|p` is consistent with `π(ℓ)` and the condition of
 the rule holds for `t|p`. -/
-def sideCheck (R : ι → Rule F V) (t : Pat F) (r : ι × Position) : Bool :=
-  match t.at r.2 with
-  | some u => decide (Consistent (R r.1).lhs u) && (R r.1).holds u
+def sideCheck (R : ι → Rule F V) (t : Pat F) (r : RuleAt ι) : Bool :=
+  match t.at r.pos with
+  | some u => decide (Consistent (R r.rule).lhs u) && (R r.rule).holds u
   | none => false
 
 /-- The variable positions of a rule whose subterms its check depends on: the positions of the
@@ -249,24 +259,24 @@ are given by the set `succ` of their root configurations and the subtree `kids c
 `succ` (`kids` is irrelevant outside `succ`). -/
 inductive CT (F : Type) where
   | bud (s : State F) (p : Position) : CT F
-  | node (s : State F) (p : Position) (succ : Finset (State F × Position))
-      (kids : State F × Position → CT F) : CT F
+  | node (s : State F) (p : Position) (succ : Finset (Config F))
+      (kids : Config F → CT F) : CT F
 
 namespace CT
 
 /-- The configuration at the root. -/
-def root : CT F → State F × Position
-  | .bud s p => (s, p)
-  | .node s p _ _ => (s, p)
+def root : CT F → Config F
+  | .bud s p => ⟨s, p⟩
+  | .node s p _ _ => ⟨s, p⟩
 
 /-- `nodes(ct)`: the configurations of the nodes. -/
-def nodes : CT F → Finset (State F × Position)
+def nodes : CT F → Finset (Config F)
   | .bud _ _ => ∅
-  | .node s p succ kids => insert (s, p) (succ.biUnion fun c => (kids c).nodes)
+  | .node s p succ kids => insert ⟨s, p⟩ (succ.biUnion fun c => (kids c).nodes)
 
 /-- `buds(ct)`: the configurations of the buds. -/
-def buds : CT F → Finset (State F × Position)
-  | .bud s p => {(s, p)}
+def buds : CT F → Finset (Config F)
+  | .bud s p => {⟨s, p⟩}
   | .node _ _ succ kids => succ.biUnion fun c => (kids c).buds
 
 end CT
@@ -276,17 +286,17 @@ variable (P : Position → F → Goal F → Goal F → Prop) [∀ l f, Decidable
 
 /-- The configurations `(s', p.p')` for `(s', p') ∈ δ(s, f)`: the successors of a node `(s, p)` that
 observed `f`. -/
-def successors (s : State F) (p : Position) (f : F) : Finset (State F × Position) :=
-  (deltaBy P ar Ls s (L s) f).image fun n => (n.1, p ++ n.2)
+def successors (s : State F) (p : Position) (f : F) : Finset (Config F) :=
+  (deltaBy P ar Ls s (L s) f).image fun n => ⟨n.state, p ++ n.pos⟩
 
 /-- `grow(ct, s, p, t)`: turn the bud `c = (s, p)` into a node whose successors are buds, one for every
 successor of `c` after observing `hd(t|p.L(s))`. -/
-def CT.grow (t : Pat F) (c : State F × Position) : CT F → CT F
+def CT.grow (t : Pat F) (c : Config F) : CT F → CT F
   | .bud s p =>
-    if (s, p) = c then
+    if ⟨s, p⟩ = c then
       match headAt t (p ++ L s) with
-      | some f => .node s p (successors P ar Ls L s p f) fun d => .bud d.1 d.2
-      | none => .node s p ∅ fun d => .bud d.1 d.2
+      | some f => .node s p (successors P ar Ls L s p f) fun d => .bud d.state d.pos
+      | none => .node s p ∅ fun d => .bud d.state d.pos
     else .bud s p
   | .node s p succ kids => .node s p succ fun d => (kids d).grow t c
 
@@ -298,7 +308,7 @@ def CT.prune (q : Position) : CT F → CT F
 
 /-- `nodes(ct[q])`: the nodes of the subtree whose root `(s, p)` has `p.L(s) = q` (none if there is
 no such subtree). -/
-def CT.subNodes (q : Position) : CT F → Finset (State F × Position)
+def CT.subNodes (q : Position) : CT F → Finset (Config F)
   | .bud _ _ => ∅
   | .node s p succ kids =>
     if p ++ L s = q then (CT.node s p succ kids).nodes else succ.biUnion fun d => (kids d).subNodes q
@@ -306,15 +316,15 @@ def CT.subNodes (q : Position) : CT F → Finset (State F × Position)
 /-- `ct ⊑ completed(s, p, t)`: `ct` is a fragment of the completed configuration tree of `t` from the
 configuration `(s, p)`. A bud is a fragment of every tree with the same root; a node observed the head
 symbol of `t` at `p.L(s)` and its successors are fragments from the successors given by `δ`. -/
-inductive FragmentAt (t : Pat F) : State F × Position → CT F → Prop
-  | bud (s : State F) (p : Position) : FragmentAt t (s, p) (.bud s p)
-  | node (s : State F) (p : Position) (f : F) (kids : State F × Position → CT F) :
+inductive FragmentAt (t : Pat F) : Config F → CT F → Prop
+  | bud (s : State F) (p : Position) : FragmentAt t ⟨s, p⟩ (.bud s p)
+  | node (s : State F) (p : Position) (f : F) (kids : Config F → CT F) :
       headAt t (p ++ L s) = some f →
       (∀ d ∈ successors P ar Ls L s p f, FragmentAt t d (kids d)) →
-      FragmentAt t (s, p) (.node s p (successors P ar Ls L s p f) kids)
+      FragmentAt t ⟨s, p⟩ (.node s p (successors P ar Ls L s p f) kids)
 
 /-- `ct ⊑ completed(t)`. -/
-def IsFragment (t : Pat F) (ct : CT F) : Prop := FragmentAt P ar Ls L t (initial Ls, []) ct
+def IsFragment (t : Pat F) (ct : CT F) : Prop := FragmentAt P ar Ls L t ⟨initial Ls, []⟩ ct
 
 /-! ## Rules as the output of the automaton -/
 
@@ -325,10 +335,10 @@ def lhss (R : ι → Rule F V) : Finset (Pat F) := Finset.univ.image fun i => (R
 
 /-- `matches(s, p, t)` with rules in place of patterns: the redexes `(i, p.q)` for the rules `i`
 whose left-hand side is a pattern `ℓ` with `ℓ@q ∈ η(s, hd(t|p.L(s)))`. -/
-def ruleMatches (R : ι → Rule F V) (t : Pat F) (c : State F × Position) : Finset (ι × Position) :=
-  match headAt t (c.2 ++ L c.1) with
-  | some f => (eta ar c.1 (L c.1) f).biUnion fun a =>
-      (Finset.univ.filter fun i => (R i).lhs.toPat = a.pat).image fun i => (i, c.2 ++ a.pos)
+def ruleMatches (R : ι → Rule F V) (t : Pat F) (c : Config F) : Finset (RuleAt ι) :=
+  match headAt t (c.pos ++ L c.state) with
+  | some f => (eta ar c.state (L c.state) f).biUnion fun a =>
+      (Finset.univ.filter fun i => (R i).lhs.toPat = a.pat).image fun i => ⟨i, c.pos ++ a.pos⟩
   | none => ∅
 
 end MercLib.Sabre

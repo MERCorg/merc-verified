@@ -220,9 +220,9 @@ def patterns (rules : List Rule) : Finset (Pat DataFunctionSymbol) :=
 /-- A destination of `derive_transition` as a destination of the theory: `InitialState` is the
 initial state `initial Ls`. -/
 def absDest (Ls : Finset (Pat DataFunctionSymbol)) :
-    DataPosition × GoalsOrInitial → MercLib.SetAutomaton.State DataFunctionSymbol × Position
-  | (p, .InitialState) => (initial Ls, toPos p)
-  | (p, .Goals gs) => (absGoals gs.val, toPos p)
+    DataPosition × GoalsOrInitial → Config DataFunctionSymbol
+  | (p, .InitialState) => ⟨initial Ls, toPos p⟩
+  | (p, .Goals gs) => ⟨absGoals gs.val, toPos p⟩
 
 /-- The hypotheses under which merc's state `s` represents a state of the theory, for the arity
 function `ar` and the patterns `Ls`:

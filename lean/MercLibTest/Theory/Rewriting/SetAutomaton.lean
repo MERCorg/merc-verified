@@ -43,7 +43,7 @@ def run (Ls : Finset (Pat Sym)) (t : Pat Sym) : ℕ → State Sym → Position �
     | none => (0, 0)
     | some h =>
       let here := ((eta ar s (L s) h).val.map fun b => ⟨b.pat, p ++ b.pos⟩, {p ++ L s})
-      here + (delta ar Ls s (L s) h).sum fun n => run Ls t fuel n.1 (p ++ n.2)
+      here + (delta ar Ls s (L s) h).sum fun n => run Ls t fuel n.state (p ++ n.pos)
 
 /-- `Pat.Matches`, computed directly. -/
 def matches? (l t : Pat Sym) (p : Position) : Bool :=

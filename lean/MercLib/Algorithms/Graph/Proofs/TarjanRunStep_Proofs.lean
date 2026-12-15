@@ -22,8 +22,8 @@ private theorem step_cons (g : Graph n) (c : Ctx n) (s : Fin n) (off : ℕ) (W :
     (hw : c.work = (s, off) :: W) :
     step g c =
       match scan g s ((g.adj s).drop off) off (initNode g s { c with work := W }) with
-      | (some ch, off', c2) => Out.next { c2 with work := (ch, 0) :: (s, off') :: W }
-      | (none, _, c2) =>
+      | ⟨some ch, off', c2⟩ => Out.next { c2 with work := (ch, 0) :: (s, off') :: W }
+      | ⟨none, _, c2⟩ =>
         match finish s c2 with
         | none => Out.fail
         | some c3 => Out.next c3 := by
@@ -33,21 +33,21 @@ private theorem step_cons (g : Graph n) (c : Ctx n) (s : Fin n) (off : ℕ) (W :
 private theorem step_descend {g : Graph n} {c c2 : Ctx n} {s ch : Fin n} {off off' : ℕ}
     {W : List (Fin n × ℕ)} (hw : c.work = (s, off) :: W)
     (hsc : scan g s ((g.adj s).drop off) off (initNode g s { c with work := W }) =
-      (some ch, off', c2)) :
+      ⟨some ch, off', c2⟩) :
     Step g c { c2 with work := (ch, 0) :: (s, off') :: W } := by
   simp only [Step, step_cons g c s off W hw, hsc]
 
 /-- The inner loop finishes a state. -/
 private theorem step_finish {g : Graph n} {c c2 c3 : Ctx n} {s : Fin n} {off f : ℕ}
     {W : List (Fin n × ℕ)} (hw : c.work = (s, off) :: W)
-    (hsc : scan g s ((g.adj s).drop off) off (initNode g s { c with work := W }) = (none, f, c2))
+    (hsc : scan g s ((g.adj s).drop off) off (initNode g s { c with work := W }) = ⟨none, f, c2⟩)
     (hfin : finish s c2 = some c3) : Step g c c3 := by
   simp only [Step, step_cons g c s off W hw, hsc, hfin]
 
 /-- `finish` failing is a failing step. -/
 private theorem step_fail {g : Graph n} {c c2 : Ctx n} {s : Fin n} {off f : ℕ}
     {W : List (Fin n × ℕ)} (hw : c.work = (s, off) :: W)
-    (hsc : scan g s ((g.adj s).drop off) off (initNode g s { c with work := W }) = (none, f, c2))
+    (hsc : scan g s ((g.adj s).drop off) off (initNode g s { c with work := W }) = ⟨none, f, c2⟩)
     (hfin : finish s c2 = none) : step g c = Out.fail := by
   simp only [step_cons g c s off W hw, hsc, hfin]
 

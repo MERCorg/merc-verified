@@ -3,6 +3,7 @@ module
 public import MercLib.Algorithms.Sigref.TopoSort
 public import Mathlib.Order.WellFounded
 public import Mathlib.Data.Fintype.Card
+import all MercLib.Util.Proofs.While_Proofs
 
 @[expose] public section
 
@@ -523,5 +524,321 @@ private theorem root_step {succ : Fin n → List (Fin n)} (hA : Acyclic succ) {c
     · exact hroot.done a hak
     · have : a = ⟨c.idx, hi⟩ := Fin.ext (by simp at ha ⊢; omega)
       subst this; exact hperm
+
+/-! ## The loop `topoSort` is a run of `step` -/
+
+/-- The configuration of the variables `(marks, order, acyc, depth)` of the inner loop. -/
+private def cfgOf (i : ℕ) (s : (Fin n → Option Mark) × List (Fin n) × Bool × List (Fin n)) : Cfg n :=
+  ⟨s.1, s.2.2.2, s.2.1, s.2.2.1, i⟩
+
+/-- A `while` loop whose iterations are steps of the search runs until the stack is empty. -/
+private theorem while_run (succ : Fin n → List (Fin n)) (i : ℕ)
+    (f : Unit → (Fin n → Option Mark) × List (Fin n) × Bool × List (Fin n) →
+      Id (ForInStep ((Fin n → Option Mark) × List (Fin n) × Bool × List (Fin n))))
+    (hf : ∀ s, match (f () s).run with
+      | .done s' => s' = s ∧ s.2.2.2 = []
+      | .yield s' => step succ (cfgOf i s) = some (cfgOf i s'))
+    (s : (Fin n → Option Mark) × List (Fin n) × Bool × List (Fin n)) :
+    Runs succ (cfgOf i s) (cfgOf i ((forIn Lean.Loop.mk s f).run.1,
+      (forIn Lean.Loop.mk s f).run.2.1, (forIn Lean.Loop.mk s f).run.2.2.1, [])) := by
+  refine Util.whileInduction f (InvImage.wf (fun s => measure succ (cfgOf i s)) wellFounded_lt)
+    (fun s' => Runs succ (cfgOf i s) (cfgOf i s'))
+    (fun s' => Runs succ (cfgOf i s) (cfgOf i (s'.1, s'.2.1, s'.2.2.1, []))) ?_ s .refl
+  intro s' hs'
+  have h := hf s'
+  revert h
+  cases (f () s').run with
+  | done t => rintro ⟨rfl, h⟩; rw [← h]; exact hs'
+  | yield t => exact fun h => ⟨hs'.tail h, topoSortTerminates succ _ _ h⟩
+
+/-- A `for` loop over the states whose iterations are runs of the search, each advancing the root
+counter, is a run until the counter is `n`. -/
+private theorem for_run (succ : Fin n → List (Fin n))
+    (f : Fin n → (Fin n → Option Mark) × List (Fin n) × Bool →
+      Id (ForInStep ((Fin n → Option Mark) × List (Fin n) × Bool)))
+    (hf : ∀ x s, ∃ s', f x s = pure (.yield s') ∧
+      Runs succ (cfgOf x (s.1, s.2.1, s.2.2, [])) (cfgOf (x + 1) (s'.1, s'.2.1, s'.2.2, [])))
+    (l : List (Fin n)) (k : ℕ) (hk : k ≤ n) (hl : l = (List.finRange n).drop k)
+    (s : (Fin n → Option Mark) × List (Fin n) × Bool) :
+    Runs succ (cfgOf k (s.1, s.2.1, s.2.2, []))
+      (cfgOf n ((forIn l s f).run.1, (forIn l s f).run.2.1, (forIn l s f).run.2.2, [])) := by
+  induction l generalizing k s with
+  | nil =>
+    have : n ≤ k := by
+      have := congrArg List.length hl
+      simp only [List.length_nil, List.length_drop, List.length_finRange] at this
+      omega
+    obtain rfl := le_antisymm hk this
+    exact .refl
+  | cons x l ih =>
+    have hkn : k < n := by
+      by_contra h
+      rw [List.drop_eq_nil_of_le (by simpa using h)] at hl
+      exact absurd hl (by simp)
+    rw [List.drop_eq_getElem_cons (by simpa using hkn)] at hl
+    obtain ⟨hx, hl⟩ := List.cons.inj hl
+    obtain ⟨s', hs', hr⟩ := hf x s
+    have hxk : x.val = k := by rw [hx]; simp
+    rw [hxk] at hr
+    rw [List.forIn_cons, hs']
+    exact hr.trans (ih (k + 1) hkn hl s')
+
+/-- The inner `for` loop is `pushSuccs`. -/
+private theorem pushSuccs_eq (m : Fin n → Option Mark) (ts D : List (Fin n)) (a : Bool) :
+    (forIn ts (a, D) fun w (s : Bool × List (Fin n)) =>
+      match m w with
+      | some Mark.temp => pure (ForInStep.yield (false, s.2))
+      | none => pure (ForInStep.yield (s.1, w :: s.2))
+      | some Mark.perm => pure (ForInStep.yield (s.1, s.2)) : Id _) =
+      pure ((pushSuccs m ts D a).2, (pushSuccs m ts D a).1) := by
+  induction ts generalizing D a with
+  | nil => rfl
+  | cons w ts ih =>
+    rw [List.forIn_cons]
+    rcases hw : m w with _ | _ | _ <;> simp only [pushSuccs, hw, pure_bind] <;> exact ih _ _
+
+/-- **The loop is a run of `step`**: `topoSort` returns the order of the configuration in which the
+search stops, or `none` if the flag of that configuration is cleared. -/
+private theorem topoSort_run (succ : Fin n → List (Fin n)) :
+    ∃ c, Runs succ (init n) c ∧ step succ c = none ∧
+      topoSort succ = if c.acyc then some c.order else none := by
+  unfold topoSort
+  simp only [Id.run]
+  refine ⟨_, for_run succ _ ?_ _ 0 (Nat.zero_le n) rfl (fun _ => none, [], true),
+    step_end succ _ rfl (lt_irrefl n), rfl⟩
+  rintro x ⟨marks, order, acyc⟩
+  by_cases hx : marks x = none
+  · simp only [hx, ↓reduceIte]
+    refine ⟨_, rfl, ?_⟩
+    have hroot : step succ (cfgOf x (marks, order, acyc, [])) =
+        some (cfgOf (x + 1) (marks, order, acyc, [x])) :=
+      step_root succ _ rfl x.2 hx
+    refine .head hroot (while_run succ (x + 1) _ ?_ (marks, order, acyc, [x]))
+    rintro ⟨m, o, a, D⟩
+    rcases D with _ | ⟨y, D⟩
+    · exact ⟨rfl, rfl⟩
+    · simp only [ne_eq, reduceCtorEq, not_false_eq_true, ↓reduceDIte, List.head_cons,
+        List.tail_cons]
+      rcases hy : m y with _ | _ | _
+      · have h := pushSuccs_eq (Function.update m y (some Mark.temp)) (succ y) (y :: D) a
+        simp only [step, cfgOf, hy, Id.run_bind, Id.run_pure, Option.some.injEq, Cfg.mk.injEq,
+          true_and, and_true]
+        exact ⟨congrArg Prod.snd h.symm, congrArg Prod.fst h.symm⟩
+      · simp [step, cfgOf, hy]
+      · simp [step, cfgOf, hy]
+  · simp only [hx, ↓reduceIte]
+    exact ⟨_, rfl, .single (step_root_marked succ _ rfl x.2 hx)⟩
+
+/-! ## Correctness of `topoSort` -/
+
+/-- The invariant of the search on any graph, as long as no cycle has been found. -/
+private structure Sound (succ : Fin n → List (Fin n)) (c : Cfg n) : Prop where
+  good : Good succ c
+  /-- A successor of a state on the current path is finished, or above it on the stack. -/
+  path : ∀ D₁ x D₂, c.depth = D₁ ++ x :: D₂ → c.marks x = some Mark.temp →
+    ∀ w ∈ succ x, c.marks w = some Mark.perm ∨ w ∈ D₁
+  temp : ∀ a, c.marks a = some Mark.temp → a ∈ c.depth
+  todo : ∀ a : Fin n, a.val < c.idx → c.marks a = none → a ∈ c.depth
+
+/-- `Sound` from its fields, for a configuration given by its variables. -/
+private theorem Sound.of {succ : Fin n → List (Fin n)} {marks : Fin n → Option Mark}
+    {depth order : List (Fin n)} {acyc : Bool} {idx : ℕ}
+    (perm : ∀ a, marks a = some Mark.perm ↔ a ∈ order) (nodup : order.Nodup)
+    (closed : ∀ l1 a l2, order = l1 ++ a :: l2 → ∀ b ∈ succ a, b ∈ l1)
+    (path : ∀ D₁ x D₂, depth = D₁ ++ x :: D₂ → marks x = some Mark.temp →
+      ∀ w ∈ succ x, marks w = some Mark.perm ∨ w ∈ D₁)
+    (temp : ∀ a, marks a = some Mark.temp → a ∈ depth)
+    (todo : ∀ a : Fin n, a.val < idx → marks a = none → a ∈ depth) :
+    Sound succ ⟨marks, depth, order, acyc, idx⟩ :=
+  ⟨⟨perm, nodup, closed⟩, path, temp, todo⟩
+
+private theorem sound_init (succ : Fin n → List (Fin n)) : Sound succ (init n) where
+  good := ⟨by simp [init], by simp [init], by simp [init]⟩
+  path := by simp [init]
+  temp := by simp [init]
+  todo := by simp [init]
+
+private theorem sound_step {succ : Fin n → List (Fin n)} {c c' : Cfg n}
+    (I : c.acyc = true → Sound succ c) (h : step succ c = some c') :
+    c'.acyc = true → Sound succ c' := by
+  obtain ⟨marks, depth, order, acyc, idx⟩ := c
+  rcases depth with _ | ⟨x, D⟩
+  · by_cases hi : idx < n
+    · by_cases hm : marks ⟨idx, hi⟩ = none
+      · rw [step_root succ _ rfl hi hm] at h
+        cases h
+        intro ha
+        obtain ⟨⟨hp, hn, hc⟩, -, ht, hd⟩ := I ha
+        refine .of hp hn hc ?_ (fun a h => absurd (ht a h) (by simp)) fun a hlt hna => ?_
+        · intro D₁ y D₂ e hy
+          have hmem : y ∈ [(⟨idx, hi⟩ : Fin n)] := by
+            have e : [(⟨idx, hi⟩ : Fin n)] = D₁ ++ y :: D₂ := e
+            rw [e]; simp
+          rw [List.mem_singleton.1 hmem] at hy
+          exact absurd (hm.symm.trans hy) (by simp)
+        · by_cases hlt' : a.val < idx
+          · exact absurd (hd a hlt' hna) (by simp)
+          · have hlt : a.val < idx + 1 := hlt
+            exact List.mem_singleton.2 (Fin.ext (by simp; omega))
+      · rw [step_root_marked succ _ rfl hi hm] at h
+        cases h
+        intro ha
+        obtain ⟨⟨hp, hn, hc⟩, hpa, ht, hd⟩ := I ha
+        refine .of hp hn hc hpa ht fun a hlt hna => ?_
+        by_cases hlt' : a.val < idx
+        · exact hd a hlt' hna
+        · have hlt : a.val < idx + 1 := hlt
+          have : a = ⟨idx, hi⟩ := Fin.ext (by simp; omega)
+          exact absurd (this ▸ hna) hm
+    · rw [step_end succ _ rfl hi] at h
+      cases h
+  · rcases hm : marks x with _ | _ | _
+    · -- `x` is visited for the first time
+      simp only [step, hm, Option.some.injEq] at h
+      subst h
+      obtain ⟨hs, hf⟩ := pushSuccs_spec (Function.update marks x (some Mark.temp)) (succ x) (x :: D) acyc
+      intro ha
+      obtain ⟨ha, hnt⟩ := hf.1 ha
+      obtain ⟨⟨hp, hn, hc⟩, hpa, ht, hd⟩ := I ha
+      dsimp only at hp hn hc hpa ht hd hs ⊢
+      have hperm : ∀ a, marks a = some Mark.perm →
+          Function.update marks x (some Mark.temp) a = some Mark.perm := by
+        intro a h
+        rw [Function.update_of_ne (by rintro rfl; simp [hm] at h)]; exact h
+      -- the successors of `x` are finished or pushed
+      have hx : ∀ w ∈ succ x, Function.update marks x (some Mark.temp) w = some Mark.perm ∨
+          w ∈ ((succ x).filter fun w =>
+            decide (Function.update marks x (some Mark.temp) w = none)).reverse := by
+        intro w hw
+        rcases hmw : Function.update marks x (some Mark.temp) w with _ | _ | _
+        · exact .inr (by simp [hw, hmw])
+        · exact absurd hmw (hnt w hw)
+        · exact .inl rfl
+      refine .of (fun a => ?_) hn hc ?_ (fun a h => ?_) fun a hlt h => ?_
+      · by_cases hax : a = x
+        · subst hax
+          simp [← hp, hm]
+        · simp [Function.update_of_ne hax, hp]
+      · intro D₁ y D₂ e hy w hw
+        rw [hs] at e
+        rcases List.append_eq_append_iff.1 e with ⟨as, h1, h2⟩ | ⟨bs, h1, h2⟩
+        · -- `y` is `x` or below it
+          rcases as with _ | ⟨z, as⟩
+          · obtain ⟨rfl, -⟩ := List.cons.inj h2
+            rw [h1, List.append_nil]
+            exact hx w hw
+          · obtain ⟨rfl, hD⟩ := List.cons.inj h2
+            by_cases hyx : y = x
+            · subst hyx
+              exact (hx w hw).imp_right fun h => by rw [h1]; exact List.mem_append_left _ h
+            · rw [Function.update_of_ne hyx] at hy
+              rcases hpa (x :: as) y D₂ (by rw [hD]; rfl) hy w hw with h | h
+              · exact .inl (hperm w h)
+              · exact .inr (by rw [h1]; exact List.mem_append_right _ h)
+        · -- a pushed state is not marked
+          rcases bs with _ | ⟨z, bs⟩
+          · obtain ⟨rfl, -⟩ := List.cons.inj h2
+            rw [List.append_nil] at h1
+            rw [← h1]
+            exact hx w hw
+          · obtain ⟨rfl, -⟩ := List.cons.inj h2
+            have : y ∈ ((succ x).filter fun w =>
+                decide (Function.update marks x (some Mark.temp) w = none)).reverse := by
+              rw [h1]; simp
+            simp only [List.mem_reverse, List.mem_filter, decide_eq_true_eq] at this
+            rw [this.2] at hy
+            cases hy
+      · rw [hs]
+        refine List.mem_append_right _ ?_
+        by_cases hax : a = x
+        · simp [hax]
+        · rw [Function.update_of_ne hax] at h
+          exact ht a h
+      · rw [hs]
+        refine List.mem_append_right _ ?_
+        by_cases hax : a = x
+        · simp [hax]
+        · rw [Function.update_of_ne hax] at h
+          exact hd a hlt h
+    · -- all successors of `x` are finished
+      simp only [step, hm, Option.some.injEq] at h
+      subst h
+      intro ha
+      obtain ⟨⟨hp, hn, hc⟩, hpa, ht, hd⟩ := I ha
+      dsimp only at hp hn hc hpa ht hd ⊢
+      have hxo : x ∉ order := by rw [← hp, hm]; simp
+      have hsucc : ∀ w ∈ succ x, w ∈ order := fun w hw =>
+        (hp w).1 ((hpa [] x D rfl hm w hw).resolve_right (by simp))
+      refine .of (fun a => ?_) ?_ (closed_snoc succ order x hc hsucc) ?_ (fun a h => ?_)
+        fun a hlt h => ?_
+      · by_cases hax : a = x
+        · simp [hax]
+        · simp [hp, hax]
+      · exact List.nodup_append.2 ⟨hn, by simp, by
+          intro a hao b hb; rw [List.mem_singleton.1 hb]; rintro rfl; exact hxo hao⟩
+      · intro D₁ y D₂ e hy w hw
+        have hyx : y ≠ x := by rintro rfl; simp at hy
+        rw [Function.update_of_ne hyx] at hy
+        by_cases hwx : w = x
+        · exact .inl (by simp [hwx])
+        · rw [Function.update_of_ne hwx]
+          rcases hpa (x :: D₁) y D₂ (by rw [e]; rfl) hy w hw with h | h
+          · exact .inl h
+          · exact .inr ((List.mem_cons.1 h).resolve_left hwx)
+      · have hax : a ≠ x := by rintro rfl; simp at h
+        rw [Function.update_of_ne hax] at h
+        exact (List.mem_cons.1 (ht a h)).resolve_left hax
+      · have hax : a ≠ x := by rintro rfl; simp at h
+        rw [Function.update_of_ne hax] at h
+        exact (List.mem_cons.1 (hd a hlt h)).resolve_left hax
+    · -- `x` was finished through another entry of the stack
+      simp only [step, hm, Option.some.injEq] at h
+      subst h
+      intro ha
+      obtain ⟨⟨hp, hn, hc⟩, hpa, ht, hd⟩ := I ha
+      dsimp only at hp hn hc hpa ht hd ⊢
+      refine .of hp hn hc ?_ (fun a h => ?_) fun a hlt h => ?_
+      · intro D₁ y D₂ e hy w hw
+        rcases hpa (x :: D₁) y D₂ (by rw [e]; rfl) hy w hw with h | h
+        · exact .inl h
+        · rcases List.mem_cons.1 h with rfl | h
+          · exact .inl hm
+          · exact .inr h
+      · exact (List.mem_cons.1 (ht a h)).resolve_left (by rintro rfl; simp [hm] at h)
+      · exact (List.mem_cons.1 (hd a hlt h)).resolve_left (by rintro rfl; simp [hm] at h)
+
+/-- The search only stops with an empty stack, when all states have been tried as root. -/
+private theorem step_eq_none {succ : Fin n → List (Fin n)} {c : Cfg n} (h : step succ c = none) :
+    c.depth = [] ∧ n ≤ c.idx := by
+  obtain ⟨marks, depth, order, acyc, idx⟩ := c
+  rcases depth with _ | ⟨x, D⟩
+  · refine ⟨rfl, not_lt.1 fun hi => ?_⟩
+    by_cases hm : marks ⟨idx, hi⟩ = none
+    · rw [step_root succ _ rfl hi hm] at h; cases h
+    · rw [step_root_marked succ _ rfl hi hm] at h; cases h
+  · rcases hm : marks x with _ | _ | _ <;> simp [step, hm] at h
+
+/-- Headline: correctness of the loop `topoSort`. -/
+theorem topoSortRunCorrect {n : ℕ} (succ : Fin n → List (Fin n)) : TopoSortRunCorrect succ := by
+  obtain ⟨c, hr, hstop, e⟩ := topoSort_run succ
+  have hI : c.acyc = true → Sound succ c := by
+    clear hstop e
+    induction hr with
+    | refl => exact fun _ => sound_init succ
+    | tail _ h ih => exact sound_step ih h
+  unfold TopoSortRunCorrect
+  rw [e]
+  by_cases ha : c.acyc = true
+  · rw [ite_eq_left ha]
+    obtain ⟨⟨hp, hn, hc⟩, -, ht, hd⟩ := hI ha
+    obtain ⟨hD, hidx⟩ := step_eq_none hstop
+    rw [hD] at ht hd
+    refine ⟨hn, fun v => (hp v).1 ?_, hc⟩
+    rcases hm : c.marks v with _ | _ | _
+    · exact absurd (hd v (v.2.trans_le hidx) hm) (by simp)
+    · exact absurd (ht v hm) (by simp)
+    · rfl
+  · rw [ite_eq_right ha]
+    exact fun hA => ha (topoSortCorrect succ hA c hr hstop).1
 
 end MercLib.Sigref.Topo

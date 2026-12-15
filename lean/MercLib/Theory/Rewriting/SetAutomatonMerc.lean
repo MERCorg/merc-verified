@@ -62,8 +62,8 @@ def NotInPatterns (Ls : Finset (Pat F)) (f : F) : Prop :=
 
 /-- The initial state at every argument position `l.i` of a symbol `f` observed at label `l`. -/
 def argumentStates (ar : F → ℕ) (Ls : Finset (Pat F)) (l : Position) (f : F) :
-    Finset (State F × Position) :=
-  ((Finset.range (ar f)).image (· + 1)).image fun i => (initial Ls, l ++ [i])
+    Finset (Config F) :=
+  ((Finset.range (ar f)).image (· + 1)).image fun i => ⟨initial Ls, l ++ [i]⟩
 
 /-- **The transitions for a symbol that occurs in no pattern.** For patterns other than `ω` that
 respect the arities, a non-empty pattern set and an admissible state labelling: for every reachable

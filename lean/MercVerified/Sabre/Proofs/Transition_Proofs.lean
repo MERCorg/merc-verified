@@ -54,11 +54,11 @@ class of `AnnCmp`, the class with the fresh goals at its obligation positions, s
 `gcp` of the class; and the initial state at the argument positions where no goal has an
 obligation. -/
 def mercDests (ar : F → ℕ) (Ls : Finset (Pat F)) (l : Position) (f : F) (X : State F) :
-    Finset (State F × Position) :=
+    Finset (Config F) :=
   (classesBy AnnCmp X).image
-      (fun K => (shortenState (gcpOf K) (K ∪ freshAt ar Ls l f K), gcpOf K)) ∪
+      (fun K => ⟨shortenState (gcpOf K) (K ∪ freshAt ar Ls l f K), gcpOf K⟩) ∪
     ((argPos ar f).filter fun i => ∀ g ∈ X, l ++ [i] ∉ pos g.obligations).image
-      fun i => (initial Ls, l ++ [i])
+      fun i => ⟨initial Ls, l ++ [i]⟩
 
 /-- What the goals `X` of the derivative must satisfy for merc's destinations to be the
 theory's: obligations below announcements, and no goal is a fresh goal. -/
@@ -645,7 +645,7 @@ theorem gcpOf_mem_posMA_of_annCmp {X K : State F} (hK : K ∈ classesBy AnnCmp X
   have hgmX : gm ∈ X := classOf_subset hg0 hgm
   have hcl : classOfBy AnnCmp X g0 = classOfBy AnnCmp X gm :=
     (classOf_eq_of_mem annCmp_symm hg0 hgm).symm
-  have hpre : ∀ h ∈ classOfBy AnnCmp X g0, gm.2.2 <+: h.2.2 := by
+  have hpre : ∀ h ∈ classOfBy AnnCmp X g0, gm.announcement.pos <+: h.announcement.pos := by
     intro h hh
     rw [hcl] at hh
     have hrch : Rch AnnCmp X gm h := rch_of_mem hh
@@ -665,8 +665,8 @@ theorem gcpOf_mem_posMA_of_annCmp {X K : State F} (hK : K ∈ classesBy AnnCmp X
       · rcases cmp_of_prefix (ih hu) h2 with h3 | h3
         · exact h3
         · exact h3.eq_of_length (Nat.le_antisymm h3.length_le (hmin v hv)) ▸ List.prefix_refl _
-  have hm : gm.2.2 ∈ posMA (classOfBy AnnCmp X g0) := Finset.mem_image_of_mem _ hgm
-  have heq : gcpOf (classOfBy AnnCmp X g0) = gm.2.2 := by
+  have hm : gm.announcement.pos ∈ posMA (classOfBy AnnCmp X g0) := Finset.mem_image_of_mem _ hgm
+  have heq : gcpOf (classOfBy AnnCmp X g0) = gm.announcement.pos := by
     unfold gcpOf
     apply gcp_eq_of hm
     · intro q hq
@@ -1108,10 +1108,10 @@ theorem build_destinations_ok (ar : F → ℕ) (f : F) (label : DataPosition) (a
   -- the destinations of the parts
   have hA : ∀ k (h : k < parts.val.length), ∃ e, dests.val[k]? = some e ∧
       absDest (patterns rules.val) e =
-        (shortenState (gcpOf (absGoals parts.val[k].val))
+        ⟨shortenState (gcpOf (absGoals parts.val[k].val))
           (absGoals parts.val[k].val ∪
             freshAt ar (patterns rules.val) (toPos label) f (absGoals parts.val[k].val)),
-          gcpOf (absGoals parts.val[k].val)) := by
+          gcpOf (absGoals parts.val[k].val)⟩ := by
     intro k h
     obtain ⟨e0, op, len, he0, -, -, gs0', he02, he01, -, habs, -, -⟩ := hk k h
     obtain ⟨e0', e, he0', he, he1, gs0, gs, he0g, heg, habs', -⟩ := hkeep k (by omega)
@@ -1123,7 +1123,7 @@ theorem build_destinations_ok (ar : F → ℕ) (f : F) (label : DataPosition) (a
     obtain ⟨p, g⟩ := e
     simp only at heg he1
     subst heg he1
-    simp only [absDest, Prod.mk.injEq]
+    simp only [absDest, Config.mk.injEq]
     refine ⟨?_, by rw [he01, hgcpP k h]⟩
     have hsu : ∀ c (A B : State F), shortenState c (A ∪ B) = shortenState c A ∪ shortenState c B :=
       fun c A B => Finset.image_union _ _

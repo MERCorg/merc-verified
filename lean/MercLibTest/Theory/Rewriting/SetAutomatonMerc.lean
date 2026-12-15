@@ -43,7 +43,7 @@ def L {F : Type} [DecidableEq F] (s : State F) : Position :=
 /-- Evaluate from `(s, p)` with the transition function `d`: the matches announced and the
 positions inspected. -/
 def run {F : Type} [DecidableEq F] (ar : F → ℕ)
-    (d : State F → Position → F → Finset (State F × Position)) (t : Pat F) :
+    (d : State F → Position → F → Finset (Config F)) (t : Pat F) :
     ℕ → State F → Position → Multiset (At F) × Multiset Position
   | 0, _, _ => (0, 0)
   | fuel + 1, s, p =>
@@ -51,7 +51,7 @@ def run {F : Type} [DecidableEq F] (ar : F → ℕ)
     | none => (0, 0)
     | some h =>
       let here := ((eta ar s (L s) h).val.map fun b => ⟨b.pat, p ++ b.pos⟩, {p ++ L s})
-      here + (d s (L s) h).sum fun n => run ar d t fuel n.1 (p ++ n.2)
+      here + (d s (L s) h).sum fun n => run ar d t fuel n.state (p ++ n.pos)
 
 /-- The matches announced on `t`. -/
 def announced {F : Type} [DecidableEq F] (ar : F → ℕ) (Ls : Finset (Pat F)) (t : Pat F) :
@@ -83,7 +83,7 @@ def expected {F : Type} [DecidableEq F] (Ls : Finset (Pat F)) (t : Pat F) : Fins
 def reach (Ls : Finset (Pat Sym)) : ℕ → Finset (State Sym)
   | 0 => {initial Ls}
   | n + 1 => let S := reach Ls n
-    S ∪ S.biUnion fun s => syms.toFinset.biUnion fun f => (delta ar Ls s (L s) f).image Prod.fst
+    S ∪ S.biUnion fun s => syms.toFinset.biUnion fun f => (delta ar Ls s (L s) f).image Config.state
 
 /-- The states reachable in at most `n` transitions with merc's partition, over the symbols
 `syms`. -/
@@ -91,7 +91,7 @@ def reachMerc (Ls : Finset (Pat Sym)) : ℕ → Finset (State Sym)
   | 0 => {initial Ls}
   | n + 1 => let S := reachMerc Ls n
     S ∪ S.biUnion fun s => syms.toFinset.biUnion fun f =>
-      (deltaBy (MercDepends ar Ls) ar Ls s (L s) f).image Prod.fst
+      (deltaBy (MercDepends ar Ls) ar Ls s (L s) f).image Config.state
 
 /-- The conclusion of `UnknownSymbolDelta` for `s`, `u` and `f`. -/
 def unknownOk (Ls : Finset (Pat Sym)) (s : State Sym) (stand f : Sym) : Bool :=

@@ -28,8 +28,8 @@ private theorem initNode_eq (g : Graph n) (s : Fin n) (c : Ctx n) : (initNode g 
 
 private theorem scan_work_eq (g : Graph n) (s : Fin n) :
     ∀ (ts : List (Bool × Fin n)) (idx : ℕ) (c : Ctx n),
-      (scan g s ts idx c).2.2.work = c.work ∧ (scan g s ts idx c).2.2.eq = c.eq ∧
-        (scan g s ts idx c).2.2.ri = c.ri := by
+      (scan g s ts idx c).ctx.work = c.work ∧ (scan g s ts idx c).ctx.eq = c.eq ∧
+        (scan g s ts idx c).ctx.ri = c.ri := by
   intro ts
   induction ts with
   | nil => intro idx c; simp [scan]

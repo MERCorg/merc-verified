@@ -55,14 +55,14 @@ variable (R : Position → F → Goal F → Goal F → Prop) [∀ l f, Decidable
 
 /-- The transition function for the relation `R`: `R l f` partitions the derivative of a state
 with label `l` with respect to `f`. -/
-def deltaBy (s : State F) (l : Position) (f : F) : Finset (State F × Position) :=
-  (classesBy (R l f) (deriv ar Ls s l f)).image fun K => (lift K, gcpOf K)
+def deltaBy (s : State F) (l : Position) (f : F) : Finset (Config F) :=
+  (classesBy (R l f) (deriv ar Ls s l f)).image fun K => ⟨lift K, gcpOf K⟩
 
 /-- The reachable states for the relation `R`. -/
 inductive ReachableBy (L : State F → Position) : State F → Prop
   | init : ReachableBy L (initial Ls)
   | step {s s' : State F} {f : F} {p' : Position} :
-      ReachableBy L s → (s', p') ∈ deltaBy R ar Ls s (L s) f → ReachableBy L s'
+      ReachableBy L s → ⟨s', p'⟩ ∈ deltaBy R ar Ls s (L s) f → ReachableBy L s'
 
 /-- A state labelling is admissible for the relation `R`: on every state reachable with `R` that has a
 root goal, it chooses a position of the obligations of a root goal. See `Admissible`. -/
@@ -71,15 +71,15 @@ def AdmissibleBy (L : State F → Position) : Prop :=
     ∃ g ∈ s, g.announcement.pos = [] ∧ L s ∈ pos g.obligations
 
 /-- The nodes of the evaluation tree of `t` for the relation `R`. -/
-inductive NodeBy (L : State F → Position) (t : Pat F) : State F × Position → Prop
-  | root : NodeBy L t (initial Ls, [])
+inductive NodeBy (L : State F → Position) (t : Pat F) : Config F → Prop
+  | root : NodeBy L t ⟨initial Ls, []⟩
   | step {s s' : State F} {p p' : Position} {f : F} :
-      NodeBy L t (s, p) → headAt t (p ++ L s) = some f → (s', p') ∈ deltaBy R ar Ls s (L s) f →
-      NodeBy L t (s', p ++ p')
+      NodeBy L t ⟨s, p⟩ → headAt t (p ++ L s) = some f → ⟨s', p'⟩ ∈ deltaBy R ar Ls s (L s) f →
+      NodeBy L t ⟨s', p ++ p'⟩
 
 /-- The matches announced along the evaluation tree of `t` for the relation `R`. -/
 def outputBy (L : State F → Position) (t : Pat F) : Set (At F) :=
-  {a | ∃ s p f q, NodeBy R ar Ls L t (s, p) ∧ headAt t (p ++ L s) = some f ∧
+  {a | ∃ s p f q, NodeBy R ar Ls L t ⟨s, p⟩ ∧ headAt t (p ++ L s) = some f ∧
       ⟨a.pat, q⟩ ∈ eta ar s (L s) f ∧ a.pos = p ++ q}
 
 /-- `R` is admissible: each `R l f` is symmetric, contains dependency (so its classes are unions of
@@ -98,7 +98,7 @@ def CorrectBy (L : State F → Position) : Prop :=
 def InspectsOnceBy (L : State F → Position) : Prop :=
   AdmissibleBy R ar Ls L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     ∀ t : Pat F, t.Closed → t.WF ar →
-      Set.BijOn (fun n : State F × Position => n.2 ++ L n.1)
+      Set.BijOn (fun n : Config F => n.pos ++ L n.state)
         {n | NodeBy R ar Ls L t n} {p | p ∈ t.dom}
 
 /-- **Finiteness (Corollary 2)** for the relation `R`; see `FinitelyManyStates`. -/

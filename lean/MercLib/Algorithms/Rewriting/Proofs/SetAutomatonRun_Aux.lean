@@ -26,7 +26,7 @@ section Construct
 variable [Fintype F]
 
 private theorem mem_edges {s s₀ s' : State F} {f : F} {p' : Position} :
-    ⟨s₀, f, s', p'⟩ ∈ edges ar Ls L s ↔ s₀ = s ∧ (s', p') ∈ delta ar Ls s (L s) f := by
+    ⟨s₀, f, s', p'⟩ ∈ edges ar Ls L s ↔ s₀ = s ∧ ⟨s', p'⟩ ∈ delta ar Ls s (L s) f := by
   simp only [edges, Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image,
     Transition.mk.injEq]
   constructor
@@ -52,9 +52,9 @@ private structure CInv (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → P
   reach : ∀ s ∈ S, Reachable ar Ls L s
   qs : Q ⊆ S
   init : initial Ls ∈ S
-  hdelta : ∀ s f s' p', ⟨s, f, s', p'⟩ ∈ δ ↔ (s ∈ S ∧ s ∉ Q) ∧ (s', p') ∈ delta ar Ls s (L s) f
+  hdelta : ∀ s f s' p', ⟨s, f, s', p'⟩ ∈ δ ↔ (s ∈ S ∧ s ∉ Q) ∧ ⟨s', p'⟩ ∈ delta ar Ls s (L s) f
   heta : ∀ s f a, ⟨s, f, a⟩ ∈ η ↔ (s ∈ S ∧ s ∉ Q) ∧ a ∈ eta ar s (L s) f
-  closed : ∀ s ∈ S, s ∉ Q → ∀ f n, n ∈ delta ar Ls s (L s) f → n.1 ∈ S
+  closed : ∀ s ∈ S, s ∉ Q → ∀ f n, n ∈ delta ar Ls s (L s) f → n.state ∈ S
 
 omit [Fintype F] in
 private theorem cinv_init : CInv ar Ls L {initial Ls} {initial Ls} ∅ ∅ := by
@@ -73,7 +73,7 @@ private abbrev targets (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → P
   (Q.biUnion (edges ar Ls L)).image Transition.target
 
 private theorem mem_targets {Q : Finset (State F)} {s' : State F} :
-    s' ∈ targets ar Ls L Q ↔ ∃ s ∈ Q, ∃ f p', (s', p') ∈ delta ar Ls s (L s) f := by
+    s' ∈ targets ar Ls L Q ↔ ∃ s ∈ Q, ∃ f p', ⟨s', p'⟩ ∈ delta ar Ls s (L s) f := by
   simp only [targets, Finset.mem_image, Finset.mem_biUnion]
   constructor
   · rintro ⟨⟨s₀, f, s'', p'⟩, ⟨s, hs, he⟩, rfl⟩
@@ -127,7 +127,7 @@ private theorem cinv_step {S Q : Finset (State F)} {δ : Finset (Transition F)}
   · intro s h₁ h₂ f n hn
     have hs := hold h₁ h₂
     by_cases hq : s ∈ Q
-    · exact Finset.mem_union_right _ (mem_targets.2 ⟨s, hq, f, n.2, hn⟩)
+    · exact Finset.mem_union_right _ (mem_targets.2 ⟨s, hq, f, n.pos, hn⟩)
     · exact Finset.mem_union_left _ (I.closed s hs hq f n hn)
 
 private theorem cinv_measure {R S Q : Finset (State F)} {δ : Finset (Transition F)}
@@ -171,11 +171,11 @@ private structure Tab [Fintype F] (ar : F → ℕ) (Ls : Finset (Pat F)) (L : St
     (M : Automaton F) : Prop where
   init : M.init = initial Ls
   hdelta : ∀ s f s' p', ⟨s, f, s', p'⟩ ∈ M.delta ↔
-    Reachable ar Ls L s ∧ (s', p') ∈ delta ar Ls s (L s) f
+    Reachable ar Ls L s ∧ ⟨s', p'⟩ ∈ delta ar Ls s (L s) f
   heta : ∀ s f a, ⟨s, f, a⟩ ∈ M.eta ↔ Reachable ar Ls L s ∧ a ∈ eta ar s (L s) f
 
 private theorem node_reachable {n : Config F} (h : NodeBy depR ar Ls L t n) :
-    Reachable ar Ls L n.1 := by
+    Reachable ar Ls L n.state := by
   induction h with
   | root => exact .init
   | step _ _ hd ih => exact .step ih hd
@@ -186,12 +186,12 @@ private theorem w_sub (H : Hyp depR ar Ls L t) {n c : Config F} (hn : NodeBy dep
   exact W_child_subset A hc
 
 private theorem w_self (H : Hyp depR ar Ls L t) {n : Config F} (hn : NodeBy depR ar Ls L t n) :
-    n.2 ++ L n.1 ∈ W t n := by
+    n.pos ++ L n.state ∈ W t n := by
   obtain ⟨f, A⟩ := exists_head H hn
   exact phi_mem_W A
 
 private theorem w_not (H : Hyp depR ar Ls L t) {n c : Config F} (hn : NodeBy depR ar Ls L t n)
-    (hc : Child depR ar Ls L t n c) : n.2 ++ L n.1 ∉ W t c := by
+    (hc : Child depR ar Ls L t n c) : n.pos ++ L n.state ∉ W t c := by
   obtain ⟨f, A⟩ := exists_head H hn
   exact phi_not_mem_child A hc
 
@@ -207,7 +207,7 @@ private theorem mem_successors (T : Tab ar Ls L M) {n c : Config F} (hn : NodeBy
     c ∈ M.successors L t n ↔ Child depR ar Ls L t n c := by
   have hr := node_reachable hn
   unfold Automaton.successors Child
-  cases hh : headAt t (n.2 ++ L n.1) with
+  cases hh : headAt t (n.pos ++ L n.state) with
   | none => simp
   | some f =>
     simp only [Finset.mem_image, Finset.mem_filter, Option.some.injEq]
@@ -215,15 +215,15 @@ private theorem mem_successors (T : Tab ar Ls L M) {n c : Config F} (hn : NodeBy
     · rintro ⟨⟨s, g, s', p'⟩, ⟨he, rfl, rfl⟩, rfl⟩
       exact ⟨g, s', p', rfl, ((T.hdelta _ _ _ _).1 he).2, rfl⟩
     · rintro ⟨g, s', p', rfl, hd, rfl⟩
-      exact ⟨⟨n.1, f, s', p'⟩, ⟨(T.hdelta _ _ _ _).2 ⟨hr, hd⟩, rfl, rfl⟩, rfl⟩
+      exact ⟨⟨n.state, f, s', p'⟩, ⟨(T.hdelta _ _ _ _).2 ⟨hr, hd⟩, rfl, rfl⟩, rfl⟩
 
 private theorem mem_announced (T : Tab ar Ls L M) {n : Config F} {a : At F}
     (hn : NodeBy depR ar Ls L t n) :
-    a ∈ M.announced L t n ↔ ∃ f q, headAt t (n.2 ++ L n.1) = some f ∧
-      ⟨a.pat, q⟩ ∈ eta ar n.1 (L n.1) f ∧ a.pos = n.2 ++ q := by
+    a ∈ M.announced L t n ↔ ∃ f q, headAt t (n.pos ++ L n.state) = some f ∧
+      ⟨a.pat, q⟩ ∈ eta ar n.state (L n.state) f ∧ a.pos = n.pos ++ q := by
   have hr := node_reachable hn
   unfold Automaton.announced
-  cases hh : headAt t (n.2 ++ L n.1) with
+  cases hh : headAt t (n.pos ++ L n.state) with
   | none => simp
   | some f =>
     simp only [Finset.mem_image, Finset.mem_filter, Option.some.injEq]
@@ -231,17 +231,17 @@ private theorem mem_announced (T : Tab ar Ls L M) {n : Config F} {a : At F}
     · rintro ⟨⟨s, g, b⟩, ⟨he, rfl, rfl⟩, rfl⟩
       exact ⟨g, b.pos, rfl, ((T.heta _ _ _).1 he).2, rfl⟩
     · rintro ⟨g, q, rfl, hd, ha⟩
-      exact ⟨⟨n.1, f, ⟨a.pat, q⟩⟩, ⟨(T.heta _ _ _).2 ⟨hr, hd⟩, rfl, rfl⟩, At.ext rfl ha.symm⟩
+      exact ⟨⟨n.state, f, ⟨a.pat, q⟩⟩, ⟨(T.heta _ _ _).2 ⟨hr, hd⟩, rfl, rfl⟩, At.ext rfl ha.symm⟩
 
 /-- The position inspected in a configuration. -/
-private abbrev phi (L : State F → Position) (c : Config F) : Position := c.2 ++ L c.1
+private abbrev phi (L : State F → Position) (c : Config F) : Position := c.pos ++ L c.state
 
 /-- The invariant of `findMatches`; `S` is the set of configurations processed so far. -/
 private structure MInv (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → Position) (M : Automaton F)
     (t : Pat F) (S Wk : Finset (Config F)) (A : Finset (At F)) (log : Multiset Position) : Prop where
   nodeS : ∀ n ∈ S, NodeBy depR ar Ls L t n
   nodeW : ∀ n ∈ Wk, NodeBy depR ar Ls L t n
-  root : (initial Ls, []) ∈ S ∨ (initial Ls, []) ∈ Wk
+  root : ⟨initial Ls, []⟩ ∈ S ∨ ⟨initial Ls, []⟩ ∈ Wk
   pair : ∀ n ∈ Wk, ∀ m ∈ Wk, n ≠ m → ∀ x, x ∈ W t n → x ∈ W t m → False
   sep : ∀ m ∈ S, ∀ n ∈ Wk, phi L m ∉ W t n
   log : log = S.val.map (phi L)
@@ -249,7 +249,7 @@ private structure MInv (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → P
   closed : ∀ n ∈ S, ∀ c, Child depR ar Ls L t n c → c ∈ S ∨ c ∈ Wk
 
 omit [Fintype F] in
-private theorem minv_init : MInv ar Ls L M t ∅ {(initial Ls, [])} ∅ 0 := by
+private theorem minv_init : MInv ar Ls L M t ∅ {⟨initial Ls, []⟩} ∅ 0 := by
   refine ⟨by simp, ?_, by simp, ?_, by simp, by simp, by simp, by simp⟩
   · intro n hn
     rw [Finset.mem_singleton.1 hn]
@@ -287,7 +287,7 @@ private theorem minv_step (T : Tab ar Ls L M) (H : Hyp depR ar Ls L t) {S Wk B :
     · exact I.nodeW n (Finset.mem_sdiff.1 h).1
     · obtain ⟨b, hb, hc⟩ := hchild h
       exact node_child (I.nodeW b (hB hb)) hc
-  · by_cases hr : ((initial Ls, []) : Config F) ∈ B
+  · by_cases hr : (⟨initial Ls, []⟩ : Config F) ∈ B
     · exact Or.inl (Finset.mem_union_right _ hr)
     · rcases I.root with h | h
       · exact Or.inl (Finset.mem_union_left _ h)
@@ -369,7 +369,7 @@ private theorem minv_final (T : Tab ar Ls L M) (H : Hyp depR ar Ls L t) {S : Fin
   have hall : ∀ n, NodeBy depR ar Ls L t n ↔ n ∈ S := by
     intro n
     refine ⟨fun hn => ?_, I.nodeS n⟩
-    have hroot : ((initial Ls, []) : Config F) ∈ S := by simpa using I.root
+    have hroot : (⟨initial Ls, []⟩ : Config F) ∈ S := by simpa using I.root
     induction path_of_node hn with
     | refl => exact hroot
     | tail hp hc ih =>
@@ -384,9 +384,9 @@ private theorem minv_final (T : Tab ar Ls L M) (H : Hyp depR ar Ls L t) {S : Fin
     · rintro ⟨n, hn, ha⟩
       have hnode := I.nodeS n hn
       obtain ⟨f, q, hf, he, ea⟩ := (mem_announced T hnode).1 ha
-      exact ⟨n.1, n.2, f, q, hnode, hf, he, ea⟩
+      exact ⟨n.state, n.pos, f, q, hnode, hf, he, ea⟩
     · rintro ⟨s, p, f, q, hnode, hf, he, ea⟩
-      exact ⟨(s, p), (hall _).1 hnode, (mem_announced T hnode).2 ⟨f, q, hf, he, ea⟩⟩
+      exact ⟨⟨s, p⟩, (hall _).1 hnode, (mem_announced T hnode).2 ⟨f, q, hf, he, ea⟩⟩
   · have himg : t.dom = S.image (phi L) := by
       ext x
       simp only [Finset.mem_image]

@@ -62,9 +62,9 @@ variable {F V ι : Type} [DecidableEq F] [DecidableEq V] [Fintype ι] [Decidable
 /-- An action chosen by a strategy: grow the bud `c`, check the ambiguous pre-match `r`, or rewrite
 with the redex `r`. -/
 inductive Action (F ι : Type) where
-  | grow (c : State F × Position)
-  | check (r : ι × Position)
-  | rewrite (r : ι × Position)
+  | grow (c : Config F)
+  | check (r : RuleAt ι)
+  | rewrite (r : RuleAt ι)
 
 variable (P : Position → F → Goal F → Goal F → Prop) [∀ l f, DecidableRel (P l f)]
   (ar : F → ℕ) (L : State F → Position) (R : ι → Rule F V)
@@ -74,7 +74,7 @@ variable (P : Position → F → Goal F → Goal F → Prop) [∀ l f, Decidable
 /-- The variables of Algorithm 1: the term `t`, the redexes `reds` and the configuration tree `ct`. -/
 structure Conf1 (F ι : Type) where
   term : Pat F
-  reds : Finset (ι × Position)
+  reds : Finset (RuleAt ι)
   ct : CT F
 
 /-- Lines 2–4 of Algorithm 1. -/
@@ -83,16 +83,16 @@ def init1 (t₀ : Pat F) : Conf1 F ι := ⟨t₀, ∅, .bud (initial (lhss R)) [
 /-- One iteration of the loop of Algorithm 1 (lines 6–13), for any choice of the action. -/
 inductive Step1 : Conf1 F ι → Conf1 F ι → Prop
   /-- Grow a bud (lines 8–9). -/
-  | grow {t : Pat F} {reds : Finset (ι × Position)} {ct : CT F} {c : State F × Position} :
+  | grow {t : Pat F} {reds : Finset (RuleAt ι)} {ct : CT F} {c : Config F} :
       c ∈ ct.buds →
       Step1 ⟨t, reds, ct⟩
         ⟨t, reds ∪ ruleMatches ar L R t c, ct.grow P ar (lhss R) L t c⟩
   /-- Rewrite a redex (lines 11–13). -/
-  | rewrite {t : Pat F} {reds : Finset (ι × Position)} {ct : CT F} {r : ι × Position} :
+  | rewrite {t : Pat F} {reds : Finset (RuleAt ι)} {ct : CT F} {r : RuleAt ι} :
       r ∈ reds →
       Step1 ⟨t, reds, ct⟩
-        ⟨contract R t r.1 r.2, reds \ (ct.subNodes L r.2).biUnion (ruleMatches ar L R t),
-          ct.prune L r.2⟩
+        ⟨contract R t r.rule r.pos, reds \ (ct.subNodes L r.pos).biUnion (ruleMatches ar L R t),
+          ct.prune L r.pos⟩
 
 /-- The invariant of Lemma 2: `t₀ →* t`, `ct ⊑ completed(t)`, and `reds` are the matches of the nodes
 of `ct`. -/
@@ -102,10 +102,10 @@ def Inv1 (t₀ : Pat F) (σ : Conf1 F ι) : Prop :=
 
 /-- Algorithm 1 with at most `fuel` iterations: `some t` if the loop ends with `t`, `none` if it runs
 out of iterations. `select` chooses the action from `buds(ct) ∪ reds`. -/
-def normalize (select : CT F → Finset (ι × Position) → Action F ι) (fuel : ℕ) (t₀ : Pat F) :
+def normalize (select : CT F → Finset (RuleAt ι) → Action F ι) (fuel : ℕ) (t₀ : Pat F) :
     Option (Pat F) := Id.run do
   let mut t := t₀                                                           --  2
-  let mut reds : Finset (ι × Position) := ∅                                 --  3
+  let mut reds : Finset (RuleAt ι) := ∅                                     --  3
   let mut ct : CT F := .bud (initial (lhss R)) []                           --  4
   for _ in List.range fuel do
     if ct.buds = ∅ ∧ reds = ∅ then                                          --  5
@@ -115,14 +115,14 @@ def normalize (select : CT F → Finset (ι × Position) → Action F ι) (fuel 
       ct := ct.grow P ar (lhss R) L t c                                     --  8
       reds := reds ∪ ruleMatches ar L R t c                                 --  9
     | .rewrite r =>                                                         -- 10
-      reds := reds \ (ct.subNodes L r.2).biUnion (ruleMatches ar L R t)     -- 11
-      ct := ct.prune L r.2                                                  -- 12
-      t := contract R t r.1 r.2                                             -- 13
+      reds := reds \ (ct.subNodes L r.pos).biUnion (ruleMatches ar L R t)   -- 11
+      ct := ct.prune L r.pos                                                -- 12
+      t := contract R t r.rule r.pos                                        -- 13
     | .check _ => pure ()  -- never selected: there are no ambiguous pre-matches
   return none
 
 /-- A strategy for Algorithm 1 selects from `buds(ct) ∪ reds` whenever that set is non-empty. -/
-def ValidSelect1 (select : CT F → Finset (ι × Position) → Action F ι) : Prop :=
+def ValidSelect1 (select : CT F → Finset (RuleAt ι) → Action F ι) : Prop :=
   ∀ ct reds, (ct.buds.Nonempty ∨ reds.Nonempty) →
     (∃ c ∈ ct.buds, select ct reds = .grow c) ∨ (∃ r ∈ reds, select ct reds = .rewrite r)
 
@@ -157,21 +157,21 @@ def LinearTerminates : Prop :=
 /-! ## Algorithm 2: non-linear and conditional rewrite systems -/
 
 /-- `matches_L(s, p, t)`: the matches of the rules that are not guarded. -/
-def matchesL (t : Pat F) (c : State F × Position) : Finset (ι × Position) :=
-  (ruleMatches ar L R t c).filter fun r => !(R r.1).guarded
+def matchesL (t : Pat F) (c : Config F) : Finset (RuleAt ι) :=
+  (ruleMatches ar L R t c).filter fun r => !(R r.rule).guarded
 
 /-- `matches_NL(s, p, t)`: the matches of the guarded rules. -/
-def matchesNL (t : Pat F) (c : State F × Position) : Finset (ι × Position) :=
-  (ruleMatches ar L R t c).filter fun r => (R r.1).guarded
+def matchesNL (t : Pat F) (c : Config F) : Finset (RuleAt ι) :=
+  (ruleMatches ar L R t c).filter fun r => (R r.rule).guarded
 
 /-- The variables of Algorithm 2: the term, the linear redexes, the ambiguous, disabled and enabled
 pre-matches, and the configuration tree. -/
 structure Conf2 (F ι : Type) where
   term : Pat F
-  redsL : Finset (ι × Position)
-  am : Finset (ι × Position)
-  dis : Finset (ι × Position)
-  en : Finset (ι × Position)
+  redsL : Finset (RuleAt ι)
+  am : Finset (RuleAt ι)
+  dis : Finset (RuleAt ι)
+  en : Finset (RuleAt ι)
   ct : CT F
 
 /-- Lines 2–5 of Algorithm 2. -/
@@ -179,37 +179,37 @@ def init2 (t₀ : Pat F) : Conf2 F ι := ⟨t₀, ∅, ∅, ∅, ∅, .bud (init
 
 /-- `rem` of `Update` (lines 27–28): the pre-matches `(i, q)` with a sensitive variable position `q'`
 such that `q.q'` is above (a prefix of) the rewritten position `p`. -/
-def remAt (X : Finset (ι × Position)) (p : Position) : Finset (ι × Position) :=
-  X.filter fun m => decide (∃ q' ∈ sensitive (R m.1), m.2 ++ q' <+: p)
+def remAt (X : Finset (RuleAt ι)) (p : Position) : Finset (RuleAt ι) :=
+  X.filter fun m => decide (∃ q' ∈ sensitive (R m.rule), m.pos ++ q' <+: p)
 
 /-- The result of applying the redex `r` (lines 19–22, with `Update` on lines 25–31). -/
-def rewrite2 (σ : Conf2 F ι) (r : ι × Position) : Conf2 F ι :=
-  let sub := σ.ct.subNodes L r.2
+def rewrite2 (σ : Conf2 F ι) (r : RuleAt ι) : Conf2 F ι :=
+  let sub := σ.ct.subNodes L r.pos
   let gone := sub.biUnion (matchesNL ar L R σ.term)
   let en := σ.en \ gone
   let dis := σ.dis \ gone
-  let rem := remAt R (en ∪ dis) r.2
-  { term := contract R σ.term r.1 r.2
+  let rem := remAt R (en ∪ dis) r.pos
+  { term := contract R σ.term r.rule r.pos
     redsL := σ.redsL \ sub.biUnion (matchesL ar L R σ.term)
     am := (σ.am \ gone) ∪ rem
     dis := dis \ rem
     en := en \ rem
-    ct := σ.ct.prune L r.2 }
+    ct := σ.ct.prune L r.pos }
 
 /-- One iteration of the loop of Algorithm 2 (lines 7–22), for any choice of the action. -/
 inductive Step2 : Conf2 F ι → Conf2 F ι → Prop
   /-- Grow a bud (lines 9–11). -/
-  | grow {σ : Conf2 F ι} {c : State F × Position} : c ∈ σ.ct.buds →
+  | grow {σ : Conf2 F ι} {c : Config F} : c ∈ σ.ct.buds →
       Step2 σ { σ with
         redsL := σ.redsL ∪ matchesL ar L R σ.term c
         am := σ.am ∪ matchesNL ar L R σ.term c
         ct := σ.ct.grow P ar (lhss R) L σ.term c }
   /-- Check an ambiguous pre-match (lines 13–17). -/
-  | check {σ : Conf2 F ι} {r : ι × Position} : r ∈ σ.am →
+  | check {σ : Conf2 F ι} {r : RuleAt ι} : r ∈ σ.am →
       Step2 σ (if sideCheck R σ.term r then { σ with am := σ.am.erase r, en := insert r σ.en }
         else { σ with am := σ.am.erase r, dis := insert r σ.dis })
   /-- Rewrite with a linear redex or an enabled pre-match (lines 19–22). -/
-  | rewrite {σ : Conf2 F ι} {r : ι × Position} : r ∈ σ.redsL ∪ σ.en →
+  | rewrite {σ : Conf2 F ι} {r : RuleAt ι} : r ∈ σ.redsL ∪ σ.en →
       Step2 σ (rewrite2 ar L R σ r)
 
 /-- The invariant of Lemma 3, with the nodes of `ct` for its configurations: `t₀ →* t`,
@@ -221,19 +221,21 @@ def Inv2 (t₀ : Pat F) (σ : Conf2 F ι) : Prop :=
     σ.redsL = σ.ct.nodes.biUnion (matchesL ar L R σ.term) ∧
     σ.am ∪ σ.dis ∪ σ.en = σ.ct.nodes.biUnion (matchesNL ar L R σ.term) ∧
     Disjoint σ.am σ.dis ∧ Disjoint σ.am σ.en ∧ Disjoint σ.dis σ.en ∧
-    (∀ r ∈ σ.en, ∃ u, σ.term.at r.2 = some u ∧ Consistent (R r.1).lhs u ∧ (R r.1).holds u) ∧
-    (∀ r ∈ σ.dis, ∀ u, σ.term.at r.2 = some u → ¬ (Consistent (R r.1).lhs u ∧ (R r.1).holds u))
+    (∀ r ∈ σ.en, ∃ u, σ.term.at r.pos = some u ∧
+      Consistent (R r.rule).lhs u ∧ (R r.rule).holds u) ∧
+    (∀ r ∈ σ.dis, ∀ u, σ.term.at r.pos = some u →
+      ¬ (Consistent (R r.rule).lhs u ∧ (R r.rule).holds u))
 
 /-- Algorithm 2 with at most `fuel` iterations. `select` chooses the action from
 `buds(ct) ∪ am ∪ (redsL ∪ en)`; its arguments are `ct`, `am` and `redsL ∪ en`. -/
 def normalizeNonLinear
-    (select : CT F → Finset (ι × Position) → Finset (ι × Position) → Action F ι) (fuel : ℕ)
+    (select : CT F → Finset (RuleAt ι) → Finset (RuleAt ι) → Action F ι) (fuel : ℕ)
     (t₀ : Pat F) : Option (Pat F) := Id.run do
   let mut t := t₀                                                           --  2
-  let mut redsL : Finset (ι × Position) := ∅                                --  3
-  let mut am : Finset (ι × Position) := ∅                                   --  4
-  let mut dis : Finset (ι × Position) := ∅
-  let mut en : Finset (ι × Position) := ∅
+  let mut redsL : Finset (RuleAt ι) := ∅                                    --  3
+  let mut am : Finset (RuleAt ι) := ∅                                       --  4
+  let mut dis : Finset (RuleAt ι) := ∅
+  let mut en : Finset (RuleAt ι) := ∅
   let mut ct : CT F := .bud (initial (lhss R)) []                           --  5
   for _ in List.range fuel do
     if ct.buds = ∅ ∧ redsL = ∅ ∧ en = ∅ ∧ am = ∅ then                       --  6
@@ -250,24 +252,24 @@ def normalizeNonLinear
       else                                                                  -- 16
         dis := insert r dis                                                 -- 17
     | .rewrite r =>                                                         -- 18
-      let sub := ct.subNodes L r.2
+      let sub := ct.subNodes L r.pos
       redsL := redsL \ sub.biUnion (matchesL ar L R t)                      -- 19
       -- `Update(am, dis, en, ct, t, p)`                                    -- 20
       let gone := sub.biUnion (matchesNL ar L R t)
       en := en \ gone                                                       -- 25
       dis := dis \ gone                                                     -- 26
-      let rem := remAt R (en ∪ dis) r.2                                     -- 27-28
+      let rem := remAt R (en ∪ dis) r.pos                                   -- 27-28
       en := en \ rem                                                        -- 29
       dis := dis \ rem                                                      -- 30
       am := (am \ gone) ∪ rem                                               -- 31
-      ct := ct.prune L r.2                                                  -- 21
-      t := contract R t r.1 r.2                                             -- 22
+      ct := ct.prune L r.pos                                                -- 21
+      t := contract R t r.rule r.pos                                        -- 22
   return none
 
 /-- A strategy for Algorithm 2 selects from `buds(ct) ∪ am ∪ (redsL ∪ en)` whenever that set is
 non-empty. -/
 def ValidSelect2
-    (select : CT F → Finset (ι × Position) → Finset (ι × Position) → Action F ι) : Prop :=
+    (select : CT F → Finset (RuleAt ι) → Finset (RuleAt ι) → Action F ι) : Prop :=
   ∀ ct am reds, (ct.buds.Nonempty ∨ am.Nonempty ∨ reds.Nonempty) →
     (∃ c ∈ ct.buds, select ct am reds = .grow c) ∨ (∃ r ∈ am, select ct am reds = .check r) ∨
       (∃ r ∈ reds, select ct am reds = .rewrite r)

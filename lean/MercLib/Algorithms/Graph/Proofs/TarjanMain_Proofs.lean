@@ -32,7 +32,8 @@ private theorem initNode_comm (g : Graph n) (s : Fin n) (c : Ctx n) (W : List (F
 private theorem scan_comm (g : Graph n) (s : Fin n) :
     ∀ (ts : List (Bool × Fin n)) (idx : ℕ) (c : Ctx n) (W : List (Fin n × ℕ)),
       scan g s ts idx { c with work := W } =
-        ((scan g s ts idx c).1, (scan g s ts idx c).2.1, { (scan g s ts idx c).2.2 with work := W }) := by
+        ⟨(scan g s ts idx c).child, (scan g s ts idx c).resume,
+          { (scan g s ts idx c).ctx with work := W }⟩ := by
   intro ts
   induction ts with
   | nil => intro idx c W; simp [scan]

@@ -96,6 +96,18 @@ theorem branchingSigrefRunCorrect {State Label : Type} [HasTau Label] [Finite St
 
 end MercLib.Sigref
 
+namespace MercLib.Sigref.Topo
+
+/-! ## Topological sort -/
+
+/-- **The topological sort is correct.** For every graph on `n` states with successor lists `succ`,
+the do-notation algorithm `topoSort succ` terminates. If it returns an order, that order lists every
+state exactly once, every state after all its successors; if it returns `none`, the graph has a cycle.
+See `TopoSortRunCorrect` (`Algorithms/Sigref/TopoSort.lean`). -/
+theorem topoSortRunCorrect {n : ℕ} (succ : Fin n → List (Fin n)) : TopoSortRunCorrect succ := sorry
+
+end MercLib.Sigref.Topo
+
 namespace MercLib.Sigref.RP
 
 open Cslib MercLib.LTS MercLib.Signatures

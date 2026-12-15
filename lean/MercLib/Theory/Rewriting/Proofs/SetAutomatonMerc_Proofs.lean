@@ -447,7 +447,7 @@ private theorem unknown_aux (hR : PartitionAdmissible R)
         refine ⟨_, Finset.mem_union_right _ hg, ?_⟩
         rw [class_right hok.symm hok.dep (hFr _ f) hC hD hg, fresh_filter h1 h2 rfl,
           (lift_fresh ⟨p, hp⟩).1, (lift_fresh ⟨p, hp⟩).2]
-        simp only [Prod.mk.injEq] at e
+        simp only [Config.mk.injEq] at e
         exact ⟨e.1.symm, e.2.symm⟩
   · rw [Finset.eq_empty_iff_forall_notMem]
     intro b hb

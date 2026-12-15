@@ -30,6 +30,10 @@ from the Rust sources checks their contents.
 * inductive `MercLib.Tarjan.Out`
 * def `MercLib.Tarjan.Out.ctorElimType`
 * def `MercLib.Tarjan.Out.noConfusionType`
+* inductive `MercLib.Tarjan.Popped`
+* def `MercLib.Tarjan.Popped.noConfusionType`
+* inductive `MercLib.Tarjan.ScanResult`
+* def `MercLib.Tarjan.ScanResult.noConfusionType`
 * def `MercLib.Tarjan.Step`
 * def `MercLib.Tarjan.TarjanCorrect`
 * def `MercLib.Tarjan.TarjanRunCorrect`
@@ -312,7 +316,6 @@ from the Rust sources checks their contents.
 * def `MercLib.SetAutomaton.Automaton.announced`
 * def `MercLib.SetAutomaton.Automaton.noConfusionType`
 * def `MercLib.SetAutomaton.Automaton.successors`
-* def `MercLib.SetAutomaton.Config`
 * def `MercLib.SetAutomaton.ConstructCorrect`
 * def `MercLib.SetAutomaton.FindMatchesCorrect`
 * inductive `MercLib.SetAutomaton.Output`
@@ -417,6 +420,10 @@ from the Rust sources checks their contents.
 * axiom `MercLib.Sigref.strongSigrefRunCorrect`
 * axiom `MercLib.Sigref.strongSigrefTerminates`
 
+## `MercLib.Algorithms.Sigref.Proofs.TopoSort_Proofs` (proofs)
+
+* axiom `MercLib.Sigref.Topo.topoSortRunCorrect`
+
 ## `MercLib.Algorithms.Sigref.Refinable`
 
 * inductive `MercLib.Sigref.RP`
@@ -460,16 +467,19 @@ from the Rust sources checks their contents.
 * def `MercLib.Sigref.Topo.Acyclic`
 * inductive `MercLib.Sigref.Topo.Cfg`
 * def `MercLib.Sigref.Topo.Cfg.noConfusionType`
+* def `MercLib.Sigref.Topo.IsTopoOrder`
 * inductive `MercLib.Sigref.Topo.Mark`
 * def `MercLib.Sigref.Topo.Mark.ctorElimType`
 * def `MercLib.Sigref.Topo.Mark.noConfusionType`
 * def `MercLib.Sigref.Topo.Mark.ofNat`
 * axiom `MercLib.Sigref.Topo.Mark.ofNat_ctorIdx`
+* def `MercLib.Sigref.Topo.TopoSortRunCorrect`
 * def `MercLib.Sigref.Topo.init`
 * def `MercLib.Sigref.Topo.instDecidableEqMark`
 * def `MercLib.Sigref.Topo.measure`
 * def `MercLib.Sigref.Topo.pushSuccs`
 * def `MercLib.Sigref.Topo.step`
+* def `MercLib.Sigref.Topo.topoSort`
 
 ## `MercLib.Algorithms.Sigref.Worklist`
 
@@ -1062,6 +1072,8 @@ from the Rust sources checks their contents.
 * def `MercLib.Sabre.Rule.guarded`
 * def `MercLib.Sabre.Rule.holds`
 * def `MercLib.Sabre.Rule.noConfusionType`
+* inductive `MercLib.Sabre.RuleAt`
+* def `MercLib.Sabre.RuleAt.noConfusionType`
 * def `MercLib.Sabre.Step`
 * def `MercLib.Sabre.Steps`
 * inductive `MercLib.Sabre.Tm`
@@ -1086,6 +1098,8 @@ from the Rust sources checks their contents.
 * def `MercLib.Sabre.Tm.varsArgs`
 * def `MercLib.Sabre.contract`
 * def `MercLib.Sabre.instDecidableConsistentOfDecidableEq`
+* def `MercLib.Sabre.instDecidableEqRuleAt`
+* def `MercLib.Sabre.instDecidableEqRuleAt.decEq`
 * def `MercLib.Sabre.lhss`
 * def `MercLib.Sabre.replace`
 * def `MercLib.Sabre.replaceArgs`
@@ -1237,6 +1251,8 @@ from the Rust sources checks their contents.
 * def `MercLib.SetAutomaton.Admissible`
 * inductive `MercLib.SetAutomaton.At`
 * def `MercLib.SetAutomaton.At.noConfusionType`
+* inductive `MercLib.SetAutomaton.Config`
+* def `MercLib.SetAutomaton.Config.noConfusionType`
 * def `MercLib.SetAutomaton.Correct`
 * def `MercLib.SetAutomaton.Depends`
 * def `MercLib.SetAutomaton.FinitelyManyStates`
@@ -1281,6 +1297,8 @@ from the Rust sources checks their contents.
 * def `MercLib.SetAutomaton.initial`
 * def `MercLib.SetAutomaton.instDecidableEqAt`
 * def `MercLib.SetAutomaton.instDecidableEqAt.decEq`
+* def `MercLib.SetAutomaton.instDecidableEqConfig`
+* def `MercLib.SetAutomaton.instDecidableEqConfig.decEq`
 * def `MercLib.SetAutomaton.instDecidableEqGoal`
 * def `MercLib.SetAutomaton.instDecidableEqGoal.decEq`
 * def `MercLib.SetAutomaton.instDecidableEqPat`

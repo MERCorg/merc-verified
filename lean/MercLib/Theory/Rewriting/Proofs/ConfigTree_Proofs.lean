@@ -28,21 +28,21 @@ variable {F V ι : Type} [DecidableEq F]
 
 /-- A successor of a node that observed its head symbol is a child in the evaluation tree. -/
 private theorem child_of_successors {s : State F} {p : Position} {f : F}
-    (hf : headAt t (p ++ L s) = some f) {d : State F × Position}
-    (hd : d ∈ successors P ar Ls L s p f) : Child P ar Ls L t (s, p) d := by
+    (hf : headAt t (p ++ L s) = some f) {d : Config F}
+    (hd : d ∈ successors P ar Ls L s p f) : Child P ar Ls L t ⟨s, p⟩ d := by
   obtain ⟨⟨s', p'⟩, h, rfl⟩ := Finset.mem_image.1 hd
   exact ⟨f, s', p', hf, h, rfl⟩
 
 /-- A child of a node in a fragment is one of the successors of that node. -/
 private theorem successors_of_child {s : State F} {p : Position} {f : F}
-    (hf : headAt t (p ++ L s) = some f) {d : State F × Position}
-    (hd : Child P ar Ls L t (s, p) d) : d ∈ successors P ar Ls L s p f := by
+    (hf : headAt t (p ++ L s) = some f) {d : Config F}
+    (hd : Child P ar Ls L t ⟨s, p⟩ d) : d ∈ successors P ar Ls L s p f := by
   obtain ⟨f', s', p', hf', h, rfl⟩ := hd
   have : f' = f := Option.some.inj (hf'.symm.trans hf)
   subst this
-  exact Finset.mem_image.2 ⟨(s', p'), h, rfl⟩
+  exact Finset.mem_image.2 ⟨⟨s', p'⟩, h, rfl⟩
 
-private theorem fragmentAt_path' {c : State F × Position} {ct : CT F}
+private theorem fragmentAt_path' {c : Config F} {ct : CT F}
     (h : FragmentAt P ar Ls L t c ct) :
     ∀ n ∈ ct.nodes ∪ ct.buds, Path P ar Ls L t c n := by
   induction h with
@@ -62,16 +62,16 @@ private theorem fragmentAt_path' {c : State F × Position} {ct : CT F}
         (ih d hd n (Finset.mem_union_right _ hn))
 
 /-- The nodes and buds of a fragment from a node `c` are nodes of the evaluation tree below `c`. -/
-private theorem fragmentAt_path {c : State F × Position} {ct : CT F}
+private theorem fragmentAt_path {c : Config F} {ct : CT F}
     (_hc : NodeBy P ar Ls L t c) (h : FragmentAt P ar Ls L t c ct) :
     ∀ n ∈ ct.nodes ∪ ct.buds, Path P ar Ls L t c n := fragmentAt_path' h
 
 /-- The nodes and buds of a fragment are nodes of the evaluation tree. -/
-private theorem fragment_node {ct : CT F} (h : IsFragment P ar Ls L t ct) {n : State F × Position}
+private theorem fragment_node {ct : CT F} (h : IsFragment P ar Ls L t ct) {n : Config F}
     (hn : n ∈ ct.nodes ∪ ct.buds) : NodeBy P ar Ls L t n :=
   path_node NodeBy.root (fragmentAt_path NodeBy.root h n hn)
 
-private theorem fragmentAt_complete {c n : State F × Position} (hp : Path P ar Ls L t c n) :
+private theorem fragmentAt_complete {c n : Config F} (hp : Path P ar Ls L t c n) :
     ∀ {ct : CT F}, FragmentAt P ar Ls L t c ct → ct.buds = ∅ → n ∈ ct.nodes := by
   induction hp using Relation.ReflTransGen.head_induction_on with
   | refl =>
@@ -92,11 +92,11 @@ private theorem fragmentAt_complete {c n : State F × Position} (hp : Path P ar 
 
 /-- A fragment without buds contains every node of the evaluation tree: it is `completed(t)`. -/
 private theorem fragment_complete (_H : Hyp P ar Ls L t) {ct : CT F}
-    (h : IsFragment P ar Ls L t ct) (hb : ct.buds = ∅) {n : State F × Position}
+    (h : IsFragment P ar Ls L t ct) (hb : ct.buds = ∅) {n : Config F}
     (hn : NodeBy P ar Ls L t n) : n ∈ ct.nodes :=
   fragmentAt_complete (path_root hn) h hb
 
-private theorem fragmentAt_disjoint (H : Hyp P ar Ls L t) {c : State F × Position} {ct : CT F}
+private theorem fragmentAt_disjoint (H : Hyp P ar Ls L t) {c : Config F} {ct : CT F}
     (h : FragmentAt P ar Ls L t c ct) (hc : NodeBy P ar Ls L t c) : Disjoint ct.buds ct.nodes := by
   induction h with
   | bud s p => simp [CT.nodes]
@@ -124,11 +124,11 @@ private theorem buds_disjoint_nodes (H : Hyp P ar Ls L t) {ct : CT F}
     (h : IsFragment P ar Ls L t ct) : Disjoint ct.buds ct.nodes :=
   fragmentAt_disjoint H h NodeBy.root
 
-private theorem mem_nodes_grow (c : State F × Position) (ct : CT F) (x : State F × Position) :
+private theorem mem_nodes_grow (c : Config F) (ct : CT F) (x : Config F) :
     x ∈ (ct.grow P ar Ls L t c).nodes ↔ x ∈ ct.nodes ∨ (x = c ∧ c ∈ ct.buds) := by
   induction ct with
   | bud s p =>
-    by_cases e : (s, p) = c
+    by_cases e : ⟨s, p⟩ = c
     · subst e
       simp only [CT.grow, ite_true, CT.buds, CT.nodes, Finset.mem_singleton]
       split <;> simp [CT.nodes]
@@ -147,16 +147,16 @@ private theorem mem_nodes_grow (c : State F × Position) (ct : CT F) (x : State 
       · exact Or.inr ⟨d, hd, Or.inl h⟩
       · exact Or.inr ⟨d, hd, Or.inr ⟨h, h'⟩⟩
 
-private theorem fragmentAt_grow {c d : State F × Position} {f : F}
-    (hfc : headAt t (c.2 ++ L c.1) = some f) {ct : CT F} (h : FragmentAt P ar Ls L t d ct) :
+private theorem fragmentAt_grow {c d : Config F} {f : F}
+    (hfc : headAt t (c.pos ++ L c.state) = some f) {ct : CT F} (h : FragmentAt P ar Ls L t d ct) :
     FragmentAt P ar Ls L t d (ct.grow P ar Ls L t c) := by
   induction h with
   | bud s p =>
-    by_cases e : (s, p) = c
+    by_cases e : ⟨s, p⟩ = c
     · subst e
       simp only [CT.grow, ite_true]
       rw [hfc]
-      exact FragmentAt.node s p f _ hfc fun d _ => FragmentAt.bud d.1 d.2
+      exact FragmentAt.node s p f _ hfc fun d _ => FragmentAt.bud d.state d.pos
     · simp only [CT.grow, e, ite_false]
       exact FragmentAt.bud s p
   | node s p f' kids hf _ ih =>
@@ -164,7 +164,7 @@ private theorem fragmentAt_grow {c d : State F × Position} {f : F}
 
 /-- **Lemma 1, `grow`.** Growing a bud of a fragment gives a fragment with one more node. -/
 private theorem grow_fragment (H : Hyp P ar Ls L t) {ct : CT F} (h : IsFragment P ar Ls L t ct)
-    {c : State F × Position} (hc : c ∈ ct.buds) :
+    {c : Config F} (hc : c ∈ ct.buds) :
     IsFragment P ar Ls L t (ct.grow P ar Ls L t c) ∧
       (ct.grow P ar Ls L t c).nodes = insert c ct.nodes := by
   obtain ⟨f, A⟩ := exists_head H (fragment_node h (Finset.mem_union_right _ hc))
@@ -203,20 +203,20 @@ private theorem nodes_prune_union (ct : CT F) (q : Position) :
         · exact Or.inl (Or.inr ⟨d, hd, h⟩)
         · exact Or.inr ⟨d, hd, h⟩
 
-private theorem mem_nodes_of_prune {ct : CT F} {q : Position} {n : State F × Position}
+private theorem mem_nodes_of_prune {ct : CT F} {q : Position} {n : Config F}
     (hn : n ∈ (ct.prune L q).nodes) : n ∈ ct.nodes := by
   rw [← nodes_prune_union ct q]; exact Finset.mem_union_left _ hn
 
-private theorem subNodes_path' {c : State F × Position} {ct : CT F}
+private theorem subNodes_path' {c : Config F} {ct : CT F}
     (h : FragmentAt P ar Ls L t c ct) (hc : NodeBy P ar Ls L t c) {q : Position}
-    {n : State F × Position} (hn : n ∈ ct.subNodes L q) :
-    ∃ a, NodeBy P ar Ls L t a ∧ a.2 ++ L a.1 = q ∧ Path P ar Ls L t a n := by
+    {n : Config F} (hn : n ∈ ct.subNodes L q) :
+    ∃ a, NodeBy P ar Ls L t a ∧ a.pos ++ L a.state = q ∧ Path P ar Ls L t a n := by
   induction h with
   | bud s p => simp [CT.subNodes] at hn
   | node s p f kids hf hk ih =>
     by_cases e : p ++ L s = q
     · simp only [CT.subNodes, e, ite_true] at hn
-      exact ⟨(s, p), hc, e, fragmentAt_path' (FragmentAt.node s p f kids hf hk) n
+      exact ⟨⟨s, p⟩, hc, e, fragmentAt_path' (FragmentAt.node s p f kids hf hk) n
         (Finset.mem_union_left _ hn)⟩
     · simp only [CT.subNodes, e, ite_false, Finset.mem_biUnion] at hn
       obtain ⟨d, hd, hn⟩ := hn
@@ -224,14 +224,14 @@ private theorem subNodes_path' {c : State F × Position} {ct : CT F}
 
 /-- The nodes of `ct[q]` descend from the node inspecting `q`. -/
 private theorem subNodes_path {ct : CT F} (h : IsFragment P ar Ls L t ct) {q : Position}
-    {n : State F × Position} (hn : n ∈ ct.subNodes L q) :
-    ∃ a, NodeBy P ar Ls L t a ∧ a.2 ++ L a.1 = q ∧ Path P ar Ls L t a n :=
+    {n : Config F} (hn : n ∈ ct.subNodes L q) :
+    ∃ a, NodeBy P ar Ls L t a ∧ a.pos ++ L a.state = q ∧ Path P ar Ls L t a n :=
   subNodes_path' h NodeBy.root hn
 
-private theorem prune_no_inspector' (H : Hyp P ar Ls L t) {c : State F × Position} {ct : CT F}
+private theorem prune_no_inspector' (H : Hyp P ar Ls L t) {c : Config F} {ct : CT F}
     (h : FragmentAt P ar Ls L t c ct) (hc : NodeBy P ar Ls L t c) {q : Position}
-    {n : State F × Position} (hn : n ∈ (ct.prune L q).nodes) {a : State F × Position}
-    (ha : Path P ar Ls L t c a) (han : Path P ar Ls L t a n) : a.2 ++ L a.1 ≠ q := by
+    {n : Config F} (hn : n ∈ (ct.prune L q).nodes) {a : Config F}
+    (ha : Path P ar Ls L t c a) (han : Path P ar Ls L t a n) : a.pos ++ L a.state ≠ q := by
   induction h with
   | bud s p => simp [CT.prune, CT.nodes] at hn
   | node s p f kids hf hk ih =>
@@ -258,24 +258,24 @@ private theorem prune_no_inspector' (H : Hyp P ar Ls L t) {c : State F × Positi
 
 /-- No node between the root and a node of the tree pruned at `q` inspects `q`. -/
 private theorem prune_no_inspector (H : Hyp P ar Ls L t) {ct : CT F}
-    (h : IsFragment P ar Ls L t ct) {q : Position} {n : State F × Position}
-    (hn : n ∈ (ct.prune L q).nodes) {a : State F × Position}
-    (ha : Path P ar Ls L t (initial Ls, []) a) (han : Path P ar Ls L t a n) : a.2 ++ L a.1 ≠ q :=
+    (h : IsFragment P ar Ls L t ct) {q : Position} {n : Config F}
+    (hn : n ∈ (ct.prune L q).nodes) {a : Config F}
+    (ha : Path P ar Ls L t ⟨initial Ls, []⟩ a) (han : Path P ar Ls L t a n) : a.pos ++ L a.state ≠ q :=
   prune_no_inspector' H h NodeBy.root hn ha han
 
 /-- The nodes of the tree pruned at a position `q` of `t` inspect no position at or below `q`. -/
 private theorem prune_not_below (H : Hyp P ar Ls L t) {ct : CT F} (h : IsFragment P ar Ls L t ct)
-    {q : Position} (hq : q ∈ t.dom) {n : State F × Position} (hn : n ∈ (ct.prune L q).nodes) :
-    ¬ q <+: n.2 ++ L n.1 := by
+    {q : Position} (hq : q ∈ t.dom) {n : Config F} (hn : n ∈ (ct.prune L q).nodes) :
+    ¬ q <+: n.pos ++ L n.state := by
   intro hle
   have hnn : NodeBy P ar Ls L t n := fragment_node h (Finset.mem_union_left _ (by
     rw [← nodes_prune_union ct q]; exact Finset.mem_union_left _ hn))
   obtain ⟨a, ha, eq⟩ := inspector_exists H hq
   exact prune_no_inspector H h hn (path_root ha) (path_of_prefix H ha hnn (eq ▸ hle)) eq
 
-private theorem fragmentAt_prune {c : State F × Position} {ct : CT F}
+private theorem fragmentAt_prune {c : Config F} {ct : CT F}
     (h : FragmentAt P ar Ls L t c ct) {q : Position} {t' : Pat F}
-    (hagree : ∀ n ∈ (ct.prune L q).nodes, headAt t' (n.2 ++ L n.1) = headAt t (n.2 ++ L n.1)) :
+    (hagree : ∀ n ∈ (ct.prune L q).nodes, headAt t' (n.pos ++ L n.state) = headAt t (n.pos ++ L n.state)) :
     FragmentAt P ar Ls L t' c (ct.prune L q) := by
   induction h with
   | bud s p => exact FragmentAt.bud s p
@@ -284,7 +284,7 @@ private theorem fragmentAt_prune {c : State F × Position} {ct : CT F}
     · simp only [CT.prune, e, ite_true]
       exact FragmentAt.bud s p
     · simp only [CT.prune, e, ite_false] at hagree ⊢
-      have hroot := hagree (s, p) (by simp [CT.nodes])
+      have hroot := hagree ⟨s, p⟩ (by simp [CT.nodes])
       refine FragmentAt.node s p f _ (hroot.trans hf) fun d hd => ih d hd fun n hn => ?_
       exact hagree n (by
         simp only [CT.nodes, Finset.mem_insert, Finset.mem_biUnion]
@@ -294,7 +294,7 @@ private theorem fragmentAt_prune {c : State F × Position} {ct : CT F}
 symbols at the positions its nodes inspect. -/
 private theorem prune_fragment {ct : CT F} (h : IsFragment P ar Ls L t ct) {q : Position}
     {t' : Pat F}
-    (hagree : ∀ n ∈ (ct.prune L q).nodes, headAt t' (n.2 ++ L n.1) = headAt t (n.2 ++ L n.1)) :
+    (hagree : ∀ n ∈ (ct.prune L q).nodes, headAt t' (n.pos ++ L n.state) = headAt t (n.pos ++ L n.state)) :
     IsFragment P ar Ls L t' (ct.prune L q) :=
   fragmentAt_prune h hagree
 
@@ -303,14 +303,14 @@ private theorem prune_fragment {ct : CT F} (h : IsFragment P ar Ls L t ct) {q : 
 variable [Fintype ι] [DecidableEq ι] {R : ι → Rule F V}
 
 /-- `ruleMatches` only reads the head symbol at the inspected position. -/
-private theorem ruleMatches_congr {t' : Pat F} {n : State F × Position}
-    (h : headAt t' (n.2 ++ L n.1) = headAt t (n.2 ++ L n.1)) :
+private theorem ruleMatches_congr {t' : Pat F} {n : Config F}
+    (h : headAt t' (n.pos ++ L n.state) = headAt t (n.pos ++ L n.state)) :
     ruleMatches ar L R t' n = ruleMatches ar L R t n := by
   unfold ruleMatches; rw [h]
 
-private theorem mem_ruleMatches {n : State F × Position} {r : ι × Position} :
-    r ∈ ruleMatches ar L R t n ↔ ∃ f a, headAt t (n.2 ++ L n.1) = some f ∧
-      a ∈ eta ar n.1 (L n.1) f ∧ (R r.1).lhs.toPat = a.pat ∧ r.2 = n.2 ++ a.pos := by
+private theorem mem_ruleMatches {n : Config F} {r : RuleAt ι} :
+    r ∈ ruleMatches ar L R t n ↔ ∃ f a, headAt t (n.pos ++ L n.state) = some f ∧
+      a ∈ eta ar n.state (L n.state) f ∧ (R r.rule).lhs.toPat = a.pat ∧ r.pos = n.pos ++ a.pos := by
   unfold ruleMatches
   split
   · rename_i f hf
@@ -322,33 +322,33 @@ private theorem mem_ruleMatches {n : State F × Position} {r : ι × Position} :
     · rintro ⟨f', a, hf', ha, hi, hr⟩
       have : f' = f := Option.some.inj (hf'.symm.trans hf)
       subst this
-      exact ⟨a, ha, r.1, hi, by rw [← hr]⟩
+      exact ⟨a, ha, r.rule, hi, by rw [← hr]⟩
   · rename_i hf
     simp only [Finset.notMem_empty, false_iff]
     rintro ⟨f, a, hf', -⟩
     exact absurd hf' (by rw [hf]; simp)
 
 /-- **Theorem 2, soundness.** The matches of a node are pre-matches of left-hand sides in `t`. -/
-private theorem ruleMatches_sound (H : Hyp P ar (lhss R) L t) {n : State F × Position}
-    (hn : NodeBy P ar (lhss R) L t n) {r : ι × Position} (hr : r ∈ ruleMatches ar L R t n) :
-    r.2 ∈ t.dom ∧ (R r.1).lhs.toPat.Matches t r.2 := by
+private theorem ruleMatches_sound (H : Hyp P ar (lhss R) L t) {n : Config F}
+    (hn : NodeBy P ar (lhss R) L t n) {r : RuleAt ι} (hr : r ∈ ruleMatches ar L R t n) :
+    r.pos ∈ t.dom ∧ (R r.rule).lhs.toPat.Matches t r.pos := by
   obtain ⟨f, a, hf, ha, hi, hr⟩ := mem_ruleMatches.1 hr
-  have := output_sound H (a := ⟨a.pat, n.2 ++ a.pos⟩) ⟨n.1, n.2, f, a.pos, hn, hf, ha, rfl⟩
+  have := output_sound H (a := ⟨a.pat, n.pos ++ a.pos⟩) ⟨n.state, n.pos, f, a.pos, hn, hf, ha, rfl⟩
   rw [hi, hr]
   exact this.2
 
 /-- **Theorem 2, completeness.** Every pre-match of a left-hand side in `t` is a match of a node. -/
 private theorem ruleMatches_complete (H : Hyp P ar (lhss R) L t) {i : ι} {q : Position}
     (hq : q ∈ t.dom) (hm : (R i).lhs.toPat.Matches t q) :
-    ∃ n, NodeBy P ar (lhss R) L t n ∧ (i, q) ∈ ruleMatches ar L R t n := by
+    ∃ n, NodeBy P ar (lhss R) L t n ∧ ⟨i, q⟩ ∈ ruleMatches ar L R t n := by
   have hl : (R i).lhs.toPat ∈ lhss R := Finset.mem_image.2 ⟨i, Finset.mem_univ _, rfl⟩
   obtain ⟨s, p, f, q', hn, hf, ha, e⟩ :=
     output_complete H (a := ⟨(R i).lhs.toPat, q⟩) hl hq hm
-  exact ⟨(s, p), hn, mem_ruleMatches.2 ⟨f, _, hf, ha, rfl, e⟩⟩
+  exact ⟨⟨s, p⟩, hn, mem_ruleMatches.2 ⟨f, _, hf, ha, rfl, e⟩⟩
 
 /-- A match is a match of a single node (from goal tracking). -/
-private theorem ruleMatches_unique (H : Hyp P ar (lhss R) L t) {a b : State F × Position}
-    (ha : NodeBy P ar (lhss R) L t a) (hb : NodeBy P ar (lhss R) L t b) {r : ι × Position}
+private theorem ruleMatches_unique (H : Hyp P ar (lhss R) L t) {a b : Config F}
+    (ha : NodeBy P ar (lhss R) L t a) (hb : NodeBy P ar (lhss R) L t b) {r : RuleAt ι}
     (hra : r ∈ ruleMatches ar L R t a) (hrb : r ∈ ruleMatches ar L R t b) : a = b := by
   obtain ⟨f₁, a₁, hf₁, ha₁, hi₁, hr₁⟩ := mem_ruleMatches.1 hra
   obtain ⟨f₂, a₂, hf₂, ha₂, hi₂, hr₂⟩ := mem_ruleMatches.1 hrb
@@ -356,19 +356,19 @@ private theorem ruleMatches_unique (H : Hyp P ar (lhss R) L t) {a b : State F ×
 
 /-- A node with a match descends from the node inspecting each non-variable position of it, and so
 does not survive a prune at such a position. -/
-private theorem ruleMatches_tracking (H : Hyp P ar (lhss R) L t) {n : State F × Position}
-    (hn : NodeBy P ar (lhss R) L t n) {r : ι × Position} (hr : r ∈ ruleMatches ar L R t n)
-    {x : Position} {l' : Pat F} (hx : (R r.1).lhs.toPat.at x = some l') (hne : l' ≠ .omega) :
-    ∃ a, NodeBy P ar (lhss R) L t a ∧ a.2 ++ L a.1 = r.2 ++ x ∧ Path P ar (lhss R) L t a n := by
+private theorem ruleMatches_tracking (H : Hyp P ar (lhss R) L t) {n : Config F}
+    (hn : NodeBy P ar (lhss R) L t n) {r : RuleAt ι} (hr : r ∈ ruleMatches ar L R t n)
+    {x : Position} {l' : Pat F} (hx : (R r.rule).lhs.toPat.at x = some l') (hne : l' ≠ .omega) :
+    ∃ a, NodeBy P ar (lhss R) L t a ∧ a.pos ++ L a.state = r.pos ++ x ∧ Path P ar (lhss R) L t a n := by
   obtain ⟨f, a, hf, ha, hi, hr⟩ := mem_ruleMatches.1 hr
   rw [hi] at hx
   obtain ⟨m, hm, e, p⟩ := goal_tracking H hn hf ha hx hne
   exact ⟨m, hm, by rw [e, hr], p⟩
 
 /-- A node with a match at `q` inspects a position below `q`. -/
-private theorem ruleMatches_below (H : Hyp P ar (lhss R) L t) {n : State F × Position}
-    (hn : NodeBy P ar (lhss R) L t n) {r : ι × Position} (hr : r ∈ ruleMatches ar L R t n) :
-    r.2 <+: n.2 ++ L n.1 := by
+private theorem ruleMatches_below (H : Hyp P ar (lhss R) L t) {n : Config F}
+    (hn : NodeBy P ar (lhss R) L t n) {r : RuleAt ι} (hr : r ∈ ruleMatches ar L R t n) :
+    r.pos <+: n.pos ++ L n.state := by
   obtain ⟨f, a, hf, ha, -, hr⟩ := mem_ruleMatches.1 hr
   obtain ⟨x, l', -, -, e⟩ := eta_inspects H hn hf ha
   exact ⟨x, by rw [e, hr]⟩

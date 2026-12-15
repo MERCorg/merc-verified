@@ -40,16 +40,16 @@ def pickBy {α : Type} [DecidableEq α] (key : α → List ℕ) (least : Bool) (
 /-- A strategy for both algorithms: check first, then rewrite a redex, then grow a bud; among these
 the one at the least position (`outer`) or the greatest one. -/
 def strategy {F : Type} [DecidableEq F] (L : State F → Position) (outer : Bool) {n : ℕ}
-    (ct : CT F) (am reds : Finset (Fin n × Position)) : Action F (Fin n) :=
-  match pickBy (fun r => r.2 ++ [r.1.val]) outer am with
+    (ct : CT F) (am reds : Finset (RuleAt (Fin n))) : Action F (Fin n) :=
+  match pickBy (fun r => r.pos ++ [r.rule.val]) outer am with
   | some r => .check r
   | none =>
-    match pickBy (fun r => r.2 ++ [r.1.val]) outer reds with
+    match pickBy (fun r => r.pos ++ [r.rule.val]) outer reds with
     | some r => .rewrite r
     | none =>
-      match pickBy (fun c => c.2 ++ L c.1) outer ct.buds with
+      match pickBy (fun c => c.pos ++ L c.state) outer ct.buds with
       | some c => .grow c
-      | none => .grow (∅, [])
+      | none => .grow ⟨∅, []⟩
 
 /-- The function symbols of the examples. -/
 inductive Sym | ite | not | tt | ff | f | h | a | g | b | c
@@ -166,9 +166,10 @@ theorem Rif_linear : LinearSystem (MercDepends ar (lhss Rif)) ar L Rif := by
     Tm.IsVar, ar]
 
 /-- A strategy that grows some bud, else rewrites some redex. -/
-noncomputable def anySelect {F ι : Type} [DecidableEq F] (ct : CT F) (reds : Finset (ι × Position)) : Action F ι :=
+noncomputable def anySelect {F ι : Type} [DecidableEq F] (ct : CT F)
+    (reds : Finset (RuleAt ι)) : Action F ι :=
   if h : ct.buds.Nonempty then .grow h.choose
-  else if h : reds.Nonempty then .rewrite h.choose else .grow (∅, [])
+  else if h : reds.Nonempty then .rewrite h.choose else .grow ⟨∅, []⟩
 
 /-- Non-vacuity of `ValidSelect1`. -/
 theorem anySelect_valid : ValidSelect1 (F := Sym) (ι := Fin 5) anySelect := by

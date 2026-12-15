@@ -300,13 +300,13 @@ private theorem gcpOf_spec (hQ : ∀ g h, Q g h → Q h g)
       · obtain ⟨hx1, hx2⟩ := Finset.mem_inter.1 hx
         obtain ⟨a1, ha1, rfl⟩ := Finset.mem_image.1 hx1
         obtain ⟨a2, ha2, e⟩ := Finset.mem_image.1 hx2
-        have p1 : m.announcement.pos <+: a1.2 := ihb.trans (hbelow b hbX a1 ha1)
-        have p2 : c.2.2 <+: a1.2 := e ▸ hbelow c hs.2 a2 ha2
+        have p1 : m.announcement.pos <+: a1.pos := ihb.trans (hbelow b hbX a1 ha1)
+        have p2 : c.announcement.pos <+: a1.pos := e ▸ hbelow c hs.2 a2 ha2
         exact List.prefix_of_prefix_length_le p1 p2 (hmin c hh)
       · rcases hc with hbc' | hcb
         · exact ihb.trans hbc'
         · exact List.prefix_of_prefix_length_le ihb hcb (hmin c hh)
-  have hgcp : gcpOf (classOfBy Q X g) = m.2.2 :=
+  have hgcp : gcpOf (classOfBy Q X g) = m.announcement.pos :=
     gcp_eq (Finset.mem_image.2 ⟨m, hm, rfl⟩) fun q hq => by
       obtain ⟨h, hh, rfl⟩ := Finset.mem_image.1 hq
       exact hall h hh

@@ -20,11 +20,11 @@ def pickAll (W : Finset (Config Sym)) : Finset (Config Sym) := W
 
 /-- Process only the configurations at the deepest position. -/
 def pickDeepest (W : Finset (Config Sym)) : Finset (Config Sym) :=
-  W.filter fun c => ∀ d ∈ W, d.2.length ≤ c.2.length
+  W.filter fun c => ∀ d ∈ W, d.pos.length ≤ c.pos.length
 
 /-- Process only the configurations at the shallowest position. -/
 def pickShallowest (W : Finset (Config Sym)) : Finset (Config Sym) :=
-  W.filter fun c => ∀ d ∈ W, c.2.length ≤ d.2.length
+  W.filter fun c => ∀ d ∈ W, c.pos.length ≤ d.pos.length
 
 /-- The matches are the expected ones and every position is inspected exactly once. -/
 def checkRun (pick : Finset (Config Sym) → Finset (Config Sym)) (Ls : Finset (Pat Sym))

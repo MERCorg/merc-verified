@@ -41,7 +41,8 @@ private structure ScanRes (g : Graph n) (s : Fin n) (ts : List (Bool × Fin n)) 
 private theorem scan_spec (g : Graph n) (s : Fin n) :
     ∀ (ts : List (Bool × Fin n)) (idx : ℕ) (c : Ctx n),
       (∀ v, c.disc v = g.unv → c.onSt v = false) →
-      ScanRes g s ts idx c (scan g s ts idx c).1 (scan g s ts idx c).2.1 (scan g s ts idx c).2.2 := by
+      ScanRes g s ts idx c (scan g s ts idx c).child (scan g s ts idx c).resume
+        (scan g s ts idx c).ctx := by
   intro ts
   induction ts with
   | nil =>
@@ -98,7 +99,7 @@ private theorem scan_spec (g : Graph n) (s : Fin n) :
           set c1 : Ctx n := { c with low := Function.update c.low s (c.disc v) } with hc1
           have hih := ih (idx + 1) c1 (fun w hw => hon w hw)
           obtain ⟨tc, tr, h1, h2, h3, h4, h5, h6⟩ := hih.consumed
-          have hvnc : ∀ w, (scan g s ts (idx + 1) c1).1 = some w → w ≠ v := by
+          have hvnc : ∀ w, (scan g s ts (idx + 1) c1).child = some w → w ≠ v := by
             intro w hw hwv
             subst hwv
             exact hd (hih.child w hw).1
@@ -111,7 +112,7 @@ private theorem scan_spec (g : Graph n) (s : Fin n) :
             rcases List.mem_cons.mp hw with hw | hw
             · have hwv : w = v := by simpa using hw
               subst hwv
-              have hdisc : (scan g s ts (idx + 1) c1).2.2.disc w = c.disc w :=
+              have hdisc : (scan g s ts (idx + 1) c1).ctx.disc w = c.disc w :=
                 hih.disc_ne w (fun h => hvnc w h rfl)
               refine ⟨by rw [hdisc]; exact hd, fun _ => ?_⟩
               have := hih.low_le
@@ -139,7 +140,7 @@ private theorem scan_spec (g : Graph n) (s : Fin n) :
           simp only [scan, ite_true, hd, ite_false, hcond, Bool.false_eq_true]
           have hih := ih (idx + 1) c hon
           obtain ⟨tc, tr, h1, h2, h3, h4, h5, h6⟩ := hih.consumed
-          have hvnc : ∀ w, (scan g s ts (idx + 1) c).1 = some w → w ≠ v := by
+          have hvnc : ∀ w, (scan g s ts (idx + 1) c).child = some w → w ≠ v := by
             intro w hw hwv
             subst hwv
             exact hd (hih.child w hw).1
@@ -153,7 +154,7 @@ private theorem scan_spec (g : Graph n) (s : Fin n) :
             rcases List.mem_cons.mp hw with hw | hw
             · have hwv : w = v := by simpa using hw
               subst hwv
-              have hdisc : (scan g s ts (idx + 1) c).2.2.disc w = c.disc w :=
+              have hdisc : (scan g s ts (idx + 1) c).ctx.disc w = c.disc w :=
                 hih.disc_ne w (fun h => hvnc w h rfl)
               refine ⟨by rw [hdisc]; exact hd, fun hon' => ?_⟩
               rw [hdisc]
@@ -171,7 +172,7 @@ private theorem scan_spec (g : Graph n) (s : Fin n) :
 private theorem popComp_spec (s : Fin n) (e : ℕ) :
     ∀ (stk : List (Fin n)) (onSt : Fin n → Bool) (blk : Fin n → ℕ), s ∈ stk →
       ∃ top rest : List (Fin n), stk = top ++ s :: rest ∧ s ∉ top ∧
-        ∃ onSt' blk', popComp s e stk onSt blk = some (rest, onSt', blk') ∧
+        ∃ onSt' blk', popComp s e stk onSt blk = some ⟨rest, onSt', blk'⟩ ∧
           (∀ u, onSt' u = if u ∈ top ++ [s] then false else onSt u) ∧
           (∀ u, blk' u = if u ∈ top ++ [s] then e else blk u) := by
   intro stk

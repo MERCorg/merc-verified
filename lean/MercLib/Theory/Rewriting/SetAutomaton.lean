@@ -21,6 +21,7 @@ labelling `L` is a parameter, since any position of a root goal may be chosen (S
 - `Pat`: terms over the alphabet `F` and the variable `ω`; `Pat.dom`, `Pat.at`, `Pat.hd`.
 - `Pat.Matches`: `ℓ` matches `t` at position `p`.
 - `At`, `Goal`, `State`: patterns at positions, match goals and states.
+- `Config`: a state at a position.
 - `reduce`, `deriv`, `classes`, `lift`: the steps of the construction.
 - `delta`, `eta`: the transition and output functions.
 - `Reachable`, `Node`: the reachable states and the nodes of the evaluation tree.
@@ -164,6 +165,16 @@ abbrev State (F : Type) := Finset (Goal F)
 
 instance : DecidableEq (State F) := Finset.decidableEq
 
+/-- A configuration `(s, p)`: the state `s`, to be evaluated at position `p` of a term. The nodes of
+the evaluation tree of a term are configurations. In the transition function, `p` is relative to the
+position of the state that the transition leaves. -/
+structure Config (F : Type) where
+  /-- The state `s`. -/
+  state : State F
+  /-- The position `p`. -/
+  pos : Position
+deriving DecidableEq
+
 /-- `pos(mo)`: the positions of a match obligation. -/
 def pos (mo : Finset (At F)) : Finset Position := mo.image At.pos
 
@@ -223,8 +234,8 @@ def initial (Ls : Finset (Pat F)) : State F := Ls.image fun p => ⟨{⟨p, []⟩
 
 /-- The transition function `δ(s, f)` of Section 4.7 for the state label `l = L(s)`. -/
 def delta (ar : F → ℕ) (Ls : Finset (Pat F)) (s : State F) (l : Position) (f : F) :
-    Finset (State F × Position) :=
-  (classes (deriv ar Ls s l f)).image fun K => (lift K, gcpOf K)
+    Finset (Config F) :=
+  (classes (deriv ar Ls s l f)).image fun K => ⟨lift K, gcpOf K⟩
 
 /-- `f(ω, …, ω)`: the pattern consisting of the symbol `f` only. -/
 def shallow (ar : F → ℕ) (f : F) : Pat F := .app f (List.replicate (ar f) .omega)
@@ -239,7 +250,7 @@ variable (ar : F → ℕ) (Ls : Finset (Pat F))
 inductive Reachable (L : State F → Position) : State F → Prop
   | init : Reachable L (initial Ls)
   | step {s s' : State F} {f : F} {p' : Position} :
-      Reachable L s → (s', p') ∈ delta ar Ls s (L s) f → Reachable L s'
+      Reachable L s → ⟨s', p'⟩ ∈ delta ar Ls s (L s) f → Reachable L s'
 
 /-- A state labelling is admissible (Section 4.6): on every reachable state with a root goal, it
 chooses a position of the obligations of a root goal. Only the reachable states are constrained:
@@ -252,15 +263,15 @@ def Admissible (L : State F → Position) : Prop :=
 def headAt (t : Pat F) (p : Position) : Option F := (t.at p).bind Pat.hd
 
 /-- The nodes `(s, p)` of the evaluation tree of `t` (Definition 2). -/
-inductive Node (L : State F → Position) (t : Pat F) : State F × Position → Prop
-  | root : Node L t (initial Ls, [])
+inductive Node (L : State F → Position) (t : Pat F) : Config F → Prop
+  | root : Node L t ⟨initial Ls, []⟩
   | step {s s' : State F} {p p' : Position} {f : F} :
-      Node L t (s, p) → headAt t (p ++ L s) = some f → (s', p') ∈ delta ar Ls s (L s) f →
-      Node L t (s', p ++ p')
+      Node L t ⟨s, p⟩ → headAt t (p ++ L s) = some f → ⟨s', p'⟩ ∈ delta ar Ls s (L s) f →
+      Node L t ⟨s', p ++ p'⟩
 
 /-- The pattern matches announced along the evaluation tree of `t`: Equation (1) of the paper. -/
 def output (L : State F → Position) (t : Pat F) : Set (At F) :=
-  {a | ∃ s p f q, Node ar Ls L t (s, p) ∧ headAt t (p ++ L s) = some f ∧
+  {a | ∃ s p f q, Node ar Ls L t ⟨s, p⟩ ∧ headAt t (p ++ L s) = some f ∧
       ⟨a.pat, q⟩ ∈ eta ar s (L s) f ∧ a.pos = p ++ q}
 
 /-- **Correctness (Theorem 1).** For a non-empty set of well-formed, linear patterns other than `ω` and
@@ -276,7 +287,7 @@ nodes of the evaluation tree of `t` onto `D(t)`. -/
 def InspectsOnce (L : State F → Position) : Prop :=
   Admissible ar Ls L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     ∀ t : Pat F, t.Closed → t.WF ar →
-      Set.BijOn (fun n : State F × Position => n.2 ++ L n.1)
+      Set.BijOn (fun n : Config F => n.pos ++ L n.state)
         {n | Node ar Ls L t n} {p | p ∈ t.dom}
 
 /-- **Finiteness (Corollary 2).** Over a finite alphabet, the automaton has finitely many reachable
