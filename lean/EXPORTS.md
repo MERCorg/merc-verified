@@ -54,10 +54,28 @@ from the Rust sources checks their contents.
 * def `MercLib.LDD.SingletonCorrect`
 * def `MercLib.LDD.UnionCubeCorrect`
 
+## `MercLib.Algorithms.LDD.PreSaturation`
+
+* def `MercLib.LDD.Ldd.firePre`
+* def `MercLib.LDD.Ldd.firePreTop`
+* def `MercLib.LDD.Ldd.saturatePre`
+* def `MercLib.LDD.Ldd.zipSpineLeft`
+* def `MercLib.LDD.PreSat`
+* inductive `MercLib.LDD.ReachPre`
+* inductive `MercLib.LDD.ReachPre.below`
+* axiom `MercLib.LDD.ReachPre.brecOn`
+* def `MercLib.LDD.SaturatePreCorrect`
+* def `MercLib.LDD.SaturatePreTerminates`
+
 ## `MercLib.Algorithms.LDD.Proofs.Cube_Proofs` (proofs)
 
 * axiom `MercLib.LDD.singletonCorrect`
 * axiom `MercLib.LDD.unionCubeCorrect`
+
+## `MercLib.Algorithms.LDD.Proofs.PreSaturation_Proofs` (proofs)
+
+* axiom `MercLib.LDD.saturatePreCorrect` *not a headline*
+* axiom `MercLib.LDD.saturatePreTerminates` *not a headline*
 
 ## `MercLib.Algorithms.LDD.Proofs.Reachability_Proofs` (proofs)
 
@@ -74,6 +92,7 @@ from the Rust sources checks their contents.
 
 ## `MercLib.Algorithms.LDD.Proofs.Relational_Proofs` (proofs)
 
+* axiom `MercLib.LDD.predecessorsCorrect` *not a headline*
 * axiom `MercLib.LDD.projectCorrect`
 * axiom `MercLib.LDD.successorsCorrect`
 
@@ -135,9 +154,12 @@ from the Rust sources checks their contents.
 * def `MercLib.LDD.Ldd.joinSpine`
 * def `MercLib.LDD.Ldd.mapSpine`
 * def `MercLib.LDD.Ldd.matchSpine`
+* def `MercLib.LDD.Ldd.matchSpine3`
+* def `MercLib.LDD.Ldd.predecessors`
 * def `MercLib.LDD.Ldd.project`
 * def `MercLib.LDD.Ldd.successors`
 * def `MercLib.LDD.Ldd.unionSpine`
+* def `MercLib.LDD.PredecessorsCorrect`
 * def `MercLib.LDD.ProjectCorrect`
 * def `MercLib.LDD.SuccessorsCorrect`
 * def `MercLib.LDD.instDecidableEqAccess`
@@ -172,11 +194,48 @@ from the Rust sources checks their contents.
 * def `MercLib.ParityGame.Incomplete.spre`
 * def `MercLib.ParityGame.Incomplete.vs`
 
+## `MercLib.Algorithms.ParityGame.LayerTree`
+
+* inductive `MercLib.ParityGame.LayerTree`
+* axiom `MercLib.ParityGame.LayerTree.brecOn.eq`
+* def `MercLib.ParityGame.LayerTree.brecOn.go`
+* def `MercLib.ParityGame.LayerTree.build`
+* def `MercLib.ParityGame.LayerTree.ctorElimType`
+* def `MercLib.ParityGame.LayerTree.noConfusionType`
+* def `MercLib.ParityGame.LayerTree.sources`
+* def `MercLib.ParityGame.LayerTree.targets`
+* def `MercLib.ParityGame.LayerTree.visit`
+* def `MercLib.ParityGame.LayerTreeMovesCorrect`
+* def `MercLib.ParityGame.StrategyMoves.build`
+* def `MercLib.ParityGame.StrategyMoves.visit`
+* def `MercLib.ParityGame.instReprLayerTree`
+* axiom `MercLib.ParityGame.instReprLayerTree.repr`
+
 ## `MercLib.Algorithms.ParityGame.Proofs.Incomplete_Proofs` (proofs)
 
 * axiom `MercLib.ParityGame.Incomplete.attr_correct`
 * axiom `MercLib.ParityGame.Incomplete.safe_correct`
 * axiom `MercLib.ParityGame.Incomplete.sattr_correct`
+
+## `MercLib.Algorithms.ParityGame.Proofs.LayerTree_Proofs` (proofs)
+
+* axiom `MercLib.ParityGame.layerTreeMovesCorrect` *not a headline*
+
+## `MercLib.Algorithms.ParityGame.Proofs.SymbolicAttractor_Proofs` (proofs)
+
+* axiom `MercLib.ParityGame.attrChainingCorrect` *not a headline*
+* axiom `MercLib.ParityGame.attrFrontierCorrect` *not a headline*
+* axiom `MercLib.ParityGame.attrSaturationCorrect` *not a headline*
+* axiom `MercLib.ParityGame.chainLayersCorrect` *not a headline*
+
+## `MercLib.Algorithms.ParityGame.Proofs.VerifyStrategy_Proofs` (proofs)
+
+* axiom `MercLib.ParityGame.preRestrictedCorrect` *not a headline*
+* axiom `MercLib.ParityGame.verifySound` *not a headline*
+
+## `MercLib.Algorithms.ParityGame.Proofs.ZielonkaLayered_Proofs` (proofs)
+
+* axiom `MercLib.ParityGame.zielonkaLayeredCorrect` *not a headline*
 
 ## `MercLib.Algorithms.ParityGame.Proofs.ZielonkaSymbolic_Proofs` (proofs)
 
@@ -186,6 +245,52 @@ from the Rust sources checks their contents.
 ## `MercLib.Algorithms.ParityGame.Proofs.Zielonka_Proofs` (proofs)
 
 * axiom `MercLib.ParityGame.Game.zielonka_correct`
+
+## `MercLib.Algorithms.ParityGame.SymbolicAttractor`
+
+* def `MercLib.ParityGame.AttrChainingCorrect`
+* def `MercLib.ParityGame.AttrFrontierCorrect`
+* def `MercLib.ParityGame.AttrSaturationCorrect`
+* inductive `MercLib.ParityGame.AttractorAlg`
+* def `MercLib.ParityGame.AttractorAlg.ctorElimType`
+* def `MercLib.ParityGame.AttractorAlg.noConfusionType`
+* def `MercLib.ParityGame.AttractorAlg.ofNat`
+* axiom `MercLib.ParityGame.AttractorAlg.ofNat_ctorIdx`
+* def `MercLib.ParityGame.ChainLayersCorrect`
+* def `MercLib.ParityGame.attrChaining`
+* def `MercLib.ParityGame.attrFrontier`
+* def `MercLib.ParityGame.attrSaturation`
+* def `MercLib.ParityGame.chainLayers`
+* def `MercLib.ParityGame.controlPredecessors`
+* def `MercLib.ParityGame.instDecidableEqAttractorAlg`
+* def `MercLib.ParityGame.instReprAttractorAlg`
+* axiom `MercLib.ParityGame.instReprAttractorAlg.repr`
+* def `MercLib.ParityGame.runAttractor`
+
+## `MercLib.Algorithms.ParityGame.SymbolicSets`
+
+* inductive `MercLib.ParityGame.Game.PreReach`
+* inductive `MercLib.ParityGame.Game.PreReach.below`
+* axiom `MercLib.ParityGame.Game.PreReach.brecOn`
+* inductive `MercLib.ParityGame.SetModel`
+* def `MercLib.ParityGame.SetModel.noConfusionType`
+* inductive `MercLib.ParityGame.SetOps`
+* def `MercLib.ParityGame.SetOps.isEmpty`
+* def `MercLib.ParityGame.SetOps.maxPrioBlock`
+* def `MercLib.ParityGame.SetOps.noConfusionType`
+* def `MercLib.ParityGame.SetOps.pre`
+* def `MercLib.ParityGame.SetOps.succ`
+
+## `MercLib.Algorithms.ParityGame.VerifyStrategy`
+
+* def `MercLib.ParityGame.PreRestrictedCorrect`
+* def `MercLib.ParityGame.VerifySound`
+* def `MercLib.ParityGame.preGroupRestricted`
+* def `MercLib.ParityGame.preRestricted`
+* def `MercLib.ParityGame.restrictOps`
+* def `MercLib.ParityGame.succGroupRestricted`
+* def `MercLib.ParityGame.succRestricted`
+* def `MercLib.ParityGame.verifyStrategy`
 
 ## `MercLib.Algorithms.ParityGame.Zielonka`
 
@@ -197,6 +302,16 @@ from the Rust sources checks their contents.
 * def `MercLib.ParityGame.Game.zielonka`
 * def `MercLib.ParityGame.Game.zielonkaAux`
 * def `MercLib.ParityGame.Solution.empty`
+
+## `MercLib.Algorithms.ParityGame.ZielonkaLayered`
+
+* inductive `MercLib.ParityGame.SymbolicSolution`
+* def `MercLib.ParityGame.SymbolicSolution.empty`
+* def `MercLib.ParityGame.SymbolicSolution.noConfusionType`
+* def `MercLib.ParityGame.ZielonkaLayeredCorrect`
+* def `MercLib.ParityGame.pushPiece`
+* def `MercLib.ParityGame.zielonkaLayered`
+* def `MercLib.ParityGame.zielonkaLayeredAux`
 
 ## `MercLib.Algorithms.ParityGame.ZielonkaSymbolic`
 
@@ -813,6 +928,15 @@ from the Rust sources checks their contents.
 * def `MercLib.ParityGame.IncompleteGame.toGame`
 * def `MercLib.ParityGame.IncompleteGame.undecided`
 
+## `MercLib.Theory.ParityGame.Layered`
+
+* def `MercLib.ParityGame.Game.AttrLayers`
+* def `MercLib.ParityGame.Game.LayeredAttractorForces`
+* def `MercLib.ParityGame.Game.LayeredMoves`
+* def `MercLib.ParityGame.Game.MovesWin`
+* def `MercLib.ParityGame.Game.PieceMoves`
+* def `MercLib.ParityGame.LayeredStrategy`
+
 ## `MercLib.Theory.ParityGame.Proofs.Attractor_Proofs` (proofs)
 
 * axiom `MercLib.ParityGame.Game.attractorCorrect`
@@ -847,6 +971,10 @@ from the Rust sources checks their contents.
 
 * axiom `MercLib.ParityGame.IncompleteGame.safeAttrEq`
 * axiom `MercLib.ParityGame.IncompleteGame.safeCpreEq`
+
+## `MercLib.Theory.ParityGame.Proofs.Layered_Proofs` (proofs)
+
+* axiom `MercLib.ParityGame.Game.layeredAttractorForces` *not a headline*
 
 ## `MercLib.Theory.ParityGame.Proofs.Valuation_Proofs` (proofs)
 
@@ -1456,7 +1584,7 @@ from the Rust sources checks their contents.
 
 ## `MercVerified.Code.Funs` (generated by Aeneas)
 
-* 442 declarations
+* 444 declarations
 
 ## `MercVerified.Code.FunsExternal`
 
@@ -1776,6 +1904,7 @@ from the Rust sources checks their contents.
 * def `MercVerified.Sabre.Proofs.DRelR` *not a headline*
 * def `MercVerified.Sabre.Proofs.GoalOK` *not a headline*
 * def `MercVerified.Sabre.Proofs.NewOrOld` *not a headline*
+* def `MercVerified.Sabre.Proofs.OblGood` *not a headline*
 * def `MercVerified.Sabre.Proofs.OblSame` *not a headline*
 * def `MercVerified.Sabre.Proofs.ScanInv` *not a headline*
 * def `MercVerified.Sabre.Proofs.Traced` *not a headline*
@@ -1786,6 +1915,8 @@ from the Rust sources checks their contents.
 * def `MercVerified.Sabre.Proofs.argList` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.argList_append` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.argList_eq_nil` *not a headline*
+* axiom `MercVerified.Sabre.Proofs.argList_mem_pos` *not a headline*
+* axiom `MercVerified.Sabre.Proofs.argList_pos_nodup` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.at_app_succ` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.atl_of_q` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.classify_ok` *not a headline*
@@ -1809,6 +1940,7 @@ from the Rust sources checks their contents.
 * axiom `MercVerified.Sabre.Proofs.drel_unchanged` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.eq_ok_of_spec` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.exists_take_succ` *not a headline*
+* axiom `MercVerified.Sabre.Proofs.flatMap_redObl_pos_nodup` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.flat_nil_iff` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.forall_take_succ` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.forall₂_map` *not a headline*
@@ -1829,6 +1961,8 @@ from the Rust sources checks their contents.
 * def `MercVerified.Sabre.Proofs.redGoal` *not a headline*
 * def `MercVerified.Sabre.Proofs.redObl` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.redObl_eq_nil` *not a headline*
+* axiom `MercVerified.Sabre.Proofs.redObl_mem_pos` *not a headline*
+* axiom `MercVerified.Sabre.Proofs.redObl_pos_nodup` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.redObl_toFinset` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.reduce_obligation_ok` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.reduce_obligations_ok` *not a headline*
@@ -1838,6 +1972,7 @@ from the Rust sources checks their contents.
 * axiom `MercVerified.Sabre.Proofs.scan_loop1_ok` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.scan_loop2_ok` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.scan_loop3_ok` *not a headline*
+* axiom `MercVerified.Sabre.Proofs.scan_loop4_ok` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.scan_spec` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.sort_by_len_ok` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.toFinset_filter_map` *not a headline*
@@ -2002,6 +2137,7 @@ from the Rust sources checks their contents.
 ## `MercVerified.Sabre.Proofs.Transition_Proofs` (proofs)
 
 * def `MercVerified.Sabre.Proofs.CmpHyp` *not a headline*
+* def `MercVerified.Sabre.Proofs.DestGood` *not a headline*
 * def `MercVerified.Sabre.Proofs.FreshRules` *not a headline*
 * def `MercVerified.Sabre.Proofs.GoalRules` *not a headline*
 * inductive `MercVerified.Sabre.Proofs.SHyp` *not a headline*
@@ -2019,6 +2155,7 @@ from the Rust sources checks their contents.
 * axiom `MercVerified.Sabre.Proofs.deriv_split` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.derive_transition_rules_spec` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.derive_transition_spec` *not a headline*
+* axiom `MercVerified.Sabre.Proofs.destGood_perm` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.drel_len_sum` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.flat_length_goal` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.flat_length_le` *not a headline*
@@ -2028,6 +2165,8 @@ from the Rust sources checks their contents.
 * axiom `MercVerified.Sabre.Proofs.freshAt_short` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.freshRules_perm` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.gcpOf_freshI` *not a headline*
+* axiom `MercVerified.Sabre.Proofs.gcpOf_mem_posMA_of_annCmp` *not a headline*
+* axiom `MercVerified.Sabre.Proofs.gcpOf_ne_of_ne_annCmp` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.gcpOf_union_of_below` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.gcp_goalPositions` *not a headline*
 * axiom `MercVerified.Sabre.Proofs.goalBounded_of_clone` *not a headline*
@@ -2069,6 +2208,7 @@ from the Rust sources checks their contents.
 * def `MercVerified.Sabre.DataFunctionSymbol`
 * def `MercVerified.Sabre.DataFunctionSymbolRef`
 * def `MercVerified.Sabre.DataPosition`
+* def `MercVerified.Sabre.DeriveTransitionPreservesInvSpec`
 * def `MercVerified.Sabre.DeriveTransitionRulesSpec`
 * def `MercVerified.Sabre.DeriveTransitionSpec`
 * def `MercVerified.Sabre.Dom`
@@ -2080,6 +2220,7 @@ from the Rust sources checks their contents.
 * def `MercVerified.Sabre.MatchGoal`
 * def `MercVerified.Sabre.MatchObligation`
 * def `MercVerified.Sabre.PosComparableSpec`
+* inductive `MercVerified.Sabre.ReachableInv`
 * def `MercVerified.Sabre.RemovePrefixSpec`
 * def `MercVerified.Sabre.Rule`
 * def `MercVerified.Sabre.SAState`
