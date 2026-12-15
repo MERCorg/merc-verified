@@ -20,7 +20,7 @@ labelling `L` is a parameter, since any position of a root goal may be chosen (S
 
 - `Pat`: terms over the alphabet `F` and the variable `ω`; `Pat.dom`, `Pat.at`, `Pat.hd`.
 - `Pat.Matches`: `ℓ` matches `t` at position `p`.
-- `Goal`, `State`: match goals and states.
+- `At`, `Goal`, `State`: patterns at positions, match goals and states.
 - `reduce`, `deriv`, `classes`, `lift`: the steps of the construction.
 - `delta`, `eta`: the transition and output functions.
 - `Reachable`, `Node`: the reachable states and the nodes of the evaluation tree.
@@ -143,21 +143,29 @@ end
 end Pat
 
 /-- `ℓ@p`: a (sub)pattern at a position. -/
-abbrev At (F : Type) := Pat F × Position
+@[ext] structure At (F : Type) where
+  /-- The (sub)pattern `ℓ`. -/
+  pat : Pat F
+  /-- The position `p`. -/
+  pos : Position
+deriving DecidableEq
 
 /-- A match goal `mo → ma`: in order to announce the match `ma`, the obligations `mo` have to be
 observed. -/
-abbrev Goal (F : Type) := Finset (At F) × At F
+structure Goal (F : Type) where
+  /-- The match obligations `mo`. -/
+  obligations : Finset (At F)
+  /-- The match announcement `ma`. -/
+  announcement : At F
+deriving DecidableEq
 
 /-- A state: a set of match goals. -/
 abbrev State (F : Type) := Finset (Goal F)
 
-instance : DecidableEq (At F) := instDecidableEqProd
-instance : DecidableEq (Goal F) := instDecidableEqProd
 instance : DecidableEq (State F) := Finset.decidableEq
 
 /-- `pos(mo)`: the positions of a match obligation. -/
-def pos (mo : Finset (At F)) : Finset Position := mo.image Prod.snd
+def pos (mo : Finset (At F)) : Finset Position := mo.image At.pos
 
 /-- The arguments of a pattern, for `1 ≤ i ≤ #f`. -/
 def argAt (l : Pat F) (i : ℕ) : Option (Pat F) := l.at [i]
@@ -165,27 +173,28 @@ def argAt (l : Pat F) (i : ℕ) : Option (Pat F) := l.at [i]
 /-- `reduce(mo, f, p)` of Section 4.2: remove the obligations at `p` and add the arguments of the
 removed patterns that are not `ω`. -/
 def reduce (ar : F → ℕ) (mo : Finset (At F)) (f : F) (p : Position) : Finset (At F) :=
-  mo.filter (fun a => a.2 ≠ p) ∪
-    (mo.filter (fun a => a.2 = p)).biUnion fun a =>
+  mo.filter (fun a => a.pos ≠ p) ∪
+    (mo.filter (fun a => a.pos = p)).biUnion fun a =>
       ((Finset.range (ar f)).image (· + 1)).biUnion fun i =>
-        match argAt a.1 i with
-        | some l' => if l' = .omega then ∅ else {(l', p ++ [i])}
+        match argAt a.pat i with
+        | some l' => if l' = .omega then ∅ else {⟨l', p ++ [i]⟩}
         | none => ∅
 
 /-- `deriv(s, f)` of Section 4.2, for the state label `l = L(s)`: the unchanged, reduced and fresh
 goals. -/
 def deriv (ar : F → ℕ) (Ls : Finset (Pat F)) (s : State F) (l : Position) (f : F) : State F :=
-  s.filter (fun g => l ∉ pos g.1) ∪
-    ((s.filter fun g => ∃ a ∈ g.1, a.2 = l ∧ a.1.hd = some f).image
-        (fun g => (reduce ar g.1 f l, g.2))).filter (fun g => g.1 ≠ ∅) ∪
+  s.filter (fun g => l ∉ pos g.obligations) ∪
+    ((s.filter fun g => ∃ a ∈ g.obligations, a.pos = l ∧ a.pat.hd = some f).image
+        (fun g => ⟨reduce ar g.obligations f l, g.announcement⟩)).filter
+      (fun g => g.obligations ≠ ∅) ∪
     Ls.biUnion fun p => ((Finset.range (ar f)).image (· + 1)).image fun i =>
-      ({(p, l ++ [i])}, (p, l ++ [i]))
+      ⟨{⟨p, l ++ [i]⟩}, ⟨p, l ++ [i]⟩⟩
 
 /-- Direct dependency of match goals (Section 4.3): their obligations share a position. -/
-def Depends (g h : Goal F) : Prop := (pos g.1 ∩ pos h.1).Nonempty
+def Depends (g h : Goal F) : Prop := (pos g.obligations ∩ pos h.obligations).Nonempty
 
 instance : DecidableRel (Depends (F := F)) := fun g h =>
-  inferInstanceAs (Decidable (pos g.1 ∩ pos h.1).Nonempty)
+  inferInstanceAs (Decidable (pos g.obligations ∩ pos h.obligations).Nonempty)
 
 /-- The goals of `X` dependent on `g`: the `∼_X`-class of `g`, by `|X|` rounds of closure. -/
 def classOf (X : State F) (g : Goal F) : State F :=
@@ -195,7 +204,7 @@ def classOf (X : State F) (g : Goal F) : State F :=
 def classes (X : State F) : Finset (State F) := X.image (classOf X)
 
 /-- The positions of the match announcements of a class. -/
-def posMA (K : State F) : Finset Position := K.image fun g => g.2.2
+def posMA (K : State F) : Finset Position := K.image fun g => g.announcement.pos
 
 /-- `gcp(K)`: the greatest common prefix of the announcements of a class (Section 4.4). -/
 def gcpOf (K : State F) : Position := Position.gcp (posMA K)
@@ -206,10 +215,11 @@ def shorten (c q : Position) : Position := q.drop c.length
 /-- `lift(K)` of Section 4.4: shorten every position of a class by its `gcp`. -/
 def lift (K : State F) : State F :=
   K.image fun g =>
-    (g.1.image fun a => (a.1, shorten (gcpOf K) a.2), (g.2.1, shorten (gcpOf K) g.2.2))
+    ⟨g.obligations.image fun a => ⟨a.pat, shorten (gcpOf K) a.pos⟩,
+      ⟨g.announcement.pat, shorten (gcpOf K) g.announcement.pos⟩⟩
 
 /-- The initial state `s₀`: all fresh root goals. -/
-def initial (Ls : Finset (Pat F)) : State F := Ls.image fun p => ({(p, [])}, (p, []))
+def initial (Ls : Finset (Pat F)) : State F := Ls.image fun p => ⟨{⟨p, []⟩}, ⟨p, []⟩⟩
 
 /-- The transition function `δ(s, f)` of Section 4.7 for the state label `l = L(s)`. -/
 def delta (ar : F → ℕ) (Ls : Finset (Pat F)) (s : State F) (l : Position) (f : F) :
@@ -221,7 +231,7 @@ def shallow (ar : F → ℕ) (f : F) : Pat F := .app f (List.replicate (ar f) .o
 
 /-- The output function `η(s, f)` of Section 4.5 for the state label `l = L(s)`. -/
 def eta (ar : F → ℕ) (s : State F) (l : Position) (f : F) : Finset (At F) :=
-  (s.filter fun g => g.1 = {(shallow ar f, l)}).image Prod.snd
+  (s.filter fun g => g.obligations = {⟨shallow ar f, l⟩}).image Goal.announcement
 
 variable (ar : F → ℕ) (Ls : Finset (Pat F))
 
@@ -235,7 +245,8 @@ inductive Reachable (L : State F → Position) : State F → Prop
 chooses a position of the obligations of a root goal. Only the reachable states are constrained:
 an arbitrary state may have a root goal without obligations, which has no position to choose. -/
 def Admissible (L : State F → Position) : Prop :=
-  ∀ s, Reachable ar Ls L s → (∃ g ∈ s, g.2.2 = []) → ∃ g ∈ s, g.2.2 = [] ∧ L s ∈ pos g.1
+  ∀ s, Reachable ar Ls L s → (∃ g ∈ s, g.announcement.pos = []) →
+    ∃ g ∈ s, g.announcement.pos = [] ∧ L s ∈ pos g.obligations
 
 /-- The head symbol of `t` at position `p`. -/
 def headAt (t : Pat F) (p : Position) : Option F := (t.at p).bind Pat.hd
@@ -250,7 +261,7 @@ inductive Node (L : State F → Position) (t : Pat F) : State F × Position → 
 /-- The pattern matches announced along the evaluation tree of `t`: Equation (1) of the paper. -/
 def output (L : State F → Position) (t : Pat F) : Set (At F) :=
   {a | ∃ s p f q, Node ar Ls L t (s, p) ∧ headAt t (p ++ L s) = some f ∧
-      (a.1, q) ∈ eta ar s (L s) f ∧ a.2 = p ++ q}
+      ⟨a.pat, q⟩ ∈ eta ar s (L s) f ∧ a.pos = p ++ q}
 
 /-- **Correctness (Theorem 1).** For a non-empty set of well-formed, linear patterns other than `ω` and
 a closed well-formed term `t`, the matches announced are exactly the matches of the patterns in `t`.
@@ -258,7 +269,7 @@ Linearity is built into `Pat`, which has the single anonymous variable `ω`. -/
 def Correct (L : State F → Position) : Prop :=
   Admissible ar Ls L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     ∀ t : Pat F, t.Closed → t.WF ar →
-      output ar Ls L t = {a | a.1 ∈ Ls ∧ a.2 ∈ t.dom ∧ a.1.Matches t a.2}
+      output ar Ls L t = {a | a.pat ∈ Ls ∧ a.pos ∈ t.dom ∧ a.pat.Matches t a.pos}
 
 /-- **Every position is inspected once (Corollary 4).** `φ(s, p) = p.L(s)` is a bijection from the
 nodes of the evaluation tree of `t` onto `D(t)`. -/

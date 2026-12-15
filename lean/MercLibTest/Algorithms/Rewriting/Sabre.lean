@@ -68,7 +68,8 @@ inductive Var | vx | vy
 
 /-- A state labelling: the least position of the obligations of the root goals. -/
 def L (s : State Sym) : Position :=
-  ((s.filter fun g => g.2.2 = []).biUnion fun g => pos g.1).sort (· ≤ ·) |>.headD []
+  ((s.filter fun g => g.announcement.pos = []).biUnion fun g =>
+    pos g.obligations).sort (· ≤ ·) |>.headD []
 
 abbrev v (z : Var) : Tm Sym Var := .var z
 abbrev T (s : Sym) (args : List (Tm Sym Var)) : Tm Sym Var := .app s args
@@ -134,13 +135,16 @@ def Rcond : Fin 2 → Rule Sym Var := fun i => List.get [
 /-- The labelling of the tests picks an obligation position of a root goal. -/
 theorem L_local : LocallyAdmissible L := by
   rintro s ⟨g, hg, hr, hne⟩
-  have hmem : L s ∈ (s.filter fun g => g.2.2 = []).biUnion fun g => pos g.1 := by
+  have hmem : L s ∈ (s.filter fun g => g.announcement.pos = []).biUnion fun g =>
+      pos g.obligations := by
     unfold L
-    have : ((s.filter fun g => g.2.2 = []).biUnion fun g => pos g.1).Nonempty :=
+    have : ((s.filter fun g => g.announcement.pos = []).biUnion fun g =>
+        pos g.obligations).Nonempty :=
       ⟨_, Finset.mem_biUnion.2 ⟨g, Finset.mem_filter.2 ⟨hg, hr⟩,
-        Finset.mem_image_of_mem Prod.snd hne.choose_spec⟩⟩
+        Finset.mem_image_of_mem At.pos hne.choose_spec⟩⟩
     obtain ⟨x, hx⟩ := this
-    have hl : (((s.filter fun g => g.2.2 = []).biUnion fun g => pos g.1).sort (· ≤ ·)) ≠ [] := by
+    have hl : (((s.filter fun g => g.announcement.pos = []).biUnion fun g => pos g.obligations).sort
+        (· ≤ ·)) ≠ [] := by
       intro h; have := (Finset.mem_sort (· ≤ ·)).2 hx; simp [h] at this
     obtain ⟨a, l, he⟩ := List.exists_cons_of_ne_nil hl
     have ha := (Finset.mem_sort (α := Position) (· ≤ ·)).1 (he ▸ List.mem_cons_self)

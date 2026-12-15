@@ -665,22 +665,32 @@ private theorem normalizeNonLinear_eq
     (t₀ : Pat F) :
     normalizeNonLinear P ar L R select fuel t₀ =
       run2 (P := P) (ar := ar) (L := L) (R := R) select fuel (init2 R t₀) := by
-  unfold normalizeNonLinear
+  unfold normalizeNonLinear init2
   simp only [Id.run]
   conv_rhs => rw [← List.length_range (n := fuel)]
   generalize List.range fuel = xs
-  generalize init2 R t₀ = σ
-  induction xs generalizing σ with
+  generalize hs : ((none : Option (Option (Pat F))), t₀, (∅ : Finset (ι × Position)),
+    (∅ : Finset (ι × Position)), (∅ : Finset (ι × Position)), (∅ : Finset (ι × Position)),
+    CT.bud (initial (lhss R)) []) = s0
+  have e : (⟨t₀, ∅, ∅, ∅, ∅, .bud (initial (lhss R)) []⟩ : Conf2 F ι) =
+      ⟨s0.2.1, s0.2.2.1, s0.2.2.2.1, s0.2.2.2.2.1, s0.2.2.2.2.2.1, s0.2.2.2.2.2.2⟩ := by
+    subst hs; rfl
+  have h1 : s0.1 = none := by subst hs; rfl
+  rw [e]
+  clear hs e
+  obtain ⟨o, t, redsL, am, dis, en, ct⟩ := s0
+  subst h1
+  induction xs generalizing t redsL am dis en ct with
   | nil => rfl
   | cons x xs ih =>
     simp only [List.forIn_cons, List.length_cons, run2]
-    by_cases hf : σ.ct.buds = ∅ ∧ σ.redsL = ∅ ∧ σ.en = ∅ ∧ σ.am = ∅
+    by_cases hf : ct.buds = ∅ ∧ redsL = ∅ ∧ en = ∅ ∧ am = ∅
     · simp [hf]; rfl
     · simp only [hf, ite_false]
-      cases h : select σ.ct σ.am (σ.redsL ∪ σ.en) with
+      cases h : select ct am (redsL ∪ en) with
       | grow c => simp [body2, h, ih]
-      | rewrite r => simp [body2, h, ih]
-      | check r => by_cases hc : sideCheck R σ.term r <;> simp [body2, h, hc, ih]
+      | rewrite r => simp [body2, rewrite2, h, ih]
+      | check r => by_cases hc : sideCheck R t r <;> simp [body2, h, hc, ih]
 
 /-- With a valid strategy, an iteration on a configuration that is not final is a step. -/
 private theorem body2_step

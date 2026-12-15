@@ -9130,7 +9130,7 @@ def merc_sabre.utilities.data_position.DataPosition.empty
   ok ep
 
 /-- [merc_sabre::set_automaton::match_goal::{impl core::clone::Clone for merc_sabre::set_automaton::match_goal::MatchGoal}::clone]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 17:9-17:14
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 13:9-13:14
     Name pattern: [merc_sabre::set_automaton::match_goal::{core::clone::Clone<merc_sabre::set_automaton::match_goal::MatchGoal>}::clone]
     Visibility: public -/
 @[rust_fun
@@ -9178,7 +9178,7 @@ def merc_sabre.utilities.data_position.DataPosition.push
   ok ep
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligation]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 970:8-980:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 973:8-983:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligation] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligation"]
@@ -9223,7 +9223,7 @@ def merc_sabre.set_automaton.automaton.State.reduce_obligation_loop.body
   else ok (done new_obligations)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligation]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 970:8-980:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 973:8-983:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligation] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligation"]
@@ -9242,7 +9242,7 @@ def merc_sabre.set_automaton.automaton.State.reduce_obligation_loop
     (new_obligations, index)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligation]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 963:4-963:104
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 966:4-966:104
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligation] -/
 @[rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligation"]
@@ -9260,7 +9260,7 @@ def merc_sabre.set_automaton.automaton.State.reduce_obligation
     new_obligations arguments 0#usize
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::is_reduced]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 956:4-956:98
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 959:4-959:98
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::is_reduced] -/
 @[rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::is_reduced"]
@@ -9284,7 +9284,7 @@ def merc_sabre.set_automaton.automaton.State.is_reduced
   else ok false
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligations]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 942:8-949:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 945:8-952:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligations] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligations"]
@@ -9322,7 +9322,7 @@ def merc_sabre.set_automaton.automaton.State.reduce_obligations_loop.body
   else ok (done new_obligations)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligations]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 942:8-949:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 945:8-952:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligations] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligations"]
@@ -9341,7 +9341,7 @@ def merc_sabre.set_automaton.automaton.State.reduce_obligations_loop
     (new_obligations, o)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligations]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 934:4-939:29
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 937:4-942:29
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligations] -/
 @[reducible, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::reduce_obligations"]
@@ -9381,7 +9381,7 @@ def merc_sabre.utilities.data_position.DataPosition.len
   merc_sabre.utilities.position.ExplicitPosition.len self
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{impl core::ops::function::FnMut<(&'_2 merc_sabre::set_automaton::automaton::MatchObligation,), usize> for merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{closure}<'_0, '_1>}::call_mut]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 916:57-916:62
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 919:57-919:62
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{core::ops::function::FnMut<merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure<'0, '1>, (&'2 merc_sabre::set_automaton::automaton::MatchObligation), usize>}::call_mut] -/
 @[rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{core::ops::function::FnMut<merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure<'0, '1>, (&'2 merc_sabre::set_automaton::automaton::MatchObligation), usize>}::call_mut"]
@@ -9397,7 +9397,7 @@ def
   ok (i, ())
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{impl core::ops::function::FnOnce<(&'_2 merc_sabre::set_automaton::automaton::MatchObligation,), usize> for merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{closure}<'_0, '_1>}::call_once]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 916:57-916:62
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 919:57-919:62
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{core::ops::function::FnOnce<merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure<'0, '1>, (&'2 merc_sabre::set_automaton::automaton::MatchObligation), usize>}::call_once] -/
 @[rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{core::ops::function::FnOnce<merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure<'0, '1>, (&'2 merc_sabre::set_automaton::automaton::MatchObligation), usize>}::call_once"]
@@ -9413,7 +9413,7 @@ def
   ok i
 
 /-- Trait implementation: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{impl core::ops::function::FnOnce<(&'_2 merc_sabre::set_automaton::automaton::MatchObligation,), usize> for merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{closure}<'_0, '_1>}]
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 916:57-916:62
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 919:57-919:62
     Name pattern: [core::ops::function::FnOnce<merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure<'0, '1>, (&'2 merc_sabre::set_automaton::automaton::MatchObligation), usize>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure<'0, '1>, (&'2 merc_sabre::set_automaton::automaton::MatchObligation), usize>"]
@@ -9427,7 +9427,7 @@ def
 }
 
 /-- Trait implementation: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{impl core::ops::function::FnMut<(&'_2 merc_sabre::set_automaton::automaton::MatchObligation,), usize> for merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{closure}<'_0, '_1>}]
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 916:57-916:62
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 919:57-919:62
     Name pattern: [core::ops::function::FnMut<merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure<'0, '1>, (&'2 merc_sabre::set_automaton::automaton::MatchObligation), usize>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure<'0, '1>, (&'2 merc_sabre::set_automaton::automaton::MatchObligation), usize>"]
@@ -9443,7 +9443,7 @@ def
 }
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::has_head]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 783:4-783:74
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 786:4-786:74
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::has_head] -/
 @[rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::has_head"]
@@ -9460,7 +9460,7 @@ def merc_sabre.set_automaton.automaton.State.has_head
     dfsr dfsr1
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 746:12-751:13
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 749:12-754:13
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal"]
@@ -9487,7 +9487,7 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal_loop0.body
   else ok (done all_variables)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 746:12-751:13
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 749:12-754:13
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal"]
@@ -9503,7 +9503,7 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal_loop0
     (all_variables, i)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal]: loop body 1:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 762:8-770:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 765:8-773:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal"]
@@ -9538,7 +9538,7 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal_loop1.body
   else ok (done (discarded, at_label))
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal]: loop 1:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 762:8-770:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 765:8-773:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal"]
@@ -9556,7 +9556,7 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal_loop1
     (discarded, at_label, o)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal]: loop body 2:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 762:8-770:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 765:8-773:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal"]
@@ -9591,7 +9591,7 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal_loop2.body
   else ok (done (discarded, at_label))
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal]: loop 2:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 762:8-770:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 765:8-773:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal"]
@@ -9609,7 +9609,7 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal_loop2
     (discarded, at_label, o)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal]: loop body 3:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 762:8-770:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 765:8-773:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal"]
@@ -9644,7 +9644,7 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal_loop3.body
   else ok (done (discarded, at_label))
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal]: loop 3:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 762:8-770:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 765:8-773:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal"]
@@ -9658,6 +9658,59 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal_loop3
   loop
     (fun (discarded1, at_label1, o1) =>
       merc_sabre.set_automaton.automaton.State.classify_match_goal_loop3.body v
+      symbol label discarded1 at_label1 o1)
+    (discarded, at_label, o)
+
+/-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal]: loop body 4:
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 765:8-773:9
+    Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal] -/
+@[rust_loop_body, rust_fun
+  "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal"]
+def merc_sabre.set_automaton.automaton.State.classify_match_goal_loop4.body
+  (v : alloc.vec.Vec merc_sabre.set_automaton.automaton.MatchObligation)
+  (symbol : merc_data.data_expression.inner.DataFunctionSymbol)
+  (label : merc_sabre.utilities.data_position.DataPosition) (discarded : Bool)
+  (at_label : Bool) (o : Std.Usize) :
+  Result (ControlFlow (Bool × Bool × Std.Usize) (Bool × Bool))
+  := do
+  let i := alloc.vec.Vec.len v
+  if o < i
+  then
+    let mo ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+        merc_sabre.set_automaton.automaton.MatchObligation) v o
+    let b ←
+      merc_sabre.utilities.data_position.DataPosition.Insts.CoreCmpPartialEqDataPosition.eq
+        mo.position label
+    let (discarded1, at_label1) ←
+      if b
+      then
+        do
+        let b1 ← merc_sabre.set_automaton.automaton.State.has_head mo symbol
+        let b2 ← if b1
+                   then ok discarded
+                   else ok true
+        ok (b2, true)
+      else ok (discarded, at_label)
+    let o1 ← o + 1#usize
+    ok (cont (discarded1, at_label1, o1))
+  else ok (done (discarded, at_label))
+
+/-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal]: loop 4:
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 765:8-773:9
+    Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal] -/
+@[rust_loop, rust_fun
+  "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::classify_match_goal"]
+def merc_sabre.set_automaton.automaton.State.classify_match_goal_loop4
+  (v : alloc.vec.Vec merc_sabre.set_automaton.automaton.MatchObligation)
+  (symbol : merc_data.data_expression.inner.DataFunctionSymbol)
+  (label : merc_sabre.utilities.data_position.DataPosition) (discarded : Bool)
+  (at_label : Bool) (o : Std.Usize) :
+  Result (Bool × Bool)
+  := do
+  loop
+    (fun (discarded1, at_label1, o1) =>
+      merc_sabre.set_automaton.automaton.State.classify_match_goal_loop4.body v
       symbol label discarded1 at_label1 o1)
     (discarded, at_label, o)
 
@@ -9680,20 +9733,41 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal
         merc_sabre.set_automaton.automaton.MatchObligation) mg.obligations
         0#usize
     let b ←
-      merc_sabre.set_automaton.automaton.State.is_reduced mo symbol label
+      merc_sabre.utilities.data_position.DataPosition.Insts.CoreCmpPartialEqDataPosition.eq
+        mo.position label
     if b
     then
-      let arguments ←
-        merc_sabre.set_automaton.automaton.data_arguments_vec mo.pattern
-      let all_variables ←
-        merc_sabre.set_automaton.automaton.State.classify_match_goal_loop0
-          arguments true 0#usize
-      if all_variables
+      let b1 ← merc_sabre.set_automaton.automaton.State.has_head mo symbol
+      if b1
       then
-        ok merc_sabre.set_automaton.automaton.MatchGoalClassification.Completed
+        let arguments ←
+          merc_sabre.set_automaton.automaton.data_arguments_vec mo.pattern
+        let all_variables ←
+          merc_sabre.set_automaton.automaton.State.classify_match_goal_loop0
+            arguments true 0#usize
+        if all_variables
+        then
+          ok
+            merc_sabre.set_automaton.automaton.MatchGoalClassification.Completed
+        else
+          let (discarded, at_label) ←
+            merc_sabre.set_automaton.automaton.State.classify_match_goal_loop1
+              mg.obligations symbol label false false 0#usize
+          if discarded
+          then
+            ok
+              merc_sabre.set_automaton.automaton.MatchGoalClassification.Discarded
+          else
+            if at_label
+            then
+              ok
+                merc_sabre.set_automaton.automaton.MatchGoalClassification.Reducible
+            else
+              ok
+                merc_sabre.set_automaton.automaton.MatchGoalClassification.Unchanged
       else
         let (discarded, at_label) ←
-          merc_sabre.set_automaton.automaton.State.classify_match_goal_loop1
+          merc_sabre.set_automaton.automaton.State.classify_match_goal_loop2
             mg.obligations symbol label false false 0#usize
         if discarded
         then
@@ -9709,7 +9783,7 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal
               merc_sabre.set_automaton.automaton.MatchGoalClassification.Unchanged
     else
       let (discarded, at_label) ←
-        merc_sabre.set_automaton.automaton.State.classify_match_goal_loop2
+        merc_sabre.set_automaton.automaton.State.classify_match_goal_loop3
           mg.obligations symbol label false false 0#usize
       if discarded
       then
@@ -9724,7 +9798,7 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal
             merc_sabre.set_automaton.automaton.MatchGoalClassification.Unchanged
   else
     let (discarded, at_label) ←
-      merc_sabre.set_automaton.automaton.State.classify_match_goal_loop3
+      merc_sabre.set_automaton.automaton.State.classify_match_goal_loop4
         mg.obligations symbol label false false 0#usize
     if discarded
     then
@@ -9737,7 +9811,7 @@ def merc_sabre.set_automaton.automaton.State.classify_match_goal
         ok merc_sabre.set_automaton.automaton.MatchGoalClassification.Unchanged
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 900:8-925:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 903:8-928:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative"]
@@ -9830,7 +9904,7 @@ def merc_sabre.set_automaton.automaton.State.compute_derivative_loop.body
   else ok (done (v, v1, v2))
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 900:8-925:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 903:8-928:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative"]
@@ -9853,7 +9927,7 @@ def merc_sabre.set_automaton.automaton.State.compute_derivative_loop
     (v, v1, v2, g)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 892:4-892:89
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 895:4-895:89
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative] -/
 @[rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative"]
@@ -10005,7 +10079,7 @@ def merc_sabre.utilities.data_position.DataPosition.indices
   merc_sabre.utilities.position.ExplicitPosition.impl.indices self
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::pos_comparable]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 157:8-167:5
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 151:8-161:5
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::pos_comparable]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -10033,7 +10107,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.pos_comparable_loop.body
            ok (cont index1)
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::pos_comparable]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 157:8-167:5
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 151:8-161:5
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::pos_comparable]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -10050,7 +10124,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.pos_comparable_loop
     index
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::pos_comparable]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 155:4-155:71
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 149:4-149:71
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::pos_comparable]
     Visibility: public -/
 @[reducible, rust_fun
@@ -10064,7 +10138,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.pos_comparable
     0#usize
 
 /-- [merc_sabre::set_automaton::match_goal::partition_by_position]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 181:4-184:5
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 169:4-172:5
     Name pattern: [merc_sabre::set_automaton::match_goal::partition_by_position] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::match_goal::partition_by_position"]
@@ -10090,7 +10164,7 @@ def merc_sabre.set_automaton.match_goal.partition_by_position_loop0.body
   else ok (done keyed)
 
 /-- [merc_sabre::set_automaton::match_goal::partition_by_position]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 181:4-184:5
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 169:4-172:5
     Name pattern: [merc_sabre::set_automaton::match_goal::partition_by_position] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::match_goal::partition_by_position"]
@@ -10108,7 +10182,7 @@ def merc_sabre.set_automaton.match_goal.partition_by_position_loop0
     (keyed, i)
 
 /-- [merc_sabre::set_automaton::match_goal::partition_by_position]: loop body 2:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 194:8-197:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 184:8-187:9
     Name pattern: [merc_sabre::set_automaton::match_goal::partition_by_position] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::match_goal::partition_by_position"]
@@ -10147,7 +10221,7 @@ def merc_sabre.set_automaton.match_goal.partition_by_position_loop1_loop0.body
   else ok (done (k, goals_in_partition))
 
 /-- [merc_sabre::set_automaton::match_goal::partition_by_position]: loop 2:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 194:8-197:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 184:8-187:9
     Name pattern: [merc_sabre::set_automaton::match_goal::partition_by_position] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::match_goal::partition_by_position"]
@@ -10167,7 +10241,7 @@ def merc_sabre.set_automaton.match_goal.partition_by_position_loop1_loop0
     (k, goals_in_partition)
 
 /-- [merc_sabre::set_automaton::match_goal::partition_by_position]: loop body 1:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 191:4-199:5
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 181:4-189:5
     Name pattern: [merc_sabre::set_automaton::match_goal::partition_by_position] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::match_goal::partition_by_position"]
@@ -10194,7 +10268,7 @@ def merc_sabre.set_automaton.match_goal.partition_by_position_loop1.body
   else ok (done partitions)
 
 /-- [merc_sabre::set_automaton::match_goal::partition_by_position]: loop 1:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 191:4-199:5
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 181:4-189:5
     Name pattern: [merc_sabre::set_automaton::match_goal::partition_by_position] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::match_goal::partition_by_position"]
@@ -10214,7 +10288,7 @@ def merc_sabre.set_automaton.match_goal.partition_by_position_loop1
     (partitions, k)
 
 /-- [merc_sabre::set_automaton::match_goal::partition_by_position]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 178:0-178:68
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 166:0-166:68
     Name pattern: [merc_sabre::set_automaton::match_goal::partition_by_position] -/
 @[rust_fun "merc_sabre::set_automaton::match_goal::partition_by_position"]
 def merc_sabre.set_automaton.match_goal.partition_by_position
@@ -10237,7 +10311,7 @@ def merc_sabre.set_automaton.match_goal.partition_by_position
     merc_sabre.set_automaton.match_goal.MatchGoal)) 0#usize
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::partition]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 118:8-123:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 114:8-119:9
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::partition]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -10264,7 +10338,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.partition_loop.body
   else ok (done has_root)
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::partition]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 118:8-123:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 114:8-119:9
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::partition]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -10281,7 +10355,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.partition_loop
     (has_root, i)
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::partition]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 114:4-114:66
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 110:4-110:66
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::partition]
     Visibility: public -/
 @[rust_fun
@@ -10341,7 +10415,7 @@ def merc_sabre.utilities.data_position.DataPosition.new
   ok ep
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::remove_prefix]: loop body 1:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 74:12-76:13
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 70:12-72:13
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::remove_prefix]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -10384,7 +10458,7 @@ def
         back im1))
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::remove_prefix]: loop 1:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 74:12-76:13
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 70:12-72:13
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::remove_prefix]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -10409,7 +10483,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.remove_prefix_loop0_loop0
     (iter, back)
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::remove_prefix]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 71:8-77:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 67:8-73:9
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::remove_prefix]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -10459,7 +10533,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.remove_prefix_loop0.body
         back im3))
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::remove_prefix]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 71:8-77:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 67:8-73:9
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::remove_prefix]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -10480,7 +10554,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.remove_prefix_loop0
     (iter, back)
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::remove_prefix]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 70:4-70:81
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 66:4-66:81
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::remove_prefix]
     Visibility: public -/
 @[rust_fun
@@ -10499,7 +10573,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.remove_prefix
   ok (deref_mut_back s1)
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::common_prefix_length]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 147:8-149:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 141:8-143:9
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::common_prefix_length] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::common_prefix_length"]
@@ -10524,7 +10598,7 @@ def
   else ok (done i)
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::common_prefix_length]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 147:8-149:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 141:8-143:9
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::common_prefix_length] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::common_prefix_length"]
@@ -10539,7 +10613,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.common_prefix_length_loop
     i
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::common_prefix_length]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 145:4-145:68
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 139:4-139:68
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::common_prefix_length] -/
 @[reducible, rust_fun
   "merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::common_prefix_length"]
@@ -10549,7 +10623,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.common_prefix_length
     pos2 0#usize
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::greatest_common_prefix]: loop body 1:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 54:12-62:13
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 50:12-58:13
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::greatest_common_prefix]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -10585,7 +10659,7 @@ def
     ok (cont (iter1, gcp_length1))
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::greatest_common_prefix]: loop 1:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 54:12-62:13
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 50:12-58:13
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::greatest_common_prefix]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -10605,7 +10679,7 @@ def
     (iter, gcp_length)
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::greatest_common_prefix]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 45:8-63:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 41:8-59:9
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::greatest_common_prefix]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -10647,7 +10721,7 @@ def
     ok (cont (iter1, gcp_length2))
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::greatest_common_prefix]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 45:8-63:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 41:8-59:9
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::greatest_common_prefix]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -10665,7 +10739,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.greatest_common_prefix_loop0
     (iter, gcp_length)
 
 /-- [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::greatest_common_prefix]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 33:4-33:70
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 29:4-29:70
     Name pattern: [merc_sabre::set_automaton::match_goal::{merc_sabre::set_automaton::match_goal::MatchGoal}::greatest_common_prefix]
     Visibility: public -/
 @[rust_fun
@@ -10697,7 +10771,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.greatest_common_prefix
     merc_sabre.utilities.data_position.DataPosition.new s1
 
 /-- [merc_sabre::set_automaton::match_goal::{impl core::cmp::Ord for merc_sabre::set_automaton::match_goal::MatchGoal}::cmp]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 17:26-17:29
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 13:26-13:29
     Name pattern: [merc_sabre::set_automaton::match_goal::{core::cmp::Ord<merc_sabre::set_automaton::match_goal::MatchGoal>}::cmp]
     Visibility: public -/
 @[rust_fun
@@ -10719,7 +10793,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.Insts.CoreCmpOrd.cmp
   | Ordering.gt => ok Ordering.gt
 
 /-- [merc_sabre::set_automaton::match_goal::{impl core::cmp::PartialOrd<merc_sabre::set_automaton::match_goal::MatchGoal> for merc_sabre::set_automaton::match_goal::MatchGoal}::partial_cmp]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 17:42-17:52
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 13:42-13:52
     Name pattern: [merc_sabre::set_automaton::match_goal::{core::cmp::PartialOrd<merc_sabre::set_automaton::match_goal::MatchGoal, merc_sabre::set_automaton::match_goal::MatchGoal>}::partial_cmp]
     Visibility: public -/
 @[rust_fun
@@ -10736,7 +10810,7 @@ def
   ok (some o)
 
 /-- [merc_sabre::set_automaton::match_goal::{impl core::cmp::PartialEq<merc_sabre::set_automaton::match_goal::MatchGoal> for merc_sabre::set_automaton::match_goal::MatchGoal}::eq]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 17:31-17:40
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 13:31-13:40
     Name pattern: [merc_sabre::set_automaton::match_goal::{core::cmp::PartialEq<merc_sabre::set_automaton::match_goal::MatchGoal, merc_sabre::set_automaton::match_goal::MatchGoal>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -10758,7 +10832,7 @@ def
   else ok false
 
 /-- Trait implementation: [merc_sabre::set_automaton::match_goal::{impl core::cmp::PartialEq<merc_sabre::set_automaton::match_goal::MatchGoal> for merc_sabre::set_automaton::match_goal::MatchGoal}]
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 17:31-17:40
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 13:31-13:40
     Name pattern: [core::cmp::PartialEq<merc_sabre::set_automaton::match_goal::MatchGoal, merc_sabre::set_automaton::match_goal::MatchGoal>] -/
 @[reducible, rust_trait_impl
   "core::cmp::PartialEq<merc_sabre::set_automaton::match_goal::MatchGoal, merc_sabre::set_automaton::match_goal::MatchGoal>"]
@@ -10773,7 +10847,7 @@ impl_def
 }
 
 /-- Trait implementation: [merc_sabre::set_automaton::match_goal::{impl core::cmp::PartialOrd<merc_sabre::set_automaton::match_goal::MatchGoal> for merc_sabre::set_automaton::match_goal::MatchGoal}]
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 17:42-17:52
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 13:42-13:52
     Name pattern: [core::cmp::PartialOrd<merc_sabre::set_automaton::match_goal::MatchGoal, merc_sabre::set_automaton::match_goal::MatchGoal>] -/
 @[reducible, rust_trait_impl
   "core::cmp::PartialOrd<merc_sabre::set_automaton::match_goal::MatchGoal, merc_sabre::set_automaton::match_goal::MatchGoal>"]
@@ -10788,7 +10862,7 @@ def
 }
 
 /-- [merc_sabre::set_automaton::match_goal::{impl core::cmp::Eq for merc_sabre::set_automaton::match_goal::MatchGoal}::assert_fields_are_eq]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 17:16-17:18
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 13:16-13:18
     Name pattern: [merc_sabre::set_automaton::match_goal::{core::cmp::Eq<merc_sabre::set_automaton::match_goal::MatchGoal>}::assert_fields_are_eq]
     Visibility: public -/
 @[rust_fun
@@ -10799,7 +10873,7 @@ def
   ok ()
 
 /-- Trait implementation: [merc_sabre::set_automaton::match_goal::{impl core::cmp::Eq for merc_sabre::set_automaton::match_goal::MatchGoal}]
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 17:16-17:18
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 13:16-13:18
     Name pattern: [core::cmp::Eq<merc_sabre::set_automaton::match_goal::MatchGoal>] -/
 @[reducible, rust_trait_impl
   "core::cmp::Eq<merc_sabre::set_automaton::match_goal::MatchGoal>"]
@@ -10812,7 +10886,7 @@ def merc_sabre.set_automaton.match_goal.MatchGoal.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- Trait implementation: [merc_sabre::set_automaton::match_goal::{impl core::cmp::Ord for merc_sabre::set_automaton::match_goal::MatchGoal}]
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 17:26-17:29
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 13:26-13:29
     Name pattern: [core::cmp::Ord<merc_sabre::set_automaton::match_goal::MatchGoal>] -/
 @[reducible, rust_trait_impl
   "core::cmp::Ord<merc_sabre::set_automaton::match_goal::MatchGoal>"]
@@ -11526,7 +11600,7 @@ def merc_sabre.set_automaton.automaton.State.derive_transition
   else ok (outputs, destinations1)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new]: loop body 1:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1014:16-1025:17
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1017:16-1028:17
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new"]
@@ -11573,7 +11647,7 @@ def merc_sabre.set_automaton.automaton.State.new_loop0_loop0.body
   else ok (done label)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new]: loop 1:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1014:16-1025:17
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1017:16-1028:17
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new"]
@@ -11590,7 +11664,7 @@ def merc_sabre.set_automaton.automaton.State.new_loop0_loop0
     (label, j)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new]: loop body 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1011:8-1028:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1014:8-1031:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new] -/
 @[rust_loop_body, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new"]
@@ -11622,7 +11696,7 @@ def merc_sabre.set_automaton.automaton.State.new_loop0.body
   else ok (done label)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new]: loop 0:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1011:8-1028:9
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1014:8-1031:9
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new] -/
 @[rust_loop, rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new"]
@@ -11638,7 +11712,7 @@ def merc_sabre.set_automaton.automaton.State.new_loop0
     (label, i)
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1008:4-1008:42
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1011:4-1011:42
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new] -/
 @[rust_fun
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::new"]

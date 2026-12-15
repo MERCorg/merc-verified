@@ -113,9 +113,9 @@ end Pat
 
 /-- The invariant of a node `(s, p)`. -/
 private structure NInv (t : Pat F) (s : State F) (p : Position) : Prop where
-  inside : ∀ g ∈ s, ∀ a ∈ g.1, (t.at (p ++ a.2)).isSome
-  sound : ∀ g ∈ s, ∀ r l', g.2.1.at r = some l' → l' ≠ .omega →
-    (∃ a ∈ g.1, a.2 <+: g.2.2 ++ r) ∨ headAt t (p ++ (g.2.2 ++ r)) = l'.hd
+  inside : ∀ g ∈ s, ∀ a ∈ g.obligations, (t.at (p ++ a.pos)).isSome
+  sound : ∀ g ∈ s, ∀ r l', g.announcement.pat.at r = some l' → l' ≠ .omega →
+    (∃ a ∈ g.obligations, a.pos <+: g.announcement.pos ++ r) ∨ headAt t (p ++ (g.announcement.pos ++ r)) = l'.hd
 
 omit [DecidableEq F] in
 /-- The term below a position with head `f`. -/
@@ -134,7 +134,7 @@ private theorem child_inside {t : Pat F} (hw : t.WF ar) {x : Position} {f : F}
   simpa [Pat.at] using Pat.atArgs_isSome args i h1 (by omega)
 
 private theorem ninv_initial (t : Pat F) : NInv t (initial Ls) [] := by
-  have hmem : ∀ g, g ∈ initial Ls → ∃ p ∈ Ls, g = ({(p, [])}, (p, [])) := fun g hg => by
+  have hmem : ∀ g, g ∈ initial Ls → ∃ p ∈ Ls, g = ⟨{⟨p, []⟩}, ⟨p, []⟩⟩ := fun g hg => by
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hg; exact ⟨p, hp, rfl⟩
   refine ⟨?_, ?_⟩
   · intro g hg a ha
@@ -161,23 +161,23 @@ private theorem ninv_deriv {t : Pat F} {s : State F} {p l : Position} {f : F}
     · rcases N.sound g₀ hs r l' hat hne with ⟨a, ha, hp⟩ | hchk
       swap
       · exact Or.inr hchk
-      by_cases hal : a.2 = l
+      by_cases hal : a.pos = l
       swap
       · exact Or.inl ⟨a, mem_reduce.2 (Or.inl ⟨ha, hal⟩), hp⟩
       obtain ⟨-, hLm, hgoals⟩ := I.goals g₀ hs
       obtain ⟨ra, ea, hata, -⟩ := hgoals a ha
       obtain ⟨rb, eb, hatb, -⟩ := hgoals b hb
       have hrr : ra = rb := by
-        have : g₀.2.2 ++ ra = g₀.2.2 ++ rb := by rw [← ea, ← eb, hal, hbl]
+        have : g₀.announcement.pos ++ ra = g₀.announcement.pos ++ rb := by rw [← ea, ← eb, hal, hbl]
         exact List.append_cancel_left this
       subst hrr
-      have hab : a.1 = b.1 := by
+      have hab : a.pat = b.pat := by
         rw [hata] at hatb; exact Option.some.inj hatb
       rw [ea] at hp
       obtain ⟨x, rfl⟩ := (List.prefix_append_right_inj _).1 hp
       rw [Pat.at_append, hata] at hat
-      replace hat : a.1.at x = some l' := hat
-      have hel : g₀.2.2 ++ ra = l := by rw [← ea, hal]
+      replace hat : a.pat.at x = some l' := hat
+      have hel : g₀.announcement.pos ++ ra = l := by rw [← ea, hal]
       cases x with
       | nil =>
         refine Or.inr ?_
@@ -187,7 +187,7 @@ private theorem ninv_deriv {t : Pat F} {s : State F} {p l : Position} {f : F}
         refine Or.inl ?_
         rw [hab, show i :: x = [i] ++ x from rfl, Pat.at_append] at hat
         obtain ⟨u, hu, hux⟩ := Option.bind_eq_some_iff.1 hat
-        have hbw : b.1.WF ar := Pat.at_wf _ _ _ (hLs _ hLm).2 hatb
+        have hbw : b.pat.WF ar := Pat.at_wf _ _ _ (hLs _ hLm).2 hatb
         obtain ⟨args, hba, hlen⟩ := Pat.shape hbw hbf
         have hb' : Pat.atArgs args i [] = some u := by
           rw [hba] at hu; simpa [Pat.at] using hu
@@ -197,9 +197,9 @@ private theorem ninv_deriv {t : Pat F} {s : State F} {p l : Position} {f : F}
           cases x with
           | nil => simp only [Pat.at, Option.some.injEq] at hux; exact hne hux.symm
           | cons _ _ => simp [Pat.at] at hux
-        refine ⟨(u, l ++ [i]), mem_reduce.2 (Or.inr ⟨b, hb, hbl, i, h1, by omega, u, hu, hune, rfl⟩), ?_⟩
+        refine ⟨⟨u, l ++ [i]⟩, mem_reduce.2 (Or.inr ⟨b, hb, hbl, i, h1, by omega, u, hu, hune, rfl⟩), ?_⟩
         refine ⟨x, ?_⟩
-        show l ++ [i] ++ x = g₀.2.2 ++ (ra ++ i :: x)
+        show l ++ [i] ++ x = g₀.announcement.pos ++ (ra ++ i :: x)
         rw [← hel]; simp
     · exact Or.inl ⟨_, Finset.mem_singleton_self _, by simp⟩
 
@@ -208,24 +208,24 @@ private theorem ninv_lift {Q : Goal F → Goal F → Prop} [DecidableRel Q] (hQ 
     {g : Goal F} (hg : g ∈ X) : NInv t (lift (classOfBy Q X g)) (p ++ gcpOf (classOfBy Q X g)) := by
   set K := classOfBy Q X g with hK
   have hsub : K ⊆ X := classOf_subset hg
-  have hma : ∀ h ∈ K, gcpOf K <+: h.2.2 := (hQ.gcp I hg).2
-  have hpre : ∀ h ∈ K, ∀ a ∈ h.1, gcpOf K <+: a.2 := fun h hh a ha => class_prefix hQ I hg hh ha
+  have hma : ∀ h ∈ K, gcpOf K <+: h.announcement.pos := (hQ.gcp I hg).2
+  have hpre : ∀ h ∈ K, ∀ a ∈ h.obligations, gcpOf K <+: a.pos := fun h hh a ha => class_prefix hQ I hg hh ha
   refine ⟨?_, ?_⟩
   · intro g' hg' a' ha'
     obtain ⟨h, hh, rfl⟩ := mem_lift.1 hg'
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 ha'
-    show (t.at ((p ++ gcpOf K) ++ shorten (gcpOf K) a.2)).isSome
+    show (t.at ((p ++ gcpOf K) ++ shorten (gcpOf K) a.pos)).isSome
     rw [List.append_assoc, shorten_app (hpre h hh a ha)]
     exact N.inside h (hsub hh) a ha
   · intro g' hg' r l' hat hne
     obtain ⟨h, hh, rfl⟩ := mem_lift.1 hg'
     rcases N.sound h (hsub hh) r l' hat hne with ⟨a, ha, hp⟩ | hchk
     · refine Or.inl ⟨_, Finset.mem_image.2 ⟨a, ha, rfl⟩, ?_⟩
-      show shorten (gcpOf K) a.2 <+: shorten (gcpOf K) h.2.2 ++ r
+      show shorten (gcpOf K) a.pos <+: shorten (gcpOf K) h.announcement.pos ++ r
       rw [← shorten_append (hma h hh)]
       exact (shorten_prefix (hpre h hh a ha) ((hma h hh).trans (List.prefix_append _ _))).2 hp
     · refine Or.inr ?_
-      show headAt t ((p ++ gcpOf K) ++ (shorten (gcpOf K) h.2.2 ++ r)) = l'.hd
+      show headAt t ((p ++ gcpOf K) ++ (shorten (gcpOf K) h.announcement.pos ++ r)) = l'.hd
       rw [List.append_assoc, ← List.append_assoc (gcpOf K), shorten_app (hma h hh)]
       exact hchk
 

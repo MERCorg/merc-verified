@@ -662,7 +662,7 @@ axiom smallvec.SmallVec.push
     (smallvec.SmallVec A Clause0_Item)
 
 /-- [merc_sabre::set_automaton::automaton::data_arguments_vec]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1066:0-1066:64
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1069:0-1069:64
     Name pattern: [merc_sabre::set_automaton::automaton::data_arguments_vec] -/
 @[rust_fun "merc_sabre::set_automaton::automaton::data_arguments_vec"]
 axiom merc_sabre.set_automaton.automaton.data_arguments_vec

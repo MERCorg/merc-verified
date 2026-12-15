@@ -310,7 +310,7 @@ private theorem ruleMatches_congr {t' : Pat F} {n : State F × Position}
 
 private theorem mem_ruleMatches {n : State F × Position} {r : ι × Position} :
     r ∈ ruleMatches ar L R t n ↔ ∃ f a, headAt t (n.2 ++ L n.1) = some f ∧
-      a ∈ eta ar n.1 (L n.1) f ∧ (R r.1).lhs.toPat = a.1 ∧ r.2 = n.2 ++ a.2 := by
+      a ∈ eta ar n.1 (L n.1) f ∧ (R r.1).lhs.toPat = a.pat ∧ r.2 = n.2 ++ a.pos := by
   unfold ruleMatches
   split
   · rename_i f hf
@@ -333,7 +333,7 @@ private theorem ruleMatches_sound (H : Hyp P ar (lhss R) L t) {n : State F × Po
     (hn : NodeBy P ar (lhss R) L t n) {r : ι × Position} (hr : r ∈ ruleMatches ar L R t n) :
     r.2 ∈ t.dom ∧ (R r.1).lhs.toPat.Matches t r.2 := by
   obtain ⟨f, a, hf, ha, hi, hr⟩ := mem_ruleMatches.1 hr
-  have := output_sound H (a := (a.1, n.2 ++ a.2)) ⟨n.1, n.2, f, a.2, hn, hf, ha, rfl⟩
+  have := output_sound H (a := ⟨a.pat, n.2 ++ a.pos⟩) ⟨n.1, n.2, f, a.pos, hn, hf, ha, rfl⟩
   rw [hi, hr]
   exact this.2
 
@@ -343,7 +343,7 @@ private theorem ruleMatches_complete (H : Hyp P ar (lhss R) L t) {i : ι} {q : P
     ∃ n, NodeBy P ar (lhss R) L t n ∧ (i, q) ∈ ruleMatches ar L R t n := by
   have hl : (R i).lhs.toPat ∈ lhss R := Finset.mem_image.2 ⟨i, Finset.mem_univ _, rfl⟩
   obtain ⟨s, p, f, q', hn, hf, ha, e⟩ :=
-    output_complete H (a := ((R i).lhs.toPat, q)) hl hq hm
+    output_complete H (a := ⟨(R i).lhs.toPat, q⟩) hl hq hm
   exact ⟨(s, p), hn, mem_ruleMatches.2 ⟨f, _, hf, ha, rfl, e⟩⟩
 
 /-- A match is a match of a single node (from goal tracking). -/

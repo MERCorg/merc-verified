@@ -204,8 +204,8 @@ private theorem ranked_hyps {N : Type} [DecidableEq N] {Ls : Finset (Pat N)}
   exact ⟨fun e => hLs l hl (rank_eq_omega.1 e), wf_rank l⟩
 
 private theorem ranked_set {N : Type} [DecidableEq N] (Ls : Finset (Pat N)) (t : Pat N) :
-    {a : At (N × ℕ) | a.1 ∈ Ls.image Pat.rank ∧ a.2 ∈ t.rank.dom ∧ a.1.Matches t.rank a.2} =
-      {a | ∃ l ∈ Ls, a.1 = l.rank ∧ a.2 ∈ t.dom ∧ l.MatchesArity t a.2} := by
+    {a : At (N × ℕ) | a.pat ∈ Ls.image Pat.rank ∧ a.pos ∈ t.rank.dom ∧ a.pat.Matches t.rank a.pos} =
+      {a | ∃ l ∈ Ls, a.pat = l.rank ∧ a.pos ∈ t.dom ∧ l.MatchesArity t a.pos} := by
   ext ⟨x, p⟩
   simp only [Set.mem_ofPred_eq, Finset.mem_image, dom_rank]
   constructor
@@ -216,11 +216,11 @@ private theorem ranked_set {N : Type} [DecidableEq N] (Ls : Finset (Pat N)) (t :
 
 private theorem open_set {F : Type} [DecidableEq F] {Ls : Finset (Pat F)} {v : F}
     (hv : NotInPatterns Ls v) (t : Pat F) :
-    {a : At F | a.1 ∈ Ls ∧ a.2 ∈ (t.fill v).dom ∧ a.1.Matches (t.fill v) a.2} =
-      {a | a.1 ∈ Ls ∧ a.2 ∈ t.dom ∧ a.1.Matches t a.2} := by
+    {a : At F | a.pat ∈ Ls ∧ a.pos ∈ (t.fill v).dom ∧ a.pat.Matches (t.fill v) a.pos} =
+      {a | a.pat ∈ Ls ∧ a.pos ∈ t.dom ∧ a.pat.Matches t a.pos} := by
   ext a
   simp only [Set.mem_ofPred_eq, dom_fill]
-  exact and_congr_right fun hl => and_congr_right fun _ => matches_fill hv hl t a.2
+  exact and_congr_right fun hl => and_congr_right fun _ => matches_fill hv hl t a.pos
 
 end Corollaries
 
@@ -232,7 +232,7 @@ variable {F : Type} [DecidableEq F] {ar : F → ℕ} {Ls : Finset (Pat F)}
 
 private theorem mem_fresh {l : Position} {f : F} {g : Goal F} :
     g ∈ freshGoals ar Ls l f ↔
-      ∃ p ∈ Ls, ∃ i, 1 ≤ i ∧ i ≤ ar f ∧ g = ({(p, l ++ [i])}, (p, l ++ [i])) := by
+      ∃ p ∈ Ls, ∃ i, 1 ≤ i ∧ i ≤ ar f ∧ g = ⟨{⟨p, l ++ [i]⟩}, ⟨p, l ++ [i]⟩⟩ := by
   simp only [freshGoals, Finset.mem_biUnion, Finset.mem_image]
   constructor
   · rintro ⟨p, hp, i, hi, rfl⟩
@@ -244,15 +244,15 @@ private theorem mem_fresh {l : Position} {f : F} {g : Goal F} :
 omit [DecidableEq F] in
 /-- No obligation of a reachable state has a head symbol that occurs in no pattern. -/
 private theorem no_head {s : State F} (I : GInv Ls s) {f : F} (hf : NotInPatterns Ls f)
-    {g : Goal F} (hg : g ∈ s) {a : At F} (ha : a ∈ g.1) : a.1.hd ≠ some f := by
+    {g : Goal F} (hg : g ∈ s) {a : At F} (ha : a ∈ g.obligations) : a.pat.hd ≠ some f := by
   obtain ⟨-, hLm, hgoals⟩ := I.goals g hg
   obtain ⟨r, -, hat, -⟩ := hgoals a ha
-  have hr : r ∈ g.2.1.dom := (Pat.mem_dom_iff _ _).2 (by rw [hat]; rfl)
+  have hr : r ∈ g.announcement.pat.dom := (Pat.mem_dom_iff _ _).2 (by rw [hat]; rfl)
   simpa [hat] using hf _ hLm r hr
 
 private theorem mem_deriv_unknown {s : State F} (I : GInv Ls s) {l : Position} {u : F}
     (hu : NotInPatterns Ls u) (hu0 : ar u = 0) {g : Goal F} :
-    g ∈ deriv ar Ls s l u ↔ g ∈ s ∧ l ∉ pos g.1 := by
+    g ∈ deriv ar Ls s l u ↔ g ∈ s ∧ l ∉ pos g.obligations := by
   rw [mem_deriv]
   constructor
   · rintro (h | ⟨g₀, hs, ⟨a, ha, -, hh⟩, -⟩ | ⟨p, -, i, h1, h2, -⟩)
@@ -277,7 +277,7 @@ private theorem deriv_unknown {s : State F} (I : GInv Ls s) {l : Position} {u f 
 
 /-- The goals that survive the label do not depend on the fresh goals below it. -/
 private theorem not_depends_fresh {s : State F} (I : GInv Ls s) {l : Position}
-    (hl : ∃ g ∈ s, ∃ a ∈ g.1, a.2 = l) {u f : F} (hu : NotInPatterns Ls u) (hu0 : ar u = 0)
+    (hl : ∃ g ∈ s, ∃ a ∈ g.obligations, a.pos = l) {u f : F} (hu : NotInPatterns Ls u) (hu0 : ar u = 0)
     {g h : Goal F} (hg : g ∈ deriv ar Ls s l u) (hh : h ∈ freshGoals ar Ls l f) :
     ¬ Depends g h := by
   obtain ⟨g₁, hg₁, d, hd, hdl⟩ := hl
@@ -287,8 +287,8 @@ private theorem not_depends_fresh {s : State F} (I : GInv Ls s) {l : Position}
   obtain ⟨hx1, hx2⟩ := Finset.mem_inter.1 hx
   obtain ⟨a, ha, rfl⟩ := mem_pos.1 hx1
   obtain ⟨b, hb, e⟩ := mem_pos.1 hx2
-  have e' : a.2 = l ++ [i] := by rw [Finset.mem_singleton.1 hb] at e; exact e.symm
-  have hne : a.2 ≠ l := fun h => hgl (mem_pos.2 ⟨a, ha, h⟩)
+  have e' : a.pos = l ++ [i] := by rw [Finset.mem_singleton.1 hb] at e; exact e.symm
+  have hne : a.pos ≠ l := fun h => hgl (mem_pos.2 ⟨a, ha, h⟩)
   exact not_comparable_child I hgs hg₁ ha hd hdl hne i (Or.inl (e' ▸ List.prefix_refl _))
 
 section Classes
@@ -327,10 +327,10 @@ private theorem class_left (hFr : ∀ g h, h ∈ Fr → Q g h → Depends g h)
 when goals of `Fr` depend exactly when they announce at the same position. -/
 private theorem class_right (hsymm : ∀ g h, Q g h → Q h g) (hdep : ∀ g h, Depends g h → Q g h)
     (hFr : ∀ g h, h ∈ Fr → Q g h → Depends g h) (hC : ∀ g ∈ Y, ∀ h ∈ Fr, ¬ Depends g h)
-    (hD : ∀ g ∈ Fr, ∀ h ∈ Fr, Depends g h ↔ g.2.2 = h.2.2) {g : Goal F} (hg : g ∈ Fr) :
-    classOfBy Q (Y ∪ Fr) g = Fr.filter fun h => h.2.2 = g.2.2 := by
+    (hD : ∀ g ∈ Fr, ∀ h ∈ Fr, Depends g h ↔ g.announcement.pos = h.announcement.pos) {g : Goal F} (hg : g ∈ Fr) :
+    classOfBy Q (Y ∪ Fr) g = Fr.filter fun h => h.announcement.pos = g.announcement.pos := by
   have hgX : g ∈ Y ∪ Fr := Finset.mem_union_right _ hg
-  have fwd : ∀ h, Rch Q (Y ∪ Fr) g h → h ∈ Fr ∧ h.2.2 = g.2.2 := by
+  have fwd : ∀ h, Rch Q (Y ∪ Fr) g h → h ∈ Fr ∧ h.announcement.pos = g.announcement.pos := by
     intro h r
     induction r with
     | refl => exact ⟨hg, rfl⟩
@@ -351,9 +351,9 @@ end Classes
 
 /-- The fresh goals at `l.i`. -/
 private theorem fresh_filter {l : Position} {f : F} {i : ℕ} (h1 : 1 ≤ i) (h2 : i ≤ ar f)
-    {g : Goal F} (hg : g.2.2 = l ++ [i]) :
-    (freshGoals ar Ls l f).filter (fun h => h.2.2 = g.2.2) =
-      Ls.image fun p => (({(p, l ++ [i])}, (p, l ++ [i])) : Goal F) := by
+    {g : Goal F} (hg : g.announcement.pos = l ++ [i]) :
+    (freshGoals ar Ls l f).filter (fun h => h.announcement.pos = g.announcement.pos) =
+      Ls.image fun p => (⟨{⟨p, l ++ [i]⟩}, ⟨p, l ++ [i]⟩⟩ : Goal F) := by
   ext h
   rw [Finset.mem_filter, mem_fresh, Finset.mem_image, hg]
   constructor
@@ -365,9 +365,9 @@ private theorem fresh_filter {l : Position} {f : F} {i : ℕ} (h1 : 1 ≤ i) (h2
 
 /-- The fresh goals at `l.i` lift to the initial state at `l.i`. -/
 private theorem lift_fresh {l : Position} {i : ℕ} (hne : Ls.Nonempty) :
-    lift (Ls.image fun p => (({(p, l ++ [i])}, (p, l ++ [i])) : Goal F)) = initial Ls ∧
-      gcpOf (Ls.image fun p => (({(p, l ++ [i])}, (p, l ++ [i])) : Goal F)) = l ++ [i] := by
-  have hg : gcpOf (Ls.image fun p => (({(p, l ++ [i])}, (p, l ++ [i])) : Goal F)) = l ++ [i] := by
+    lift (Ls.image fun p => (⟨{⟨p, l ++ [i]⟩}, ⟨p, l ++ [i]⟩⟩ : Goal F)) = initial Ls ∧
+      gcpOf (Ls.image fun p => (⟨{⟨p, l ++ [i]⟩}, ⟨p, l ++ [i]⟩⟩ : Goal F)) = l ++ [i] := by
+  have hg : gcpOf (Ls.image fun p => (⟨{⟨p, l ++ [i]⟩}, ⟨p, l ++ [i]⟩⟩ : Goal F)) = l ++ [i] := by
     obtain ⟨p, hp⟩ := hne
     apply gcp_eq
     · exact Finset.mem_image.2 ⟨_, Finset.mem_image.2 ⟨p, hp, rfl⟩, rfl⟩
@@ -412,7 +412,7 @@ private theorem unknown_aux (hR : PartitionAdmissible R)
       R (L s) f g h ↔ R (L s) u g h :=
     fun g hg h hh => hRU _ f u g h hue (hnf g hg) (hnf h hh)
   have hD : ∀ g ∈ freshGoals ar Ls (L s) f, ∀ h ∈ freshGoals ar Ls (L s) f,
-      Depends g h ↔ g.2.2 = h.2.2 := by
+      Depends g h ↔ g.announcement.pos = h.announcement.pos := by
     intro g hg h hh
     obtain ⟨p, -, i, -, -, rfl⟩ := mem_fresh.1 hg
     obtain ⟨q, -, j, -, -, rfl⟩ := mem_fresh.1 hh
@@ -442,7 +442,7 @@ private theorem unknown_aux (hR : PartitionAdmissible R)
       · obtain ⟨i, hi, e⟩ := Finset.mem_image.1 hm
         obtain ⟨h1, h2⟩ := mem_idx.1 hi
         obtain ⟨p, hp⟩ := hne
-        have hg : (({(p, L s ++ [i])}, (p, L s ++ [i])) : Goal F) ∈ freshGoals ar Ls (L s) f :=
+        have hg : (⟨{⟨p, L s ++ [i]⟩}, ⟨p, L s ++ [i]⟩⟩ : Goal F) ∈ freshGoals ar Ls (L s) f :=
           mem_fresh.2 ⟨p, hp, i, h1, h2, rfl⟩
         refine ⟨_, Finset.mem_union_right _ hg, ?_⟩
         rw [class_right hok.symm hok.dep (hFr _ f) hC hD hg, fresh_filter h1 h2 rfl,
@@ -452,7 +452,7 @@ private theorem unknown_aux (hR : PartitionAdmissible R)
   · rw [Finset.eq_empty_iff_forall_notMem]
     intro b hb
     obtain ⟨g, hg, e, -⟩ := mem_eta.1 hb
-    exact no_head I.toGInv hf hg (a := (shallow ar f, L s))
+    exact no_head I.toGInv hf hg (a := ⟨shallow ar f, L s⟩)
       (by rw [e]; exact Finset.mem_singleton_self _) (by simp [shallow, Pat.hd])
 
 end Unknown

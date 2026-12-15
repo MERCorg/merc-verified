@@ -9,6 +9,7 @@ import all MercLib.Theory.Signatures.Proofs.Signature_Proofs
 import all MercLib.Algorithms.Sigref.Proofs.Defs_Proofs
 import all MercLib.Theory.Sigref.Proofs.RelBisim_Proofs
 import all MercLib.Algorithms.Sigref.Proofs.Strong_Proofs
+import all MercLib.Util.Proofs.While_Proofs
 
 @[expose] public section
 
@@ -564,6 +565,38 @@ private theorem branching_terminates [Finite State] (lts : LTS State Label) (hWF
         exact ih c1 h1 (hc.tail h1)
   obtain ⟨c, hc, hX⟩ := key _ Relation.ReflTransGen.refl
   exact ⟨c, hc, hX, branching_run_correct lts hWF hc hX⟩
+
+/-- `branchRel` is an equivalence, so it is the equivalence it generates. -/
+private theorem eqvGen_branchRel (lts : LTS State Label) (π : Setoid State) (X : Set State)
+    (s0 s t : State) :
+    (Relation.EqvGen.setoid (branchRel lts π X s0)).r s t ↔ branchRel lts π X s0 s t :=
+  (branchSetoid lts π X s0).iseqv.eqvGen_iff
+
+/-- **The loop is a run of the step relation**: on a finite state space `branchingSigref` returns the
+partition of a configuration without dirty states that is reached by `BranchingStep`s. -/
+private theorem branchingSigref_run [Finite State] (lts : LTS State Label) :
+    ∃ c, Relation.ReflTransGen (BranchingStep lts) (initConfig State) c ∧ (∀ s, s ∉ c.X) ∧
+      branchingSigref lts = c.π := by
+  let Inv : Setoid State × Set State → Prop := fun s =>
+    Relation.ReflTransGen (BranchingStep lts) (initConfig State) ⟨s.1, s.2⟩
+  unfold branchingSigref
+  simp only [Id.run]
+  refine Util.whileInduction _ (InvImage.wf (fun s : Setoid State × Set State =>
+    (⟨s.1, s.2⟩ : Config State)) (branchingStep_wf lts)) Inv
+    (fun r => ∃ c, Relation.ReflTransGen (BranchingStep lts) (initConfig State) c ∧ (∀ s, s ∉ c.X) ∧
+      r.1 = c.π) ?_ (topSetoid State, Set.univ) Relation.ReflTransGen.refl
+  rintro ⟨π, X⟩ hs
+  by_cases h : X.Nonempty
+  · have hB : (cls π h.some).Nonempty := ⟨h.some, π.refl _⟩
+    have hstep : BranchingStep lts ⟨π, X⟩ ⟨Relation.EqvGen.setoid (branchRel lts π X h.some),
+        (X \ inertClosure lts π (cls π h.some ∩ X)) ∪
+          predB lts (cls π h.some \ cls (Relation.EqvGen.setoid (branchRel lts π X h.some)) hB.some)⟩ :=
+      ⟨h.some, hB.some, ⟨h.some, π.refl _, h.some_mem⟩, hB.some_mem, eqvGen_branchRel lts π X h.some, rfl⟩
+    simp only [h, ↓reduceDIte]
+    exact ⟨hs.tail hstep, hstep⟩
+  · simp only [h, ↓reduceDIte]
+    exact ⟨⟨π, X⟩, hs, fun s hx => h ⟨s, hx⟩, rfl⟩
+
 /-- Headline: correctness of the abstract branching signature refinement. -/
 theorem branchingSigrefCorrect (lts : LTS State Label) : BranchingSigrefCorrect lts :=
   ⟨branchingInv_init lts, fun hWF _ _ h s => branchingInv_step lts hWF h s,
@@ -587,6 +620,14 @@ private theorem branchingSigrefProgress (lts : LTS State Label) : BranchingSigre
 theorem branchingSigrefTotal [Finite State] (lts : LTS State Label) :
     BranchingSigrefTotal lts :=
   fun hWF => branching_terminates lts hWF
+
+/-- Headline: correctness of the `while` loop of branching signature refinement. -/
+theorem branchingSigrefRunCorrect [Finite State] (lts : LTS State Label) :
+    BranchingSigrefRunCorrect lts := by
+  intro hWF s t
+  obtain ⟨c, hc, hX, e⟩ := branchingSigref_run lts
+  rw [e]
+  exact branching_run_correct lts hWF hc hX s t
 
 
 end MercLib.Sigref

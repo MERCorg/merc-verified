@@ -315,20 +315,30 @@ from the Rust sources checks their contents.
 * def `MercLib.SetAutomaton.Config`
 * def `MercLib.SetAutomaton.ConstructCorrect`
 * def `MercLib.SetAutomaton.FindMatchesCorrect`
+* inductive `MercLib.SetAutomaton.Output`
+* def `MercLib.SetAutomaton.Output.noConfusionType`
+* inductive `MercLib.SetAutomaton.Transition`
+* def `MercLib.SetAutomaton.Transition.noConfusionType`
 * def `MercLib.SetAutomaton.construct`
 * def `MercLib.SetAutomaton.edges`
 * def `MercLib.SetAutomaton.findMatches`
+* def `MercLib.SetAutomaton.instDecidableEqOutput`
+* def `MercLib.SetAutomaton.instDecidableEqOutput.decEq`
+* def `MercLib.SetAutomaton.instDecidableEqTransition`
+* def `MercLib.SetAutomaton.instDecidableEqTransition.decEq`
 * def `MercLib.SetAutomaton.outputs`
 
 ## `MercLib.Algorithms.Sigref.Branching`
 
 * inductive `MercLib.Sigref.BranchingInv`
 * def `MercLib.Sigref.BranchingSigrefCorrect`
+* def `MercLib.Sigref.BranchingSigrefRunCorrect`
 * def `MercLib.Sigref.BranchingSigrefTerminates`
 * def `MercLib.Sigref.BranchingSigrefTotal`
 * def `MercLib.Sigref.BranchingStep`
 * inductive `MercLib.Sigref.StepFacts`
 * def `MercLib.Sigref.branchRel`
+* def `MercLib.Sigref.branchingSigref`
 * def `MercLib.Sigref.inertClosure`
 * def `MercLib.Sigref.predB`
 
@@ -378,6 +388,7 @@ from the Rust sources checks their contents.
 ## `MercLib.Algorithms.Sigref.Proofs.Branching_Proofs` (proofs)
 
 * axiom `MercLib.Sigref.branchingSigrefCorrect`
+* axiom `MercLib.Sigref.branchingSigrefRunCorrect`
 * axiom `MercLib.Sigref.branchingSigrefTerminates`
 * axiom `MercLib.Sigref.branchingSigrefTotal`
 
@@ -403,6 +414,7 @@ from the Rust sources checks their contents.
 ## `MercLib.Algorithms.Sigref.Proofs.Strong_Proofs` (proofs)
 
 * axiom `MercLib.Sigref.strongSigrefCorrect`
+* axiom `MercLib.Sigref.strongSigrefRunCorrect`
 * axiom `MercLib.Sigref.strongSigrefTerminates`
 
 ## `MercLib.Algorithms.Sigref.Refinable`
@@ -431,6 +443,7 @@ from the Rust sources checks their contents.
 
 * inductive `MercLib.Sigref.StrongInv`
 * def `MercLib.Sigref.StrongSigrefCorrect`
+* def `MercLib.Sigref.StrongSigrefRunCorrect`
 * def `MercLib.Sigref.StrongSigrefTerminates`
 * def `MercLib.Sigref.StrongStep`
 * def `MercLib.Sigref.cls`
@@ -439,6 +452,7 @@ from the Rust sources checks their contents.
 * def `MercLib.Sigref.predS`
 * def `MercLib.Sigref.sigS`
 * def `MercLib.Sigref.stepSetoid`
+* def `MercLib.Sigref.strongSigref`
 * def `MercLib.Sigref.topSetoid`
 
 ## `MercLib.Algorithms.Sigref.TopoSort`
@@ -1221,11 +1235,13 @@ from the Rust sources checks their contents.
 ## `MercLib.Theory.Rewriting.SetAutomaton`
 
 * def `MercLib.SetAutomaton.Admissible`
-* def `MercLib.SetAutomaton.At`
+* inductive `MercLib.SetAutomaton.At`
+* def `MercLib.SetAutomaton.At.noConfusionType`
 * def `MercLib.SetAutomaton.Correct`
 * def `MercLib.SetAutomaton.Depends`
 * def `MercLib.SetAutomaton.FinitelyManyStates`
-* def `MercLib.SetAutomaton.Goal`
+* inductive `MercLib.SetAutomaton.Goal`
+* def `MercLib.SetAutomaton.Goal.noConfusionType`
 * def `MercLib.SetAutomaton.InspectsOnce`
 * inductive `MercLib.SetAutomaton.Node`
 * inductive `MercLib.SetAutomaton.Node.below`
@@ -1264,7 +1280,9 @@ from the Rust sources checks their contents.
 * def `MercLib.SetAutomaton.headAt`
 * def `MercLib.SetAutomaton.initial`
 * def `MercLib.SetAutomaton.instDecidableEqAt`
+* def `MercLib.SetAutomaton.instDecidableEqAt.decEq`
 * def `MercLib.SetAutomaton.instDecidableEqGoal`
+* def `MercLib.SetAutomaton.instDecidableEqGoal.decEq`
 * def `MercLib.SetAutomaton.instDecidableEqPat`
 * def `MercLib.SetAutomaton.instDecidableEqState`
 * def `MercLib.SetAutomaton.instDecidableRelGoalDepends`

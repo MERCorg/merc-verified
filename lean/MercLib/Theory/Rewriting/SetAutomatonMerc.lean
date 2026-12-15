@@ -131,7 +131,7 @@ def RankedCorrect {N : Type} [DecidableEq N] (Ls : Finset (Pat N))
   Admissible Prod.snd (Ls.image Pat.rank) L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega) →
     ∀ t : Pat N, t.Closed →
       output Prod.snd (Ls.image Pat.rank) L t.rank =
-        {a | ∃ l ∈ Ls, a.1 = l.rank ∧ a.2 ∈ t.dom ∧ l.MatchesArity t a.2}
+        {a | ∃ l ∈ Ls, a.pat = l.rank ∧ a.pos ∈ t.dom ∧ l.MatchesArity t a.pos}
 
 /-- **Correctness with symbols compared by name and arity, with merc's partition.** As
 `RankedCorrect`, for the automaton that partitions derivatives with `MercDepends`. -/
@@ -140,7 +140,7 @@ def RankedCorrectMerc {N : Type} [DecidableEq N] (Ls : Finset (Pat N))
   AdmissibleBy (MercDepends Prod.snd (Ls.image Pat.rank)) Prod.snd (Ls.image Pat.rank) L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega) →
     ∀ t : Pat N, t.Closed →
       outputBy (MercDepends Prod.snd (Ls.image Pat.rank)) Prod.snd (Ls.image Pat.rank) L t.rank =
-        {a | ∃ l ∈ Ls, a.1 = l.rank ∧ a.2 ∈ t.dom ∧ l.MatchesArity t a.2}
+        {a | ∃ l ∈ Ls, a.pat = l.rank ∧ a.pos ∈ t.dom ∧ l.MatchesArity t a.pos}
 
 /-! ## Open subject terms -/
 
@@ -171,7 +171,7 @@ def OpenCorrect (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → Position
   Admissible ar Ls L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     ∀ v, NotInPatterns Ls v → ar v = 0 →
     ∀ t : Pat F, t.WF ar →
-      output ar Ls L (t.fill v) = {a | a.1 ∈ Ls ∧ a.2 ∈ t.dom ∧ a.1.Matches t a.2}
+      output ar Ls L (t.fill v) = {a | a.pat ∈ Ls ∧ a.pos ∈ t.dom ∧ a.pat.Matches t a.pos}
 
 /-- **Correctness for open subject terms, with merc's partition.** As `OpenCorrect`, for the
 automaton that partitions derivatives with `MercDepends`. -/
@@ -180,6 +180,6 @@ def OpenCorrectMerc (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → Posi
     ∀ v, NotInPatterns Ls v → ar v = 0 →
     ∀ t : Pat F, t.WF ar →
       outputBy (MercDepends ar Ls) ar Ls L (t.fill v) =
-        {a | a.1 ∈ Ls ∧ a.2 ∈ t.dom ∧ a.1.Matches t a.2}
+        {a | a.pat ∈ Ls ∧ a.pos ∈ t.dom ∧ a.pat.Matches t a.pos}
 
 end MercLib.SetAutomaton

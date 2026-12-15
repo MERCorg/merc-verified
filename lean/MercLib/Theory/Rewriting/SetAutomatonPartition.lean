@@ -67,7 +67,8 @@ inductive ReachableBy (L : State F → Position) : State F → Prop
 /-- A state labelling is admissible for the relation `R`: on every state reachable with `R` that has a
 root goal, it chooses a position of the obligations of a root goal. See `Admissible`. -/
 def AdmissibleBy (L : State F → Position) : Prop :=
-  ∀ s, ReachableBy R ar Ls L s → (∃ g ∈ s, g.2.2 = []) → ∃ g ∈ s, g.2.2 = [] ∧ L s ∈ pos g.1
+  ∀ s, ReachableBy R ar Ls L s → (∃ g ∈ s, g.announcement.pos = []) →
+    ∃ g ∈ s, g.announcement.pos = [] ∧ L s ∈ pos g.obligations
 
 /-- The nodes of the evaluation tree of `t` for the relation `R`. -/
 inductive NodeBy (L : State F → Position) (t : Pat F) : State F × Position → Prop
@@ -79,19 +80,19 @@ inductive NodeBy (L : State F → Position) (t : Pat F) : State F × Position �
 /-- The matches announced along the evaluation tree of `t` for the relation `R`. -/
 def outputBy (L : State F → Position) (t : Pat F) : Set (At F) :=
   {a | ∃ s p f q, NodeBy R ar Ls L t (s, p) ∧ headAt t (p ++ L s) = some f ∧
-      (a.1, q) ∈ eta ar s (L s) f ∧ a.2 = p ++ q}
+      ⟨a.pat, q⟩ ∈ eta ar s (L s) f ∧ a.pos = p ++ q}
 
 /-- `R` is admissible: each `R l f` is symmetric, contains dependency (so its classes are unions of
 dependency classes), and relates only goals that depend or announce at comparable positions. -/
 def PartitionAdmissible : Prop :=
   ∀ l f g h, (R l f g h → R l f h g) ∧ (Depends g h → R l f g h) ∧
-    (R l f g h → Depends g h ∨ Comparable g.2.2 h.2.2)
+    (R l f g h → Depends g h ∨ Comparable g.announcement.pos h.announcement.pos)
 
 /-- **Correctness (Theorem 1)** for the relation `R`; see `Correct`. -/
 def CorrectBy (L : State F → Position) : Prop :=
   AdmissibleBy R ar Ls L → Ls.Nonempty → (∀ l ∈ Ls, l ≠ .omega ∧ l.WF ar) →
     ∀ t : Pat F, t.Closed → t.WF ar →
-      outputBy R ar Ls L t = {a | a.1 ∈ Ls ∧ a.2 ∈ t.dom ∧ a.1.Matches t a.2}
+      outputBy R ar Ls L t = {a | a.pat ∈ Ls ∧ a.pos ∈ t.dom ∧ a.pat.Matches t a.pos}
 
 /-- **Every position is inspected once (Corollary 4)** for the relation `R`; see `InspectsOnce`. -/
 def InspectsOnceBy (L : State F → Position) : Prop :=
@@ -114,7 +115,8 @@ def PartitionTheorems : Prop :=
 non-empty, it chooses a position of the obligations of such a goal. Unlike `AdmissibleBy`, this does
 not refer to the automaton, and some labelling satisfies it. -/
 def LocallyAdmissible (L : State F → Position) : Prop :=
-  ∀ s, (∃ g ∈ s, g.2.2 = [] ∧ g.1.Nonempty) → ∃ g ∈ s, g.2.2 = [] ∧ L s ∈ pos g.1
+  ∀ s, (∃ g ∈ s, g.announcement.pos = [] ∧ g.obligations.Nonempty) →
+    ∃ g ∈ s, g.announcement.pos = [] ∧ L s ∈ pos g.obligations
 
 /-- **Locally admissible labellings are admissible.** For an admissible relation `R` and a non-empty
 set of patterns other than `ω` that respect the arities, every locally admissible labelling is
@@ -126,14 +128,15 @@ def AdmissibleOfLocal : Prop :=
 /-- The fresh goals `ℓ@l.i → ℓ@l.i` of the `f`-derivative of a state with label `l`. -/
 def freshGoals (l : Position) (f : F) : State F :=
   Ls.biUnion fun p => ((Finset.range (ar f)).image (· + 1)).image fun i =>
-    ({(p, l ++ [i])}, (p, l ++ [i]))
+    ⟨{⟨p, l ++ [i]⟩}, ⟨p, l ++ [i]⟩⟩
 
 /-- **merc's partition.** Goals depend as in Definition 7, and goals
 that are not fresh are also related when their announcement positions are comparable. A fresh goal
 at `l.i` thus joins the class of the goals with an obligation at `l.i`, as in merc. -/
 def MercDepends (l : Position) (f : F) (g h : Goal F) : Prop :=
   Depends g h ∨
-    (g ∉ freshGoals ar Ls l f ∧ h ∉ freshGoals ar Ls l f ∧ Comparable g.2.2 h.2.2)
+    (g ∉ freshGoals ar Ls l f ∧ h ∉ freshGoals ar Ls l f ∧
+      Comparable g.announcement.pos h.announcement.pos)
 
 instance (l : Position) (f : F) : DecidableRel (MercDepends ar Ls l f) := fun _ _ =>
   inferInstanceAs (Decidable (_ ∨ _))

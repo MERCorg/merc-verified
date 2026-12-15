@@ -58,6 +58,13 @@ step relation is well-founded: every sequence of steps is finite. See `StrongSig
 theorem strongSigrefTerminates {State Label : Type} [Finite State]
     (lts : LTS State Label) : StrongSigrefTerminates lts := sorry
 
+/-- **The strong signature refinement loop computes bisimilarity.** For an LTS on a finite state
+space, the do-notation algorithm `strongSigref lts` terminates, and two states are related by the
+partition it returns iff they are strongly bisimilar. See `StrongSigrefRunCorrect`
+(`Algorithms/Sigref/Strong.lean`). -/
+theorem strongSigrefRunCorrect {State Label : Type} [Finite State]
+    (lts : LTS State Label) : StrongSigrefRunCorrect lts := sorry
+
 /-! ## Branching signature refinement -/
 
 /-- **Abstract branching signature refinement is correct.** For an LTS with a silent action, the
@@ -79,6 +86,13 @@ partition is exactly branching bisimilarity. See `BranchingSigrefTotal`
 (`Algorithms/Sigref/Branching.lean`). -/
 theorem branchingSigrefTotal {State Label : Type} [HasTau Label] [Finite State]
     (lts : LTS State Label) : BranchingSigrefTotal lts := sorry
+
+/-- **The branching signature refinement loop computes branching bisimilarity.** For a finite
+τ-loop-free LTS, the do-notation algorithm `branchingSigref lts` terminates, and two states are
+related by the partition it returns iff they are branching bisimilar. See
+`BranchingSigrefRunCorrect` (`Algorithms/Sigref/Branching.lean`). -/
+theorem branchingSigrefRunCorrect {State Label : Type} [HasTau Label] [Finite State]
+    (lts : LTS State Label) : BranchingSigrefRunCorrect lts := sorry
 
 end MercLib.Sigref
 

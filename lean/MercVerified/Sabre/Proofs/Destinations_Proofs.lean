@@ -38,11 +38,11 @@ variable {F : Type} [DecidableEq F]
 
 /-- Shorten every position of the goals `K` by the prefix `c`. -/
 def shortenState (c : Position) (K : State F) : State F :=
-  K.image fun g => (g.1.image fun a => (a.1, shorten c a.2), (g.2.1, shorten c g.2.2))
+  K.image fun g => ⟨g.obligations.image fun a => ⟨a.pat, shorten c a.pos⟩, ⟨g.announcement.pat, shorten c g.announcement.pos⟩⟩
 
 /-- The fresh goals at the position `q`. -/
 def freshI (Ls : Finset (Pat F)) (q : Position) : State F :=
-  Ls.image fun p => ({(p, q)}, (p, q))
+  Ls.image fun p => ⟨{⟨p, q⟩}, ⟨p, q⟩⟩
 
 end Generic
 
@@ -247,13 +247,13 @@ theorem opp_loop_ok (p : alloc.vec.Vec MatchGoal)
 
 /-- Shorten the positions of a goal by the prefix `c`. -/
 def shortG (c : Position) (g : Goal F) : Goal F :=
-  (g.1.image fun a => (a.1, shorten c a.2), (g.2.1, shorten c g.2.2))
+  ⟨g.obligations.image fun a => ⟨a.pat, shorten c a.pos⟩, ⟨g.announcement.pat, shorten c g.announcement.pos⟩⟩
 
 theorem toFinset_map' {α β : Type} [DecidableEq α] [DecidableEq β] (f : α → β) (l : List α) :
     (l.map f).toFinset = l.toFinset.image f := by
   ext x; simp
 
-theorem absObl_eq : absObl = fun mo => (toPat mo.pattern, toPos mo.position) := rfl
+theorem absObl_eq : absObl = fun mo => ⟨toPat mo.pattern, toPos mo.position⟩ := rfl
 
 theorem shortenState_eq (c : Position) (K : State F) : shortenState c K = K.image (shortG c) := rfl
 
@@ -267,7 +267,7 @@ theorem absGoals_remove (c : Position) (P goals' : List MatchGoal)
     absGoals goals' = shortenState c (absGoals P) := by
   let Ψ : merc_sabre.rewrite_specification.Rule × Std.Usize × Position ×
       List (DataExpression × Position) → Goal F := fun q =>
-    ((q.2.2.2.map fun x => (toPat x.1, x.2)).toFinset, (toPat q.1.lhs, q.2.2.1))
+    ⟨(q.2.2.2.map fun x => ⟨toPat x.1, x.2⟩).toFinset, ⟨toPat q.1.lhs, q.2.2.1⟩⟩
   have e : goals'.map (absGoal) = (P.map (absGoal)).map (shortG c) := by
     calc goals'.map (absGoal)
         = (goals'.map fun g => (g.announcement.rule, g.announcement.symbols_seen,
@@ -306,7 +306,9 @@ theorem part_ok (P : alloc.vec.Vec MatchGoal) (hne : P.val ≠ []) (hb : ∀ g �
       absGoals s3.val = shortenState (toPos gcp) (absGoals P.val) ∧
       s3.val.length = P.val.length ∧ op.val.map toPos = oblPos P.val ∧
       ∀ g ∈ s3.val, ∃ g0 ∈ P.val, g.announcement.rule = g0.announcement.rule ∧
-        toPos gcp ++ toPos g.announcement.position = toPos g0.announcement.position := by
+        toPos gcp ++ toPos g.announcement.position = toPos g0.announcement.position ∧
+        g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+          g0.obligations.val.map (fun mo => (mo.pattern, (toPos mo.position).drop (toPos gcp).length)) := by
   have hd : (alloc.vec.Vec.deref P).val = P.val := by simp [alloc.vec.Vec.deref]
   obtain ⟨op, hop, hopv⟩ := opp_loop_ok P hsz
   obtain ⟨gcp, hgcp, hgcpv⟩ := greatest_common_prefix_spec (alloc.vec.Vec.deref P)
@@ -344,9 +346,10 @@ theorem part_ok (P : alloc.vec.Vec MatchGoal) (hne : P.val ≠ []) (hb : ∀ g �
     rw [hgv] at hm
     obtain ⟨g0, hg0, he⟩ := List.mem_map.1 hm
     simp only [Prod.mk.injEq] at he
-    refine ⟨g0, hg0, he.1.symm, ?_⟩
-    rw [← he.2.2.1, hlenv]
-    exact List.prefix_iff_eq_append.1 (hpre _ (goalPositions_mem_ann hg0))
+    refine ⟨g0, hg0, he.1.symm, ?_, ?_⟩
+    · rw [← he.2.2.1, hlenv]
+      exact List.prefix_iff_eq_append.1 (hpre _ (goalPositions_mem_ann hg0))
+    · rw [← he.2.2.2, hlenv]
 
 /-- What the loop of `build_set_automaton_destinations` makes of one part `P`: the destination
 `e` at the gcp of its positions with its goals shortened by it, the obligation positions `op` and
@@ -358,7 +361,9 @@ def PartOut (P : alloc.vec.Vec MatchGoal) (e : DataPosition × GoalsOrInitial)
     absGoals gs.val = shortenState (toPos e.1) (absGoals P.val) ∧
     gs.val.length = P.val.length ∧ op.val.map toPos = oblPos P.val ∧
     ∀ g ∈ gs.val, ∃ g0 ∈ P.val, g.announcement.rule = g0.announcement.rule ∧
-      toPos e.1 ++ toPos g.announcement.position = toPos g0.announcement.position
+      toPos e.1 ++ toPos g.announcement.position = toPos g0.announcement.position ∧
+      g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+        g0.obligations.val.map (fun mo => (mo.pattern, (toPos mo.position).drop (toPos e.1).length))
 
 theorem intoIter_next_cons {T : Type} (it : alloc.vec.into_iter.IntoIter T) (x : T) (t : List T)
     (h : it.val = x :: t) :
@@ -597,9 +602,11 @@ theorem rules_loop_ok (rules : Slice Rule) (pos : DataPosition) (goals : alloc.v
       goals.val <+: goals1.val ∧
       (∀ r ∈ rules.val, ∃ g ∈ goals1.val, g.announcement.rule = r ∧
         toPos g.announcement.position = toPos pos ∧
-        g.obligations.val.map absObl = [(toPat r.lhs, toPos pos)]) ∧
+        g.obligations.val.map absObl = [⟨toPat r.lhs, toPos pos⟩]) ∧
       ∀ g ∈ goals1.val, g ∈ goals.val ∨
-        (g.announcement.rule ∈ rules.val ∧ toPos g.announcement.position = toPos pos) := by
+        (g.announcement.rule ∈ rules.val ∧ toPos g.announcement.position = toPos pos ∧
+          g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+            [(g.announcement.rule.lhs, toPos pos)]) := by
   apply exists_ok_of_spec
   unfold merc_sabre.set_automaton.automaton.State.add_fresh_match_goals_loop0_loop1
   apply loop.spec_decr_nat
@@ -611,9 +618,11 @@ theorem rules_loop_ok (rules : Slice Rule) (pos : DataPosition) (goals : alloc.v
       goals.val <+: p.1.val ∧
       (∀ r ∈ rules.val.take p.2.val, ∃ g ∈ p.1.val, g.announcement.rule = r ∧
         toPos g.announcement.position = toPos pos ∧
-        g.obligations.val.map absObl = [(toPat r.lhs, toPos pos)]) ∧
+        g.obligations.val.map absObl = [⟨toPat r.lhs, toPos pos⟩]) ∧
       ∀ g ∈ p.1.val, g ∈ goals.val ∨
-        (g.announcement.rule ∈ rules.val ∧ toPos g.announcement.position = toPos pos))
+        (g.announcement.rule ∈ rules.val ∧ toPos g.announcement.position = toPos pos ∧
+          g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+            [(g.announcement.rule.lhs, toPos pos)]))
   · rintro ⟨acc, r⟩ ⟨hle, habs, hlacc, hpre, hrul, hfr⟩
     dsimp only at hle habs hlacc hpre hrul hfr
     unfold merc_sabre.set_automaton.automaton.State.add_fresh_match_goals_loop0_loop1.body
@@ -639,7 +648,7 @@ theorem rules_loop_ok (rules : Slice Rule) (pos : DataPosition) (goals : alloc.v
       refine ⟨⟨by omega, ?_, ?_, ?_, ?_, ?_⟩, by omega⟩
       · rw [hacc'v, hr1v, patterns_take_succ _ _ h]
         have hng : absGoal (⟨ob, ⟨ru, dp, 0#usize⟩⟩ : MatchGoal) =
-            ({(toPat rr.lhs, toPos pos)}, (toPat rr.lhs, toPos pos)) := by
+            ⟨{⟨toPat rr.lhs, toPos pos⟩}, ⟨toPat rr.lhs, toPos pos⟩⟩ := by
           have hob' : ob.val = [{ pattern := de, position := dp }] := by
             simpa [alloc.vec.Vec.new] using hobv
           simp only [absGoal, hob', absAnn, List.map_cons, List.map_nil, absObl_eq,
@@ -669,7 +678,10 @@ theorem rules_loop_ok (rules : Slice Rule) (pos : DataPosition) (goals : alloc.v
         rcases List.mem_append.1 hg with hg | hg
         · exact hfr g hg
         · rw [List.mem_singleton.1 hg]
-          exact Or.inr ⟨show ru ∈ rules.val by rw [hru', hrr]; exact List.getElem_mem h, hdpt⟩
+          have hde' : de = rr.lhs :=
+            Result.ok_injective (hde.symm.trans (merc_data.data_expression.inner.DataExpression.clone_spec rr.lhs))
+          exact Or.inr ⟨show ru ∈ rules.val by rw [hru', hrr]; exact List.getElem_mem h, hdpt, by
+            simp [hob'', hde', hru', hdpt]⟩
     · have h' : ¬ r < Slice.len rules := fun h'' => h ((slice_len_lt _ _).1 h'')
       simp only [h', ite_false, WP.spec_ok]
       have hr : r.val = rules.val.length := by omega
@@ -709,11 +721,13 @@ def FInv (rules : List Rule) (opp : List (alloc.vec.Vec DataPosition)) (gl : Lis
     ∃ e gs, dests[k]? = some e ∧ e.2 = .Goals gs ∧ ∀ r ∈ rules, ∃ g ∈ gs.val,
       g.announcement.rule = r ∧
       toPos g.announcement.position = (l ++ [j]).drop ((gl[k]?.map (·.val)).getD 0) ∧
-      g.obligations.val.map absObl = [(toPat r.lhs, toPos g.announcement.position)]) ∧
+      g.obligations.val.map absObl = [⟨toPat r.lhs, toPos g.announcement.position⟩]) ∧
   ∀ k < dests0.length, ∀ e0 e gs0 gs, dests0[k]? = some e0 → dests[k]? = some e →
     e0.2 = .Goals gs0 → e.2 = .Goals gs → ∀ g ∈ gs.val, g ∈ gs0.val ∨
       (g.announcement.rule ∈ rules ∧ ∃ j, 1 ≤ j ∧ j < i ∧ l ++ [j] ∈ oppPos opp k ∧
-        toPos g.announcement.position = (l ++ [j]).drop ((gl[k]?.map (·.val)).getD 0))
+        toPos g.announcement.position = (l ++ [j]).drop ((gl[k]?.map (·.val)).getD 0) ∧
+        g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+          [(g.announcement.rule.lhs, toPos g.announcement.position)])
 
 theorem addedF_succ_of_not {Ls : Finset (Pat F)} {opp : List (alloc.vec.Vec DataPosition)}
     {gl : List Std.Usize} {l : Position} {i k : ℕ} (h : l ++ [i] ∉ oppPos opp k) :
@@ -949,14 +963,15 @@ theorem add_fresh_ok (label : DataPosition) (arity : Std.Usize) (rules : Slice R
             rw [hset, List.getElem?_set_self hkds] at hek
             obtain rfl := Option.some.inj hek
             cases hgsk
-            rcases hfr1 g hg with h | ⟨h1, h2⟩
+            rcases hfr1 g hg with h | ⟨h1, h2, h3⟩
             · rcases htr key.val hk e0k e gs0k gs he0k he hgs0k hgs g h with
                 h' | ⟨h1', j, hj1, hj, h2', h3'⟩
               · exact Or.inl h'
               · exact Or.inr ⟨h1', j, hj1, by rw [hi2v]; omega, h2', h3'⟩
-            · refine Or.inr ⟨h1, i.val, hi1, by rw [hi2v]; omega, hq, ?_⟩
-              rw [h2, htp2]
-              simp [List.getElem?_eq_getElem hkgl]
+            · refine Or.inr ⟨h1, i.val, hi1, by rw [hi2v]; omega, hq, ?_, ?_⟩
+              · rw [h2, htp2]
+                simp [List.getElem?_eq_getElem hkgl]
+              · rw [h3, h2]
           · have he' : ds.val[k]? = some ek := by
               rw [hset, List.getElem?_set_ne (Ne.symm hkk)] at hek; exact hek
             rcases htr k hk e0k ek gs0k gsk he0k he' hgs0k hgsk g hg with

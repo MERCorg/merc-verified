@@ -328,7 +328,7 @@ whose left-hand side is a pattern `ℓ` with `ℓ@q ∈ η(s, hd(t|p.L(s)))`. -/
 def ruleMatches (R : ι → Rule F V) (t : Pat F) (c : State F × Position) : Finset (ι × Position) :=
   match headAt t (c.2 ++ L c.1) with
   | some f => (eta ar c.1 (L c.1) f).biUnion fun a =>
-      (Finset.univ.filter fun i => (R i).lhs.toPat = a.1).image fun i => (i, c.2 ++ a.2)
+      (Finset.univ.filter fun i => (R i).lhs.toPat = a.pat).image fun i => (i, c.2 ++ a.pos)
   | none => ∅
 
 end MercLib.Sabre

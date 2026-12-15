@@ -9,6 +9,7 @@ public import Mathlib.Order.Prod.Lex.Basic
 import all MercLib.Theory.LTS.Proofs.BranchingBisimilarity_Transitivity_Proofs
 import all MercLib.Theory.Signatures.Proofs.Signature_Proofs
 import all MercLib.Algorithms.Sigref.Proofs.Defs_Proofs
+import all MercLib.Util.Proofs.While_Proofs
 
 @[expose] public section
 
@@ -161,6 +162,32 @@ private theorem strongStep_measure_lt [Finite State] (lts : LTS State Label) {c 
 private theorem strongStep_wf [Finite State] (lts : LTS State Label) :
     WellFounded (fun c' c : Config State => StrongStep lts c c') :=
   Subrelation.wf (fun h => strongStep_measure_lt lts h) (InvImage.wf measure wellFounded_lt)
+
+/-- **The loop is a run of the step relation**: on a finite state space `strongSigref` returns the
+partition of a configuration without dirty states that is reached by `StrongStep`s. -/
+private theorem strongSigref_run [Finite State] (lts : LTS State Label) :
+    ∃ c, Relation.ReflTransGen (StrongStep lts) (initConfig State) c ∧ (∀ s, s ∉ c.X) ∧
+      strongSigref lts = c.π := by
+  let Inv : Setoid State × Set State → Prop := fun s =>
+    Relation.ReflTransGen (StrongStep lts) (initConfig State) ⟨s.1, s.2⟩
+  unfold strongSigref
+  simp only [Id.run]
+  refine Util.whileInduction _ (InvImage.wf (fun s : Setoid State × Set State =>
+    (⟨s.1, s.2⟩ : Config State)) (strongStep_wf lts)) Inv
+    (fun r => ∃ c, Relation.ReflTransGen (StrongStep lts) (initConfig State) c ∧ (∀ s, s ∉ c.X) ∧
+      r.1 = c.π) ?_ (topSetoid State, Set.univ) Relation.ReflTransGen.refl
+  rintro ⟨π, X⟩ hs
+  by_cases h : X.Nonempty
+  · have hB : (cls π h.some).Nonempty := ⟨h.some, π.refl _⟩
+    have hstep : StrongStep lts ⟨π, X⟩ ⟨stepSetoid lts π X h.some,
+        (X \ cls π h.some) ∪
+          predS lts (cls π h.some \ cls (stepSetoid lts π X h.some) hB.some)⟩ :=
+      ⟨h.some, hB.some, ⟨h.some, π.refl _, h.some_mem⟩, hB.some_mem, rfl, rfl⟩
+    simp only [h, ↓reduceDIte]
+    exact ⟨hs.tail hstep, hstep⟩
+  · simp only [h, ↓reduceDIte]
+    exact ⟨⟨π, X⟩, hs, fun s hx => h ⟨s, hx⟩, rfl⟩
+
 /-- Headline: correctness of the abstract strong signature refinement. -/
 theorem strongSigrefCorrect (lts : LTS State Label) : StrongSigrefCorrect lts :=
   ⟨strongInv_init lts, fun _ _ h s => strongInv_step lts h s,
@@ -170,6 +197,19 @@ theorem strongSigrefCorrect (lts : LTS State Label) : StrongSigrefCorrect lts :=
 theorem strongSigrefTerminates [Finite State] (lts : LTS State Label) :
     StrongSigrefTerminates lts :=
   strongStep_wf lts
+
+/-- Headline: correctness of the `while` loop of strong signature refinement. -/
+theorem strongSigrefRunCorrect [Finite State] (lts : LTS State Label) :
+    StrongSigrefRunCorrect lts := by
+  obtain ⟨c, hc, hX, e⟩ := strongSigref_run lts
+  have inv : StrongInv lts c := by
+    clear hX e
+    induction hc with
+    | refl => exact strongInv_init lts
+    | tail _ hstep ih => exact strongInv_step lts ih hstep
+  intro s t
+  rw [e]
+  exact strongInv_final lts inv hX s t
 
 
 end MercLib.Sigref

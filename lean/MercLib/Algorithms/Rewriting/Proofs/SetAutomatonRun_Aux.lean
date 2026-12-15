@@ -26,8 +26,9 @@ section Construct
 variable [Fintype F]
 
 private theorem mem_edges {s s₀ s' : State F} {f : F} {p' : Position} :
-    (s₀, f, s', p') ∈ edges ar Ls L s ↔ s₀ = s ∧ (s', p') ∈ delta ar Ls s (L s) f := by
-  simp only [edges, Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image, Prod.mk.injEq]
+    ⟨s₀, f, s', p'⟩ ∈ edges ar Ls L s ↔ s₀ = s ∧ (s', p') ∈ delta ar Ls s (L s) f := by
+  simp only [edges, Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image,
+    Transition.mk.injEq]
   constructor
   · rintro ⟨g, ⟨a, b⟩, h, rfl, rfl, rfl, rfl⟩
     exact ⟨rfl, h⟩
@@ -35,8 +36,9 @@ private theorem mem_edges {s s₀ s' : State F} {f : F} {p' : Position} :
     exact ⟨f, _, h, rfl, rfl, rfl, rfl⟩
 
 private theorem mem_outputs {s s₀ : State F} {f : F} {a : At F} :
-    (s₀, f, a) ∈ outputs ar L s ↔ s₀ = s ∧ a ∈ eta ar s (L s) f := by
-  simp only [outputs, Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image, Prod.mk.injEq]
+    ⟨s₀, f, a⟩ ∈ outputs ar L s ↔ s₀ = s ∧ a ∈ eta ar s (L s) f := by
+  simp only [outputs, Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image,
+    Output.mk.injEq]
   constructor
   · rintro ⟨g, b, h, rfl, rfl, rfl⟩
     exact ⟨rfl, h⟩
@@ -45,13 +47,13 @@ private theorem mem_outputs {s s₀ : State F} {f : F} {a : At F} :
 
 /-- The invariant of `construct`. -/
 private structure CInv (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → Position)
-    (S Q : Finset (State F)) (δ : Finset (State F × F × State F × Position))
-    (η : Finset (State F × F × At F)) : Prop where
+    (S Q : Finset (State F)) (δ : Finset (Transition F))
+    (η : Finset (Output F)) : Prop where
   reach : ∀ s ∈ S, Reachable ar Ls L s
   qs : Q ⊆ S
   init : initial Ls ∈ S
-  hdelta : ∀ s f s' p', (s, f, s', p') ∈ δ ↔ (s ∈ S ∧ s ∉ Q) ∧ (s', p') ∈ delta ar Ls s (L s) f
-  heta : ∀ s f a, (s, f, a) ∈ η ↔ (s ∈ S ∧ s ∉ Q) ∧ a ∈ eta ar s (L s) f
+  hdelta : ∀ s f s' p', ⟨s, f, s', p'⟩ ∈ δ ↔ (s ∈ S ∧ s ∉ Q) ∧ (s', p') ∈ delta ar Ls s (L s) f
+  heta : ∀ s f a, ⟨s, f, a⟩ ∈ η ↔ (s ∈ S ∧ s ∉ Q) ∧ a ∈ eta ar s (L s) f
   closed : ∀ s ∈ S, s ∉ Q → ∀ f n, n ∈ delta ar Ls s (L s) f → n.1 ∈ S
 
 omit [Fintype F] in
@@ -68,7 +70,7 @@ private theorem cinv_init : CInv ar Ls L {initial Ls} {initial Ls} ∅ ∅ := by
 /-- The target states of the states in `Q`. -/
 private abbrev targets (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → Position)
     (Q : Finset (State F)) : Finset (State F) :=
-  (Q.biUnion (edges ar Ls L)).image fun e => e.2.2.1
+  (Q.biUnion (edges ar Ls L)).image Transition.target
 
 private theorem mem_targets {Q : Finset (State F)} {s' : State F} :
     s' ∈ targets ar Ls L Q ↔ ∃ s ∈ Q, ∃ f p', (s', p') ∈ delta ar Ls s (L s) f := by
@@ -78,10 +80,10 @@ private theorem mem_targets {Q : Finset (State F)} {s' : State F} :
     obtain ⟨rfl, hd⟩ := mem_edges.1 he
     exact ⟨_, hs, f, p', hd⟩
   · rintro ⟨s, hs, f, p', hd⟩
-    exact ⟨(s, f, s', p'), ⟨s, hs, mem_edges.2 ⟨rfl, hd⟩⟩, rfl⟩
+    exact ⟨⟨s, f, s', p'⟩, ⟨s, hs, mem_edges.2 ⟨rfl, hd⟩⟩, rfl⟩
 
-private theorem cinv_step {S Q : Finset (State F)} {δ : Finset (State F × F × State F × Position)}
-    {η : Finset (State F × F × At F)} (I : CInv ar Ls L S Q δ η) :
+private theorem cinv_step {S Q : Finset (State F)} {δ : Finset (Transition F)}
+    {η : Finset (Output F)} (I : CInv ar Ls L S Q δ η) :
     CInv ar Ls L (S ∪ targets ar Ls L Q) (targets ar Ls L Q \ S)
       (δ ∪ Q.biUnion (edges ar Ls L)) (η ∪ Q.biUnion (outputs ar L)) := by
   have hold : ∀ {s}, s ∈ S ∪ targets ar Ls L Q → s ∉ targets ar Ls L Q \ S → s ∈ S := by
@@ -128,8 +130,8 @@ private theorem cinv_step {S Q : Finset (State F)} {δ : Finset (State F × F ×
     · exact Finset.mem_union_right _ (mem_targets.2 ⟨s, hq, f, n.2, hn⟩)
     · exact Finset.mem_union_left _ (I.closed s hs hq f n hn)
 
-private theorem cinv_measure {R S Q : Finset (State F)} {δ : Finset (State F × F × State F × Position)}
-    {η : Finset (State F × F × At F)} (I : CInv ar Ls L S Q δ η)
+private theorem cinv_measure {R S Q : Finset (State F)} {δ : Finset (Transition F)}
+    {η : Finset (Output F)} (I : CInv ar Ls L S Q δ η)
     (hR : ∀ s, s ∈ R ↔ Reachable ar Ls L s) (hQ : Q ≠ ∅) :
     (R \ (S ∪ targets ar Ls L Q)).card + (targets ar Ls L Q \ S).card < (R \ S).card + Q.card := by
   have hsub : targets ar Ls L Q \ S ⊆ R \ S := by
@@ -148,8 +150,8 @@ private theorem cinv_measure {R S Q : Finset (State F)} {δ : Finset (State F ×
   omega
 
 omit [Fintype F] in
-private theorem cinv_final {S : Finset (State F)} {δ : Finset (State F × F × State F × Position)}
-    {η : Finset (State F × F × At F)} (I : CInv ar Ls L S ∅ δ η) (s : State F) :
+private theorem cinv_final {S : Finset (State F)} {δ : Finset (Transition F)}
+    {η : Finset (Output F)} (I : CInv ar Ls L S ∅ δ η) (s : State F) :
     s ∈ S ↔ Reachable ar Ls L s := by
   refine ⟨I.reach s, fun h => ?_⟩
   induction h with
@@ -168,9 +170,9 @@ variable {t : Pat F}
 private structure Tab [Fintype F] (ar : F → ℕ) (Ls : Finset (Pat F)) (L : State F → Position)
     (M : Automaton F) : Prop where
   init : M.init = initial Ls
-  hdelta : ∀ s f s' p', (s, f, s', p') ∈ M.delta ↔
+  hdelta : ∀ s f s' p', ⟨s, f, s', p'⟩ ∈ M.delta ↔
     Reachable ar Ls L s ∧ (s', p') ∈ delta ar Ls s (L s) f
-  heta : ∀ s f a, (s, f, a) ∈ M.eta ↔ Reachable ar Ls L s ∧ a ∈ eta ar s (L s) f
+  heta : ∀ s f a, ⟨s, f, a⟩ ∈ M.eta ↔ Reachable ar Ls L s ∧ a ∈ eta ar s (L s) f
 
 private theorem node_reachable {n : Config F} (h : NodeBy depR ar Ls L t n) :
     Reachable ar Ls L n.1 := by
@@ -213,12 +215,12 @@ private theorem mem_successors (T : Tab ar Ls L M) {n c : Config F} (hn : NodeBy
     · rintro ⟨⟨s, g, s', p'⟩, ⟨he, rfl, rfl⟩, rfl⟩
       exact ⟨g, s', p', rfl, ((T.hdelta _ _ _ _).1 he).2, rfl⟩
     · rintro ⟨g, s', p', rfl, hd, rfl⟩
-      exact ⟨(n.1, f, s', p'), ⟨(T.hdelta _ _ _ _).2 ⟨hr, hd⟩, rfl, rfl⟩, rfl⟩
+      exact ⟨⟨n.1, f, s', p'⟩, ⟨(T.hdelta _ _ _ _).2 ⟨hr, hd⟩, rfl, rfl⟩, rfl⟩
 
 private theorem mem_announced (T : Tab ar Ls L M) {n : Config F} {a : At F}
     (hn : NodeBy depR ar Ls L t n) :
     a ∈ M.announced L t n ↔ ∃ f q, headAt t (n.2 ++ L n.1) = some f ∧
-      (a.1, q) ∈ eta ar n.1 (L n.1) f ∧ a.2 = n.2 ++ q := by
+      ⟨a.pat, q⟩ ∈ eta ar n.1 (L n.1) f ∧ a.pos = n.2 ++ q := by
   have hr := node_reachable hn
   unfold Automaton.announced
   cases hh : headAt t (n.2 ++ L n.1) with
@@ -227,9 +229,9 @@ private theorem mem_announced (T : Tab ar Ls L M) {n : Config F} {a : At F}
     simp only [Finset.mem_image, Finset.mem_filter, Option.some.injEq]
     constructor
     · rintro ⟨⟨s, g, b⟩, ⟨he, rfl, rfl⟩, rfl⟩
-      exact ⟨g, b.2, rfl, ((T.heta _ _ _).1 he).2, rfl⟩
+      exact ⟨g, b.pos, rfl, ((T.heta _ _ _).1 he).2, rfl⟩
     · rintro ⟨g, q, rfl, hd, ha⟩
-      exact ⟨(n.1, f, a.1, q), ⟨(T.heta _ _ _).2 ⟨hr, hd⟩, rfl, rfl⟩, Prod.ext rfl ha.symm⟩
+      exact ⟨⟨n.1, f, ⟨a.pat, q⟩⟩, ⟨(T.heta _ _ _).2 ⟨hr, hd⟩, rfl, rfl⟩, At.ext rfl ha.symm⟩
 
 /-- The position inspected in a configuration. -/
 private abbrev phi (L : State F → Position) (c : Config F) : Position := c.2 ++ L c.1
@@ -363,7 +365,7 @@ private theorem minv_measure (H : Hyp depR ar Ls L t) {S Wk B : Finset (Config F
 
 private theorem minv_final (T : Tab ar Ls L M) (H : Hyp depR ar Ls L t) {S : Finset (Config F)}
     {A : Finset (At F)} {log : Multiset Position} (I : MInv ar Ls L M t S ∅ A log) :
-    (A : Set (At F)) = {a | a.1 ∈ Ls ∧ a.2 ∈ t.dom ∧ a.1.Matches t a.2} ∧ log = t.dom.val := by
+    (A : Set (At F)) = {a | a.pat ∈ Ls ∧ a.pos ∈ t.dom ∧ a.pat.Matches t a.pos} ∧ log = t.dom.val := by
   have hall : ∀ n, NodeBy depR ar Ls L t n ↔ n ∈ S := by
     intro n
     refine ⟨fun hn => ?_, I.nodeS n⟩
@@ -438,7 +440,7 @@ private theorem findMatches_spec {M : Automaton F} {t : Pat F}
     {pick : Finset (Config F) → Finset (Config F)} (T : Tab ar Ls L M) (H : Hyp depR ar Ls L t)
     (hp : ∀ W, W.Nonempty → (pick W).Nonempty ∧ pick W ⊆ W) :
     (((findMatches M L pick t).1 : Finset (At F)) : Set (At F)) =
-        {a | a.1 ∈ Ls ∧ a.2 ∈ t.dom ∧ a.1.Matches t a.2} ∧
+        {a | a.pat ∈ Ls ∧ a.pos ∈ t.dom ∧ a.pat.Matches t a.pos} ∧
       (findMatches M L pick t).2 = t.dom.val := by
   generalize h : findMatches M L pick t = r
   apply Id.of_wp_run_eq h
@@ -466,10 +468,10 @@ private theorem constructCorrect_aux : ConstructCorrect ar Ls L := by
   clear_value M
   subst hM
   refine ⟨rfl, cinv_final I, fun s f s' p' => ?_, fun s f a => ?_⟩
-  · change (s, f, s', p') ∈ δ ↔ _
+  · change ⟨s, f, s', p'⟩ ∈ δ ↔ _
     rw [I.hdelta, cinv_final I]
     simp
-  · change (s, f, a) ∈ η ↔ _
+  · change ⟨s, f, a⟩ ∈ η ↔ _
     rw [I.heta, cinv_final I]
     simp
 

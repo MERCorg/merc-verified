@@ -427,7 +427,7 @@ structure merc_sabre.set_automaton.automaton.MatchObligation where
   position : merc_sabre.utilities.data_position.DataPosition
 
 /-- [merc_sabre::set_automaton::match_goal::MatchGoal]
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 18:0-18:20
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/match_goal.rs', lines 14:0-14:20
     Name pattern: [merc_sabre::set_automaton::match_goal::MatchGoal]
     Visibility: public -/
 @[rust_type "merc_sabre::set_automaton::match_goal::MatchGoal"]
@@ -478,7 +478,7 @@ structure merc_sabre.set_automaton.automaton.State where
   match_goals : alloc.vec.Vec merc_sabre.set_automaton.match_goal.MatchGoal
 
 /-- [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::{closure}]
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 916:57-916:62
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 919:57-919:62
     Name pattern: [merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure] -/
 @[reducible, rust_type
   "merc_sabre::set_automaton::automaton::{merc_sabre::set_automaton::automaton::State}::compute_derivative::closure"]

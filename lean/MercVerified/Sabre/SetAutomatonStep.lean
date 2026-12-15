@@ -21,9 +21,9 @@ formalised in `MercLib.Theory.Rewriting.SetAutomaton` and `SetAutomatonPartition
 
 The statements are about the code Aeneas translates: the `#[cfg(feature = "lean")]` variants of
 `derive_transition`, `compute_derivative`, `classify_match_goal`, `add_fresh_match_goals`,
-`MatchGoal::partition`, `partition_by_position`, `State::new` and `common_prefix_length`. That they
-compute what merc's default build runs is not proved; the `rust-conventions` skill requires them to
-be the same algorithm.
+`MatchGoal::partition`, `State::new` and `common_prefix_length` (while `partition_by_position` is
+shared with merc's default build). That the `lean` variants compute what merc's default build runs
+is not proved; the `rust-conventions` skill requires them to be the same algorithm.
 
 ## Differences from [Erkens2021]
 
@@ -43,23 +43,26 @@ paper's automaton (Sections 4.3-4.7) and why.
    keeps the rule of the goal it comes from.
 3. **Variables are `ω`.** merc's left-hand sides may be non-linear; the automaton sees their linear
    skeleton (`toPat`).
-9. **First-order terms only.** merc's data expressions also have machine numbers, binders, where
+4. **First-order terms only.** merc's data expressions also have machine numbers, binders, where
    clauses and higher-order applications; the paper's terms do not. merc's construction panics on
    them (`data_function_symbol`), and its rewriter does not build automata for rules with them in
    the left-hand side. The statements assume `Dom` of every left-hand side and obligation.
-4. **Proposition 2 is a hypothesis.** The paper proves that the obligation positions of a reachable
-   state are pairwise incomparable or equal; here `StepInv.comparable_label` assumes the part of it
-   one step needs. merc puts the fresh goals at `l.i` into the partition with an obligation
-   *comparable* to `l.i`, where `MercDepends` needs a *shared* position, so without it merc and the
-   theory differ. That merc's construction preserves it is not proved yet.
-5. **The initial state as a destination.** merc returns `InitialState` instead of the goals
+5. **Proposition 2 is a hypothesis.** The paper proves that the obligation positions of a reachable
+   state form an antichain (pairwise incomparable or equal). Here `StepInv.comparable_label`
+   assumes the one-step slice needed by `DeriveTransitionSpec` (merc puts the fresh goals at `l.i`
+   into the partition with an obligation *comparable* to `l.i`, where `MercDepends` needs a
+   *shared* position, so without it merc and the theory differ), while `ReachableInv` carries the
+   full antichain and `DeriveTransitionPreservesInvSpec` proves that `derive_transition` followed
+   by `State::new` preserves `ReachableInv`.
+6. **The initial state as a destination.** merc returns `InitialState` instead of the goals
    `ℓ@l.i → ℓ@l.i`; `absDest` reads it as `initial Ls`, which is `lift` of those goals.
-6. **At least one rule.** With no rules merc returns `InitialState` destinations where the theory
+7. **At least one rule.** With no rules merc returns `InitialState` destinations where the theory
    has none; the paper also assumes a non-empty pattern set.
-7. **Not specified:** the counter `symbols_seen` (below), the order and multiplicity of goals,
-   obligations and destinations, the right-hand sides and conditions of rules, and the APMA variant
-   (`apma = true`).
-8. **Machine integers.** `Bounded`, `Small` and `TransitionSmall` exclude overflow of `usize`; the
+8. **Not specified:** the counter `symbols_seen` (below), the order of destinations, the order and
+   multiplicity of goals and obligations, the right-hand sides and conditions of rules, and the
+   APMA variant (`apma = true`). Destinations have distinct positions (`Nodup` in
+   `DeriveTransitionSpec`).
+9. **Machine integers.** `Bounded`, `Small` and `TransitionSmall` exclude overflow of `usize`; the
    paper has unbounded naturals.
 
 `MatchAnnouncement::symbols_seen` is not specified: it is part of merc's algorithm (Sabre uses it to
@@ -195,16 +198,16 @@ end
 
 /-- A match obligation as a pattern at a position. -/
 def absObl (mo : MatchObligation) : At DataFunctionSymbol :=
-  (toPat mo.pattern, toPos mo.position)
+  ⟨toPat mo.pattern, toPos mo.position⟩
 
 /-- A match announcement as the left-hand side of its rule at a position. -/
 def absAnn (a : MatchAnnouncement) : At DataFunctionSymbol :=
-  (toPat a.rule.lhs, toPos a.position)
+  ⟨toPat a.rule.lhs, toPos a.position⟩
 
 /-- A match goal of merc as a goal of the theory. It forgets `symbols_seen`, the right-hand side
 and the conditions of the rule, and the order and multiplicity of the obligations. -/
 def absGoal (g : MatchGoal) : Goal DataFunctionSymbol :=
-  ((g.obligations.val.map (absObl)).toFinset, absAnn g.announcement)
+  ⟨(g.obligations.val.map (absObl)).toFinset, absAnn g.announcement⟩
 
 /-- A list of match goals as a state of the theory. -/
 def absGoals (gs : List MatchGoal) : MercLib.SetAutomaton.State DataFunctionSymbol :=
@@ -234,7 +237,13 @@ function `ar` and the patterns `Ls`:
    `MercDepends` needs a *shared* position; this hypothesis makes the two agree. Without it the
    transition can differ from the theory (a goal with an obligation strictly above the label
    takes in the fresh goals below the label);
-and every position is `Bounded`. -/
+and every position is `Bounded`.
+
+Note that `StepInv` is a uniform state invariant shared by the one-step specifications: `label`,
+the `rule.lhs` conjunct of `wf`, and the rule well-formedness hypothesis of `DeriveTransitionSpec`
+are not inspected by a single step's equality proof (which only reads obligation patterns), but are
+required for multi-step invariant preservation (`DeriveTransitionPreservesInvSpec`) and for
+connecting to `MercLib`'s admissible-labelling theorems. -/
 structure StepInv (ar : DataFunctionSymbol → ℕ) (s : SAState) : Prop where
   below : ∀ g ∈ s.match_goals.val, ∀ mo ∈ g.obligations.val,
     Position.Below (toPos mo.position) (toPos g.announcement.position)
@@ -248,6 +257,17 @@ structure StepInv (ar : DataFunctionSymbol → ℕ) (s : SAState) : Prop where
   comparable_label : ∀ g ∈ s.match_goals.val, ∀ mo ∈ g.obligations.val,
     Position.Comparable (toPos mo.position) (toPos s.label) → toPos mo.position = toPos s.label
   bounded : Bounded s.label ∧ ∀ g ∈ s.match_goals.val, GoalBounded g
+
+/-- The inductive invariant of reachable set-automaton states: `StepInv` strengthened with the full
+Proposition 2 antichain property (any two comparable obligation positions across the whole state
+are equal). `StepInv.comparable_label` alone is not inductive because `State::new` selects a new
+label for the next state; `antichain` together with `StepInv.label` implies `comparable_label` and
+is preserved by `derive_transition` followed by `State::new`. -/
+structure ReachableInv (ar : DataFunctionSymbol → ℕ) (s : SAState) : Prop extends StepInv ar s where
+  antichain : ∀ g₁ ∈ s.match_goals.val, ∀ mo₁ ∈ g₁.obligations.val,
+    ∀ g₂ ∈ s.match_goals.val, ∀ mo₂ ∈ g₂.obligations.val,
+    Position.Comparable (toPos mo₁.position) (toPos mo₂.position) →
+      toPos mo₁.position = toPos mo₂.position
 
 /-- The machine-integer bounds that one step needs, for a symbol of arity `arity`: the counter
 `symbols_seen` of every goal can be incremented, the obligations of a goal after reducing one of
@@ -278,14 +298,15 @@ def ComputeDerivativeSpec (ar : DataFunctionSymbol → ℕ) : Prop :=
     ∃ d, merc_sabre.set_automaton.automaton.State.compute_derivative s symbol arity = ok d ∧
       absGoals (d.unchanged.val ++ d.reduced.val) =
         deriv ar ∅ (absGoals s.match_goals.val) (toPos s.label) (symbol) ∧
-      (absGoals d.completed.val).image Prod.snd =
+      (absGoals d.completed.val).image Goal.announcement =
         eta ar (absGoals s.match_goals.val) (toPos s.label) (symbol)
 
 /-- **One transition.** For the set automaton (`apma = false`), `derive_transition` returns the
 output `eta` and the destinations `deltaBy (MercDepends ar Ls)` of the state `s` for `symbol`,
-where `Ls` are the left-hand sides of the rules. There must be at least one rule: with none, merc
-still returns the destination `InitialState` at every argument position `l.i` that no partition
-covers, while `deltaBy` has no fresh goals and so no destination there. -/
+with distinct destination positions (`Nodup`), where `Ls` are the left-hand sides of the rules.
+There must be at least one rule: with none, merc still returns the destination `InitialState` at
+every argument position `l.i` that no partition covers, while `deltaBy` has no fresh goals and so
+no destination there. -/
 def DeriveTransitionSpec (ar : DataFunctionSymbol → ℕ) : Prop :=
   ∀ (s : SAState) (symbol : DataFunctionSymbol) (arity : Std.Usize) (rules : Slice Rule),
     StepInv ar s → Small s arity → TransitionSmall s arity rules →
@@ -298,7 +319,8 @@ def DeriveTransitionSpec (ar : DataFunctionSymbol → ℕ) : Prop :=
         eta ar (absGoals s.match_goals.val) (toPos s.label) (symbol) ∧
       (destinations.val.map (absDest (patterns rules.val))).toFinset =
         deltaBy (MercDepends ar (patterns rules.val)) ar (patterns rules.val)
-          (absGoals s.match_goals.val) (toPos s.label) (symbol)
+          (absGoals s.match_goals.val) (toPos s.label) (symbol) ∧
+      (destinations.val.map (toPos ·.1)).Nodup
 
 /-- **The announced rules.** `DeriveTransitionSpec` sees a rule only through `toPat` of its
 left-hand side, so it cannot tell rules with the same left-hand side apart (difference 2). Under
@@ -323,7 +345,7 @@ def DeriveTransitionRulesSpec (ar : DataFunctionSymbol → ℕ) : Prop :=
         ok (outputs, destinations) ∧
       (outputs.val.map fun a => (a.rule, toPos a.position)).toFinset =
         ((s.match_goals.val.filter fun g =>
-            decide ((absGoal g).1 = {(shallow ar symbol, toPos s.label)})).map
+            decide ((absGoal g).obligations = {⟨shallow ar symbol, toPos s.label⟩})).map
           fun g => (g.announcement.rule, toPos g.announcement.position)).toFinset ∧
       (∀ d ∈ destinations.val, ∀ gs, d.2 = .Goals gs → ∀ g ∈ gs.val,
         (g.announcement.rule ∈ rules.val ∧ ∃ i, 1 ≤ i ∧ i ≤ arity.val ∧
@@ -336,7 +358,21 @@ def DeriveTransitionRulesSpec (ar : DataFunctionSymbol → ℕ) : Prop :=
         ∃ d ∈ destinations.val, ∃ gs, d.2 = .Goals gs ∧ ∀ r ∈ rules.val, ∃ g ∈ gs.val,
           g.announcement.rule = r ∧
           toPos d.1 ++ toPos g.announcement.position = toPos s.label ++ [i] ∧
-          g.obligations.val.map absObl = [(toPat r.lhs, toPos g.announcement.position)]
+          g.obligations.val.map absObl = [⟨toPat r.lhs, toPos g.announcement.position⟩]
+
+/-- **Invariant preservation.** Under `ReachableInv ar s`, every `Goals gs` destination returned
+by `derive_transition` (when wrapped in `State::new gs`) succeeds and again satisfies
+`ReachableInv ar`. -/
+def DeriveTransitionPreservesInvSpec (ar : DataFunctionSymbol → ℕ) : Prop :=
+  ∀ (s : SAState) (symbol : DataFunctionSymbol) (arity : Std.Usize) (rules : Slice Rule),
+    ReachableInv ar s → Small s arity → TransitionSmall s arity rules →
+    arity.val = ar symbol → rules.val ≠ [] →
+    (∀ r ∈ rules.val, Dom r.lhs ∧ toPat r.lhs ≠ .omega ∧ (toPat r.lhs).WF ar) →
+    ∃ outputs destinations,
+      merc_sabre.set_automaton.automaton.State.derive_transition s symbol arity rules false =
+        ok (outputs, destinations) ∧
+      ∀ d ∈ destinations.val, ∀ gs, d.2 = .Goals gs →
+        ∃ s', merc_sabre.set_automaton.automaton.State.new gs = ok s' ∧ ReachableInv ar s'
 
 end MercVerified.Sabre
 

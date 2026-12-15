@@ -24,8 +24,15 @@ Matching*][Bouwman2023], on top of `MercLib.Theory.Rewriting.ConfigTree`.
 Both procedures take a strategy `select` that picks the next action among the available ones, and
 both are stated for every strategy that always picks an available action. A procedure is described
 twice: as a transition relation (`Step1`, `Step2`), for the invariants of Lemmas 2 and 3, and as a
-loop in `do` notation with a bound on the number of iterations (`normalize`,
-`normalizeNonLinear`), for Corollaries 1 and 2 and for termination.
+loop in `do` notation (`normalize`, `normalizeNonLinear`), for Corollaries 1 and 2 and for
+termination. The loops are transcribed line by line; the line numbers of the paper are in the
+comments.
+
+**Modelling choice.** The `while` loops of the paper are `for` loops with a bound `fuel` on the
+number of iterations, and return `none` when they run out of it. Rewriting need not terminate, and
+Corollaries 1 and 2 also cover the runs that do terminate on a term with an infinite rewrite
+sequence. The value of a diverging `while` loop is arbitrary in Lean, so with such a loop these
+partial correctness claims could not be proved.
 
 ## Main definitions
 
@@ -97,21 +104,21 @@ def Inv1 (t₀ : Pat F) (σ : Conf1 F ι) : Prop :=
 out of iterations. `select` chooses the action from `buds(ct) ∪ reds`. -/
 def normalize (select : CT F → Finset (ι × Position) → Action F ι) (fuel : ℕ) (t₀ : Pat F) :
     Option (Pat F) := Id.run do
-  let mut t := t₀
-  let mut reds : Finset (ι × Position) := ∅
-  let mut ct : CT F := .bud (initial (lhss R)) []
+  let mut t := t₀                                                           --  2
+  let mut reds : Finset (ι × Position) := ∅                                 --  3
+  let mut ct : CT F := .bud (initial (lhss R)) []                           --  4
   for _ in List.range fuel do
-    if ct.buds = ∅ ∧ reds = ∅ then
+    if ct.buds = ∅ ∧ reds = ∅ then                                          --  5
       return some t
-    match select ct reds with
-    | .grow c =>
-      reds := reds ∪ ruleMatches ar L R t c
-      ct := ct.grow P ar (lhss R) L t c
-    | .rewrite r =>
-      reds := reds \ (ct.subNodes L r.2).biUnion (ruleMatches ar L R t)
-      ct := ct.prune L r.2
-      t := contract R t r.1 r.2
-    | .check _ => pure ()
+    match select ct reds with                                               --  6
+    | .grow c =>                                                            --  7
+      ct := ct.grow P ar (lhss R) L t c                                     --  8
+      reds := reds ∪ ruleMatches ar L R t c                                 --  9
+    | .rewrite r =>                                                         -- 10
+      reds := reds \ (ct.subNodes L r.2).biUnion (ruleMatches ar L R t)     -- 11
+      ct := ct.prune L r.2                                                  -- 12
+      t := contract R t r.1 r.2                                             -- 13
+    | .check _ => pure ()  -- never selected: there are no ambiguous pre-matches
   return none
 
 /-- A strategy for Algorithm 1 selects from `buds(ct) ∪ reds` whenever that set is non-empty. -/
@@ -222,23 +229,39 @@ def Inv2 (t₀ : Pat F) (σ : Conf2 F ι) : Prop :=
 def normalizeNonLinear
     (select : CT F → Finset (ι × Position) → Finset (ι × Position) → Action F ι) (fuel : ℕ)
     (t₀ : Pat F) : Option (Pat F) := Id.run do
-  let mut σ : Conf2 F ι := init2 R t₀
+  let mut t := t₀                                                           --  2
+  let mut redsL : Finset (ι × Position) := ∅                                --  3
+  let mut am : Finset (ι × Position) := ∅                                   --  4
+  let mut dis : Finset (ι × Position) := ∅
+  let mut en : Finset (ι × Position) := ∅
+  let mut ct : CT F := .bud (initial (lhss R)) []                           --  5
   for _ in List.range fuel do
-    if σ.ct.buds = ∅ ∧ σ.redsL = ∅ ∧ σ.en = ∅ ∧ σ.am = ∅ then
-      return some σ.term
-    match select σ.ct σ.am (σ.redsL ∪ σ.en) with
-    | .grow c =>
-      σ := { σ with
-        redsL := σ.redsL ∪ matchesL ar L R σ.term c
-        am := σ.am ∪ matchesNL ar L R σ.term c
-        ct := σ.ct.grow P ar (lhss R) L σ.term c }
-    | .check r =>
-      if sideCheck R σ.term r then
-        σ := { σ with am := σ.am.erase r, en := insert r σ.en }
-      else
-        σ := { σ with am := σ.am.erase r, dis := insert r σ.dis }
-    | .rewrite r =>
-      σ := rewrite2 ar L R σ r
+    if ct.buds = ∅ ∧ redsL = ∅ ∧ en = ∅ ∧ am = ∅ then                       --  6
+      return some t
+    match select ct am (redsL ∪ en) with                                    --  7
+    | .grow c =>                                                            --  8
+      ct := ct.grow P ar (lhss R) L t c                                     --  9
+      redsL := redsL ∪ matchesL ar L R t c                                  -- 10
+      am := am ∪ matchesNL ar L R t c                                       -- 11
+    | .check r =>                                                           -- 12
+      am := am.erase r                                                      -- 13
+      if sideCheck R t r then                                               -- 14
+        en := insert r en                                                   -- 15
+      else                                                                  -- 16
+        dis := insert r dis                                                 -- 17
+    | .rewrite r =>                                                         -- 18
+      let sub := ct.subNodes L r.2
+      redsL := redsL \ sub.biUnion (matchesL ar L R t)                      -- 19
+      -- `Update(am, dis, en, ct, t, p)`                                    -- 20
+      let gone := sub.biUnion (matchesNL ar L R t)
+      en := en \ gone                                                       -- 25
+      dis := dis \ gone                                                     -- 26
+      let rem := remAt R (en ∪ dis) r.2                                     -- 27-28
+      en := en \ rem                                                        -- 29
+      dis := dis \ rem                                                      -- 30
+      am := (am \ gone) ∪ rem                                               -- 31
+      ct := ct.prune L r.2                                                  -- 21
+      t := contract R t r.1 r.2                                             -- 22
   return none
 
 /-- A strategy for Algorithm 2 selects from `buds(ct) ∪ am ∪ (redsL ∪ en)` whenever that set is

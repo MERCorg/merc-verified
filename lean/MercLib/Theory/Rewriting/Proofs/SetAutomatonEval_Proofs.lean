@@ -46,7 +46,7 @@ private theorem node_inv (H : Hyp R ar Ls L t) : ∀ n, NodeBy R ar Ls L t n →
 
 /-- The positions that remain to be inspected below a node (Definition 3). -/
 private def W (t : Pat F) (n : State F × Position) : Set Position :=
-  {x | x ∈ t.dom ∧ ∃ g ∈ n.1, ∃ a ∈ g.1, ∃ y, x = n.2 ++ a.2 ++ y}
+  {x | x ∈ t.dom ∧ ∃ g ∈ n.1, ∃ a ∈ g.obligations, ∃ y, x = n.2 ++ a.pos ++ y}
 
 /-- A child in the evaluation tree. -/
 private def Child (R : Position → F → Goal F → Goal F → Prop) [∀ l f, DecidableRel (R l f)]
@@ -65,7 +65,7 @@ private structure At' (R : Position → F → Goal F → Goal F → Prop) (ar : 
     (n : State F × Position) (f : F) : Prop where
   I : Inv Ls n.1
   N : NInv t n.1 n.2
-  lab : ∃ g ∈ n.1, ∃ a ∈ g.1, a.2 = L n.1
+  lab : ∃ g ∈ n.1, ∃ a ∈ g.obligations, a.pos = L n.1
   hf : headAt t (n.2 ++ L n.1) = some f
   GX : GInv Ls (deriv ar Ls n.1 (L n.1) f)
   hQ : QOk (R (L n.1) f)
@@ -103,7 +103,7 @@ private theorem child_of_goal {n : State F × Position} {f : F} (A : At' R ar Ls
   ⟨f, _, _, A.hf, mem_delta.2 ⟨G, hG, rfl, rfl⟩, rfl⟩
 
 private theorem lift_obl {K : State F} {g' : Goal F} {a' : At F} (hg : g' ∈ lift K)
-    (ha : a' ∈ g'.1) : ∃ h ∈ K, ∃ a ∈ h.1, a' = (a.1, shorten (gcpOf K) a.2) := by
+    (ha : a' ∈ g'.obligations) : ∃ h ∈ K, ∃ a ∈ h.obligations, a' = ⟨a.pat, shorten (gcpOf K) a.pos⟩ := by
   obtain ⟨h, hh, rfl⟩ := mem_lift.1 hg
   obtain ⟨a, ha', rfl⟩ := Finset.mem_image.1 ha
   exact ⟨h, hh, a, ha', rfl⟩
@@ -120,8 +120,8 @@ private theorem phi_mem_W {n : State F × Position} {f : F} (A : At' R ar Ls L t
 /-- Positions of a class, relative to a child. -/
 private theorem class_pos {Q : Goal F → Goal F → Prop} [DecidableRel Q] (hQ : QOk Q) {X : State F}
     (GX : GInv Ls X) {g h : Goal F} (hg : g ∈ X)
-    (hh : h ∈ classOfBy Q X g) {a : At F} (ha : a ∈ h.1) (p y : Position) :
-    (p ++ gcpOf (classOfBy Q X g)) ++ shorten (gcpOf (classOfBy Q X g)) a.2 ++ y = p ++ a.2 ++ y := by
+    (hh : h ∈ classOfBy Q X g) {a : At F} (ha : a ∈ h.obligations) (p y : Position) :
+    (p ++ gcpOf (classOfBy Q X g)) ++ shorten (gcpOf (classOfBy Q X g)) a.pos ++ y = p ++ a.pos ++ y := by
   rw [List.append_assoc p, shorten_app (class_prefix hQ GX hg hh ha)]
 
 /-- **Lemma 3.1.** The inspected position is not left to a child. -/
@@ -134,7 +134,7 @@ private theorem phi_not_mem_child {n c : State F × Position} {f : F} (A : At' R
   have hsub := classOf_subset hg hh
   dsimp only at e
   rw [class_pos A.hQ A.GX hg hh ha, List.append_assoc] at e
-  have e' : L n.1 = a.2 ++ y := List.append_cancel_left e
+  have e' : L n.1 = a.pos ++ y := List.append_cancel_left e
   rcases pos_deriv hsub ha with ⟨g₀, hs, ha₀, hne⟩ | ⟨i, -, -, ei⟩
   · apply hne
     refine (A.I.incomp g₀ hs g₁ hg₁ a ha₀ d hd ?_).trans hdl
@@ -156,18 +156,18 @@ private theorem children_disjoint {n c₁ c₂ : State F × Position} {f : F} (A
   rw [class_pos A.hQ A.GX hg₁ hh₁ ha₁] at e₁
   rw [class_pos A.hQ A.GX hg₂ hh₂ ha₂] at e₂
   rw [List.append_assoc] at e₁ e₂
-  have e : a₁.2 ++ y₁ = a₂.2 ++ y₂ := List.append_cancel_left (e₁.symm.trans e₂)
+  have e : a₁.pos ++ y₁ = a₂.pos ++ y₂ := List.append_cancel_left (e₁.symm.trans e₂)
   have hX₁ := classOf_subset hg₁ hh₁
   have hX₂ := classOf_subset hg₂ hh₂
-  have hcmp : a₁.2 <+: a₂.2 ∨ a₂.2 <+: a₁.2 := by
-    have p₁ : a₁.2 <+: a₂.2 ++ y₂ := ⟨y₁, e⟩
-    have p₂ : a₂.2 <+: a₂.2 ++ y₂ := List.prefix_append _ _
-    rcases le_total a₁.2.length a₂.2.length with hl | hl
+  have hcmp : a₁.pos <+: a₂.pos ∨ a₂.pos <+: a₁.pos := by
+    have p₁ : a₁.pos <+: a₂.pos ++ y₂ := ⟨y₁, e⟩
+    have p₂ : a₂.pos <+: a₂.pos ++ y₂ := List.prefix_append _ _
+    rcases le_total a₁.pos.length a₂.pos.length with hl | hl
     · exact Or.inl (List.prefix_of_prefix_length_le p₁ p₂ hl)
     · exact Or.inr (List.prefix_of_prefix_length_le p₂ p₁ hl)
   have hpos := A.GX.incomp _ hX₁ _ hX₂ a₁ ha₁ a₂ ha₂ hcmp
   have hd : Depends h₁' h₂' :=
-    ⟨a₁.2, Finset.mem_inter.2 ⟨mem_pos.2 ⟨a₁, ha₁, rfl⟩, mem_pos.2 ⟨a₂, ha₂, hpos.symm⟩⟩⟩
+    ⟨a₁.pos, Finset.mem_inter.2 ⟨mem_pos.2 ⟨a₁, ha₁, rfl⟩, mem_pos.2 ⟨a₂, ha₂, hpos.symm⟩⟩⟩
   have hin : h₂' ∈ classOfBy _ _ g₁ := classOf_closed hg₁ hh₁ hX₂ (A.hQ.dep _ _ hd)
   have ek : classOfBy (R (L n.1) f) (deriv ar Ls n.1 (L n.1) f) g₁ = classOfBy (R (L n.1) f) (deriv ar Ls n.1 (L n.1) f) g₂ := by
     rw [← classOf_eq_of_mem A.hQ.symm hg₁ hin, classOf_eq_of_mem A.hQ.symm hg₂ hh₂]
@@ -193,16 +193,16 @@ private theorem W_exists_child (H : Hyp R ar Ls L t) {n : State F × Position} {
     ∃ c, Child R ar Ls L t n c ∧ x ∈ W t c := by
   obtain ⟨hd, g, hg, e, he, y, rfl⟩ := hx
   obtain ⟨p₀, hp₀⟩ := H.hne
-  have hmem : ∀ {G : Goal F} (hG : G ∈ deriv ar Ls n.1 (L n.1) f) {a : At F}, a ∈ G.1 → ∀ z,
-      n.2 ++ e.2 ++ y = n.2 ++ a.2 ++ z →
-      ∃ c, Child R ar Ls L t n c ∧ n.2 ++ e.2 ++ y ∈ W t c := by
+  have hmem : ∀ {G : Goal F} (hG : G ∈ deriv ar Ls n.1 (L n.1) f) {a : At F}, a ∈ G.obligations → ∀ z,
+      n.2 ++ e.pos ++ y = n.2 ++ a.pos ++ z →
+      ∃ c, Child R ar Ls L t n c ∧ n.2 ++ e.pos ++ y ∈ W t c := by
     intro G hG a ha z ez
     refine ⟨_, child_of_goal A hG, hd, _, mem_lift.2 ⟨G, self_mem_classOf _ _, rfl⟩, _,
       Finset.mem_image.2 ⟨a, ha, rfl⟩, z, ?_⟩
     dsimp only
     rw [class_pos A.hQ A.GX hG (self_mem_classOf _ _) ha]
     exact ez
-  by_cases hel : e.2 = L n.1
+  by_cases hel : e.pos = L n.1
   · cases y with
     | nil => exact absurd (by simp [hel]) hne
     | cons i y =>
@@ -212,10 +212,10 @@ private theorem W_exists_child (H : Hyp R ar Ls L t) {n : State F × Position} {
       obtain ⟨u, hu⟩ := Option.isSome_iff_exists.1 hs
       have hb : Pat.atArgs args i y = some u := by simpa [Pat.at] using hu
       obtain ⟨h1, h2⟩ := Pat.atArgs_bounds _ _ _ _ hb
-      have hG : (({(p₀, L n.1 ++ [i])}, (p₀, L n.1 ++ [i])) : Goal F) ∈ deriv ar Ls n.1 (L n.1) f :=
+      have hG : (⟨{⟨p₀, L n.1 ++ [i]⟩}, ⟨p₀, L n.1 ++ [i]⟩⟩ : Goal F) ∈ deriv ar Ls n.1 (L n.1) f :=
         mem_deriv.2 (Or.inr (Or.inr ⟨p₀, hp₀, i, h1, by omega, rfl⟩))
       exact hmem hG (Finset.mem_singleton_self _) y (by simp [hel])
-  · have hG : (({(p₀, e.2)}, (p₀, e.2)) : Goal F) ∈ deriv ar Ls n.1 (L n.1) f := by
+  · have hG : (⟨{⟨p₀, e.pos⟩}, ⟨p₀, e.pos⟩⟩ : Goal F) ∈ deriv ar Ls n.1 (L n.1) f := by
       refine mem_deriv.2 (Or.inl ⟨A.I.fresh g hg e he p₀ hp₀, fun h => hel ?_⟩)
       obtain ⟨b, hb, eb⟩ := mem_pos.1 h
       rw [Finset.mem_singleton.1 hb] at eb
@@ -327,19 +327,19 @@ private theorem inspects_once (H : Hyp R ar Ls L t) :
 /-! ### Correctness -/
 
 private theorem mem_eta {s : State F} {l : Position} {f : F} {b : At F} :
-    b ∈ eta ar s l f ↔ ∃ g ∈ s, g.1 = {(shallow ar f, l)} ∧ g.2 = b := by
-  simp [eta]
+    b ∈ eta ar s l f ↔ ∃ g ∈ s, g.obligations = {⟨shallow ar f, l⟩} ∧ g.announcement = b := by
+  simp [eta, and_assoc]
 
 private theorem output_sound (H : Hyp R ar Ls L t) {a : At F} (ha : a ∈ outputBy R ar Ls L t) :
-    a.1 ∈ Ls ∧ a.2 ∈ t.dom ∧ a.1.Matches t a.2 := by
+    a.pat ∈ Ls ∧ a.pos ∈ t.dom ∧ a.pat.Matches t a.pos := by
   obtain ⟨s, p, f, q, hn, hf, he, hq⟩ := ha
   obtain ⟨g, hg, e1, e2⟩ := mem_eta.1 he
   obtain ⟨hr, N⟩ := node_inv H _ hn
   have I := inv_reachable H.hR H.hL H.hne H.hLs hr
   obtain ⟨-, hLm, goalsa⟩ := I.goals g hg
-  have e21 : g.2.1 = a.1 := by rw [e2]
-  have e22 : g.2.2 = q := by rw [e2]
-  have ha0 : ((shallow ar f, L s) : At F) ∈ g.1 := by rw [e1]; exact Finset.mem_singleton_self _
+  have e21 : g.announcement.pat = a.pat := by rw [e2]
+  have e22 : g.announcement.pos = q := by rw [e2]
+  have ha0 : (⟨shallow ar f, L s⟩ : At F) ∈ g.obligations := by rw [e1]; exact Finset.mem_singleton_self _
   obtain ⟨rL, eL, hatL, -⟩ := goalsa _ ha0
   simp only [e22] at eL
   refine ⟨e21 ▸ hLm, ?_, ?_⟩
@@ -352,7 +352,7 @@ private theorem output_sound (H : Hyp R ar Ls L t) {a : At F} (ha : a ∈ output
     | none => simp [hx] at hin
     | some _ => simp
   · intro p' _ l' hat hne
-    have hat' : g.2.1.at p' = some l' := e21 ▸ hat
+    have hat' : g.announcement.pat.at p' = some l' := e21 ▸ hat
     rcases N.sound g hg p' l' hat' hne with ⟨a1, ha1, hpre⟩ | hchk
     · rw [e1, Finset.mem_singleton] at ha1
       subst ha1
@@ -375,8 +375,8 @@ private theorem output_sound (H : Hyp R ar Ls L t) {a : At F} (ha : a ∈ output
 
 /-- Lemma 5, iterated: a goal whose pattern matches is eventually announced. -/
 private theorem announced (H : Hyp R ar Ls L t) : ∀ (k : ℕ) (n : State F × Position) (g : Goal F),
-    (W t n).ncard ≤ k → NodeBy R ar Ls L t n → g ∈ n.1 → g.2.1.Matches t (n.2 ++ g.2.2) →
-      ((g.2.1, n.2 ++ g.2.2) : At F) ∈ outputBy R ar Ls L t := by
+    (W t n).ncard ≤ k → NodeBy R ar Ls L t n → g ∈ n.1 → g.announcement.pat.Matches t (n.2 ++ g.announcement.pos) →
+      (⟨g.announcement.pat, n.2 ++ g.announcement.pos⟩ : At F) ∈ outputBy R ar Ls L t := by
   intro k
   induction k with
   | zero =>
@@ -388,73 +388,73 @@ private theorem announced (H : Hyp R ar Ls L t) : ∀ (k : ℕ) (n : State F × 
     intro n g hk hn hg hm
     obtain ⟨f, A⟩ := exists_head H hn
     -- descend through a goal of the derivative that keeps the announcement of `g`
-    have descend : ∀ h ∈ deriv ar Ls n.1 (L n.1) f, h.2 = g.2 →
-        ((g.2.1, n.2 ++ g.2.2) : At F) ∈ outputBy R ar Ls L t := by
+    have descend : ∀ h ∈ deriv ar Ls n.1 (L n.1) f, h.announcement = g.announcement →
+        (⟨g.announcement.pat, n.2 ++ g.announcement.pos⟩ : At F) ∈ outputBy R ar Ls L t := by
       intro h hh e
       have hc := child_of_goal A hh
       have hcm := node_child hn hc
-      have hma : gcpOf (classOfBy (R (L n.1) f) (deriv ar Ls n.1 (L n.1) f) h) <+: h.2.2 :=
+      have hma : gcpOf (classOfBy (R (L n.1) f) (deriv ar Ls n.1 (L n.1) f) h) <+: h.announcement.pos :=
         (A.hQ.gcp A.GX hh).2 h (self_mem_classOf _ _)
       have hlt := ncard_child_lt A hc
       have hpos : ((n.2 ++ gcpOf (classOfBy (R (L n.1) f) (deriv ar Ls n.1 (L n.1) f) h)) ++
-          shorten (gcpOf (classOfBy (R (L n.1) f) (deriv ar Ls n.1 (L n.1) f) h)) h.2.2) = n.2 ++ g.2.2 := by
+          shorten (gcpOf (classOfBy (R (L n.1) f) (deriv ar Ls n.1 (L n.1) f) h)) h.announcement.pos) = n.2 ++ g.announcement.pos := by
         rw [List.append_assoc, shorten_app hma, e]
-      have := ih _ (h.1.image fun a => (a.1, shorten (gcpOf (classOfBy _ _ h)) a.2),
-          (h.2.1, shorten (gcpOf (classOfBy _ _ h)) h.2.2)) (by omega) hcm
+      have := ih _ ⟨h.obligations.image fun a => ⟨a.pat, shorten (gcpOf (classOfBy _ _ h)) a.pos⟩,
+          ⟨h.announcement.pat, shorten (gcpOf (classOfBy _ _ h)) h.announcement.pos⟩⟩ (by omega) hcm
         (mem_lift.2 ⟨h, self_mem_classOf _ _, rfl⟩)
         (by dsimp only; rw [hpos, e]; exact hm)
       dsimp only at this
       rw [hpos, e] at this
       exact this
-    by_cases hl : L n.1 ∈ pos g.1
+    by_cases hl : L n.1 ∈ pos g.obligations
     swap
     · exact descend g (mem_deriv.2 (Or.inl ⟨hg, hl⟩)) rfl
     obtain ⟨b, hb, hbl⟩ := mem_pos.1 hl
     obtain ⟨-, hLm, hgoals⟩ := A.I.goals g hg
     obtain ⟨rb, eb, hatb, hbne⟩ := hgoals b hb
-    have hhd : b.1.hd = some f := by
-      have := hm rb ((Pat.mem_dom_iff _ _).2 (by simp [hatb])) b.1 hatb hbne
+    have hhd : b.pat.hd = some f := by
+      have := hm rb ((Pat.mem_dom_iff _ _).2 (by simp [hatb])) b.pat hatb hbne
       rw [List.append_assoc, ← eb, hbl] at this
       exact this.symm.trans A.hf
-    have hbw : b.1.WF ar := Pat.at_wf _ _ _ (H.hLs _ hLm).2 hatb
-    by_cases hemp : reduce ar g.1 f (L n.1) = ∅
+    have hbw : b.pat.WF ar := Pat.at_wf _ _ _ (H.hLs _ hLm).2 hatb
+    by_cases hemp : reduce ar g.obligations f (L n.1) = ∅
     · -- the last obligation: `g` is announced here
-      have hall : ∀ a ∈ g.1, a = b := by
+      have hall : ∀ a ∈ g.obligations, a = b := by
         intro a ha
-        have hal : a.2 = L n.1 := by
+        have hal : a.pos = L n.1 := by
           by_contra hne
-          have : a ∈ reduce ar g.1 f (L n.1) := mem_reduce.2 (Or.inl ⟨ha, hne⟩)
+          have : a ∈ reduce ar g.obligations f (L n.1) := mem_reduce.2 (Or.inl ⟨ha, hne⟩)
           rw [hemp] at this; simp at this
         obtain ⟨ra, ea, hata, -⟩ := hgoals a ha
         have hrr : ra = rb := List.append_cancel_left (by rw [← ea, ← eb, hal, hbl])
         subst hrr
-        have h1 : a.1 = b.1 := by rw [hata] at hatb; exact Option.some.inj hatb
-        exact Prod.ext h1 (hal.trans hbl.symm)
+        have h1 : a.pat = b.pat := by rw [hata] at hatb; exact Option.some.inj hatb
+        exact At.ext h1 (hal.trans hbl.symm)
       obtain ⟨args, hba, hlen⟩ := Pat.shape hbw hhd
       have hargs : args = List.replicate (ar f) .omega := by
         refine List.eq_replicate_iff.2 ⟨hlen, fun x hx => ?_⟩
         by_contra hxne
         obtain ⟨i, h1, h2, e⟩ := Pat.mem_atArgs args x hx
-        have : ((x, L n.1 ++ [i]) : At F) ∈ reduce ar g.1 f (L n.1) :=
+        have : (⟨x, L n.1 ++ [i]⟩ : At F) ∈ reduce ar g.obligations f (L n.1) :=
           mem_reduce.2 (Or.inr ⟨b, hb, hbl, i, h1, by omega, x, by
             rw [argAt, hba]; simpa [Pat.at] using e, hxne, rfl⟩)
         rw [hemp] at this; simp at this
-      have hbs : b = (shallow ar f, L n.1) := Prod.ext (by rw [hba, hargs]; rfl) hbl
-      have hg1 : g.1 = {(shallow ar f, L n.1)} := by
+      have hbs : b = ⟨shallow ar f, L n.1⟩ := At.ext (by rw [hba, hargs]; rfl) hbl
+      have hg1 : g.obligations = {⟨shallow ar f, L n.1⟩} := by
         ext a
         simp only [Finset.mem_singleton]
         exact ⟨fun ha => (hall a ha).trans hbs, fun e => by rw [e, ← hbs]; exact hb⟩
-      exact ⟨n.1, n.2, f, g.2.2, hn, A.hf, mem_eta.2 ⟨g, hg, hg1, rfl⟩, rfl⟩
-    · exact descend (reduce ar g.1 f (L n.1), g.2)
+      exact ⟨n.1, n.2, f, g.announcement.pos, hn, A.hf, mem_eta.2 ⟨g, hg, hg1, rfl⟩, rfl⟩
+    · exact descend ⟨reduce ar g.obligations f (L n.1), g.announcement⟩
         (mem_deriv.2 (Or.inr (Or.inl ⟨g, hg, ⟨b, hb, hbl, hhd⟩, rfl, hemp⟩))) rfl
 
-private theorem output_complete (H : Hyp R ar Ls L t) {a : At F} (hl : a.1 ∈ Ls) (hx : a.2 ∈ t.dom)
-    (hm : a.1.Matches t a.2) : a ∈ outputBy R ar Ls L t := by
-  obtain ⟨m, p, e⟩ := phi_surjective H _ _ le_rfl NodeBy.root a.2 (mem_W_root H hx)
+private theorem output_complete (H : Hyp R ar Ls L t) {a : At F} (hl : a.pat ∈ Ls) (hx : a.pos ∈ t.dom)
+    (hm : a.pat.Matches t a.pos) : a ∈ outputBy R ar Ls L t := by
+  obtain ⟨m, p, e⟩ := phi_surjective H _ _ le_rfl NodeBy.root a.pos (mem_W_root H hx)
   have hn := path_node NodeBy.root p
   obtain ⟨f, A⟩ := exists_head H hn
   obtain ⟨g, hg, d, hd, hdl⟩ := A.lab
-  have hG := A.I.fresh g hg d hd a.1 hl
+  have hG := A.I.fresh g hg d hd a.pat hl
   have := announced H _ m _ le_rfl hn hG (by dsimp only; rw [hdl, e]; exact hm)
   dsimp only at this
   rw [hdl, e] at this
@@ -511,7 +511,7 @@ private theorem finite_aux [Finite F] (hR : PartitionAdmissible R) {L : State F 
     rintro u ⟨l, hl, r, hr⟩
     exact Finset.mem_coe.2 (Finset.mem_biUnion.2 ⟨l, hl, Finset.mem_image.2
       ⟨r, (Pat.mem_dom_iff _ _).2 (by simp [hr]), hr⟩⟩)
-  have hInv : ∀ s, ReachableBy R ar Ls L s → ∀ g ∈ s, ∀ a ∈ g.1, a.2 ∈ Rs := by
+  have hInv : ∀ s, ReachableBy R ar Ls L s → ∀ g ∈ s, ∀ a ∈ g.obligations, a.pos ∈ Rs := by
     intro s hs
     induction hs with
     | init =>
@@ -525,7 +525,7 @@ private theorem finite_aux [Finite F] (hR : PartitionAdmissible R) {L : State F 
       have I := inv_reachable hR hL hne hLs hr
       obtain ⟨g₀, hg₀, rfl, -⟩ := mem_delta.1 hd
       obtain ⟨h, hh, b, hb, rfl⟩ := lift_obl hg ha
-      have hbR : b.2 ∈ Rs := by
+      have hbR : b.pos ∈ Rs := by
         rcases pos_deriv (classOf_subset hg₀ hh) hb with ⟨g₁, hs, hb', -⟩ | ⟨i, h1, h2, ei⟩
         · exact ih g₁ hs b hb'
         · obtain ⟨gr, hgr, hroot, hp⟩ := hL s hr I.root
@@ -533,7 +533,7 @@ private theorem finite_aux [Finite F] (hR : PartitionAdmissible R) {L : State F 
           obtain ⟨-, hLm, hgoals⟩ := I.goals gr hgr
           obtain ⟨r, er, hat, -⟩ := hgoals c hc
           have hrD : L s ∈ D := by
-            refine Finset.mem_biUnion.2 ⟨gr.2.1, hLm, ?_⟩
+            refine Finset.mem_biUnion.2 ⟨gr.announcement.pat, hLm, ?_⟩
             have : L s = r := by rw [← ec, er, hroot]; rfl
             rw [this]
             exact (Pat.mem_dom_iff _ _).2 (by simp [hat])
@@ -546,18 +546,19 @@ private theorem finite_aux [Finite F] (hR : PartitionAdmissible R) {L : State F 
           exact ⟨_, hmem, ei ▸ List.infix_refl _⟩
       obtain ⟨u, hu, hi⟩ := hbR
       exact ⟨u, hu, (List.drop_suffix _ _).isInfix.trans hi⟩
-  let A : Finset (At F) := hSfin.toFinset ×ˢ hRfin.toFinset
-  let B : Finset (At F) := Ls ×ˢ hRfin.toFinset
-  let U : Finset (Goal F) := A.powerset ×ˢ B
+  let A : Finset (At F) := (hSfin.toFinset ×ˢ hRfin.toFinset).image fun x => ⟨x.1, x.2⟩
+  let B : Finset (At F) := (Ls ×ˢ hRfin.toFinset).image fun x => ⟨x.1, x.2⟩
+  let U : Finset (Goal F) := (A.powerset ×ˢ B).image fun x => ⟨x.1, x.2⟩
   refine (Finset.finite_toSet U.powerset).subset fun s hs => ?_
   have I := inv_reachable hR hL hne hLs hs
   refine Finset.mem_coe.2 (Finset.mem_powerset.2 fun g hg => ?_)
   obtain ⟨hgne, hLm, hgoals⟩ := I.goals g hg
-  refine Finset.mem_product.2 ⟨Finset.mem_powerset.2 fun a ha => ?_, Finset.mem_product.2
-    ⟨hLm, ?_⟩⟩
+  refine Finset.mem_image.2 ⟨(g.obligations, g.announcement), Finset.mem_product.2
+    ⟨Finset.mem_powerset.2 fun a ha => ?_, Finset.mem_image.2
+      ⟨(g.announcement.pat, g.announcement.pos), Finset.mem_product.2 ⟨hLm, ?_⟩, rfl⟩⟩, rfl⟩
   · obtain ⟨r, -, hat, -⟩ := hgoals a ha
-    exact Finset.mem_product.2 ⟨hSfin.mem_toFinset.2 ⟨_, hLm, r, hat⟩,
-      hRfin.mem_toFinset.2 (hInv s hs g hg a ha)⟩
+    exact Finset.mem_image.2 ⟨(a.pat, a.pos), Finset.mem_product.2
+      ⟨hSfin.mem_toFinset.2 ⟨_, hLm, r, hat⟩, hRfin.mem_toFinset.2 (hInv s hs g hg a ha)⟩, rfl⟩
   · obtain ⟨a, ha⟩ := hgne
     obtain ⟨r, e, -, -⟩ := hgoals a ha
     obtain ⟨u, hu, hi⟩ := hInv s hs g hg a ha

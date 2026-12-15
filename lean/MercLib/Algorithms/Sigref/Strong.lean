@@ -8,20 +8,10 @@ public import MercLib.Algorithms.Sigref.Defs
 /-!
 # Abstract strong-bisimulation signature refinement
 
-Algorithm 1 of the paper (strong signature `{(μ, π t) | s -μ→ t}`) in Lean's `do` notation:
-
-```lean
-let mut c := initConfig State                     -- π := {S};  X := S (everything dirty)
-while h : ∃ s0, s0 ∈ c.X do                       -- the block B of any dirty state s0
-  let s0 := h.choose
-  let B := cls c.π s0
-  let π' := stepSetoid lts c.π c.X s0             -- B \ X and the sigS-classes of B ∩ X (w.r.t. old π)
-  let s1 := Classical.epsilon (· ∈ B)             -- the part cls π' s1 keeps the old identity
-  let U := B \ cls π' s1
-  c := ⟨π', (c.X \ B) ∪ predS lts U⟩              -- predS U = {sp | sp -μ→ u, u ∈ U}
-```
-
-`h.choose` and `Classical.epsilon` stand for arbitrary choices: `StrongStep` allows every choice.
+Algorithm 1 of [Martens and Laveaux][Martens2026] (strong signature `{(μ, π t) | s -μ→ t}`), as the
+`while` loop `strongSigref`. Its choices of a dirty state and of the part that keeps the old identity
+are arbitrary but fixed (`Set.Nonempty.some`); `StrongStep` allows every choice, and every iteration of
+the loop is a `StrongStep` (`strongSigref_run` in `Proofs/Strong_Proofs.lean`).
 
 `StrongStep` is the non-deterministic one-iteration relation; `StrongInv` is the invariant. The main
 results are `strongInv_init`, `strongInv_step`, `strongStep_wf` (termination) and `strongInv_final`
@@ -68,6 +58,21 @@ def topSetoid (State : Type) : Setoid State :=
 
 def initConfig (State : Type) : Config State := ⟨topSetoid State, Set.univ⟩
 
+open scoped Classical in
+/-- Algorithm 1: the partition computed by strong signature refinement. -/
+noncomputable def strongSigref (lts : LTS State Label) : Setoid State := Id.run do
+  let mut π := topSetoid State                       -- one block
+  let mut X : Set State := Set.univ                  -- every state is dirty
+  while h : X.Nonempty do
+    let s0 := h.some
+    let B := cls π s0                                -- the block of a dirty state
+    let π' := stepSetoid lts π X s0                  -- split `B ∩ X` by `sigS lts π`, keep `B \ X`
+    have hB : B.Nonempty := ⟨s0, π.refl s0⟩
+    let U := B \ cls π' hB.some                      -- all parts but one get a new identity
+    X := (X \ B) ∪ predS lts U                       -- `B` is clean, the predecessors of `U` are dirty
+    π := π'
+  return π
+
 /-- The invariant.
 * `R`: the partition is coarser than bisimilarity (soundness of every split);
 * `M`: dirtiness is closed under bisimilarity (marked states really changed, so separating them
@@ -92,5 +97,10 @@ def StrongSigrefCorrect (lts : LTS State Label) : Prop :=
 finite state space is finite. -/
 def StrongSigrefTerminates [Finite State] (lts : LTS State Label) : Prop :=
   WellFounded (fun c' c : Config State => StrongStep lts c c')
+
+/-- **Correctness of `strongSigref`**: on a finite state space the loop terminates, and the partition
+it returns is exactly bisimilarity. -/
+def StrongSigrefRunCorrect [Finite State] (lts : LTS State Label) : Prop :=
+  ∀ s t, (strongSigref lts).r s t ↔ LTS.Bisimilarity lts lts s t
 
 end MercLib.Sigref

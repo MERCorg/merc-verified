@@ -113,10 +113,10 @@ has a non-variable position `r` with `q.r = φ(n)`. -/
 private theorem eta_inspects (H : Hyp R ar Ls L t) {m : State F × Position} {f : F} {a : At F}
     (hm : NodeBy R ar Ls L t m) (_hf : headAt t (m.2 ++ L m.1) = some f)
     (ha : a ∈ eta ar m.1 (L m.1) f) :
-    ∃ r l', a.1.at r = some l' ∧ l' ≠ .omega ∧ m.2 ++ L m.1 = m.2 ++ a.2 ++ r := by
+    ∃ r l', a.pat.at r = some l' ∧ l' ≠ .omega ∧ m.2 ++ L m.1 = m.2 ++ a.pos ++ r := by
   obtain ⟨f', A⟩ := exists_head H hm
   obtain ⟨g, hg, e1, rfl⟩ := mem_eta.1 ha
-  have ha0 : ((shallow ar f, L m.1) : At F) ∈ g.1 := by rw [e1]; exact Finset.mem_singleton_self _
+  have ha0 : (⟨shallow ar f, L m.1⟩ : At F) ∈ g.obligations := by rw [e1]; exact Finset.mem_singleton_self _
   obtain ⟨-, -, goals⟩ := A.I.goals g hg
   obtain ⟨r, e, hat, hne⟩ := goals _ ha0
   exact ⟨r, _, hat, hne, by rw [List.append_assoc, ← e]⟩
@@ -124,9 +124,9 @@ private theorem eta_inspects (H : Hyp R ar Ls L t) {m : State F × Position} {f 
 /-- The invariant of goal tracking: every non-variable position of the pattern of a goal is pending
 in its obligations, or inspected by an ancestor. -/
 private theorem track_node (H : Hyp R ar Ls L t) {c : State F × Position}
-    (hc : NodeBy R ar Ls L t c) : ∀ g ∈ c.1, ∀ r l', g.2.1.at r = some l' → l' ≠ .omega →
-      (∃ b ∈ g.1, b.2 <+: g.2.2 ++ r) ∨
-        ∃ n, NodeBy R ar Ls L t n ∧ n.2 ++ L n.1 = c.2 ++ (g.2.2 ++ r) ∧ Path R ar Ls L t n c := by
+    (hc : NodeBy R ar Ls L t c) : ∀ g ∈ c.1, ∀ r l', g.announcement.pat.at r = some l' → l' ≠ .omega →
+      (∃ b ∈ g.obligations, b.pos <+: g.announcement.pos ++ r) ∨
+        ∃ n, NodeBy R ar Ls L t n ∧ n.2 ++ L n.1 = c.2 ++ (g.announcement.pos ++ r) ∧ Path R ar Ls L t n c := by
   induction hc with
   | root =>
     intro g hg r l' _ _
@@ -139,9 +139,9 @@ private theorem track_node (H : Hyp R ar Ls L t) {c : State F × Position}
     subst ef
     have GX : GInv Ls (deriv ar Ls s (L s) f') := A.GX
     have hQ : QOk (R (L s) f') := A.hQ
-    have hX : ∀ h ∈ deriv ar Ls s (L s) f', ∀ r l', h.2.1.at r = some l' → l' ≠ .omega →
-        (∃ b ∈ h.1, b.2 <+: h.2.2 ++ r) ∨
-          ∃ n, NodeBy R ar Ls L t n ∧ n.2 ++ L n.1 = p ++ (h.2.2 ++ r) ∧
+    have hX : ∀ h ∈ deriv ar Ls s (L s) f', ∀ r l', h.announcement.pat.at r = some l' → l' ≠ .omega →
+        (∃ b ∈ h.obligations, b.pos <+: h.announcement.pos ++ r) ∨
+          ∃ n, NodeBy R ar Ls L t n ∧ n.2 ++ L n.1 = p ++ (h.announcement.pos ++ r) ∧
             Path R ar Ls L t n (s, p) := by
       intro h hh r l' hat hne
       rcases mem_deriv.1 hh with ⟨hs, -⟩ | ⟨g₀, hs, ⟨b, hb, hbl, hbf⟩, rfl, -⟩ |
@@ -150,33 +150,33 @@ private theorem track_node (H : Hyp R ar Ls L t) {c : State F × Position}
       · rcases ih g₀ hs r l' hat hne with ⟨a, ha, hp⟩ | hn'
         swap
         · exact Or.inr hn'
-        by_cases hal : a.2 = L s
+        by_cases hal : a.pos = L s
         swap
         · exact Or.inl ⟨a, mem_reduce.2 (Or.inl ⟨ha, hal⟩), hp⟩
         obtain ⟨-, hLm, hgoals⟩ := A.I.goals g₀ hs
         obtain ⟨ra, ea, hata, -⟩ := hgoals a ha
         obtain ⟨rb, eb, hatb, -⟩ := hgoals b hb
         have hrr : ra = rb := by
-          have : g₀.2.2 ++ ra = g₀.2.2 ++ rb := by rw [← ea, ← eb, hal, hbl]
+          have : g₀.announcement.pos ++ ra = g₀.announcement.pos ++ rb := by rw [← ea, ← eb, hal, hbl]
           exact List.append_cancel_left this
         subst hrr
-        have hab : a.1 = b.1 := by
+        have hab : a.pat = b.pat := by
           rw [hata] at hatb; exact Option.some.inj hatb
         rw [ea] at hp
         obtain ⟨x, rfl⟩ := (List.prefix_append_right_inj _).1 hp
         rw [Pat.at_append, hata] at hat
-        replace hat : a.1.at x = some l' := hat
-        have hel : g₀.2.2 ++ ra = L s := by rw [← ea, hal]
+        replace hat : a.pat.at x = some l' := hat
+        have hel : g₀.announcement.pos ++ ra = L s := by rw [← ea, hal]
         cases x with
         | nil =>
           refine Or.inr ⟨(s, p), hn, ?_, .refl⟩
-          show p ++ L s = p ++ (g₀.2.2 ++ (ra ++ []))
+          show p ++ L s = p ++ (g₀.announcement.pos ++ (ra ++ []))
           rw [List.append_nil, hel]
         | cons i x =>
           refine Or.inl ?_
           rw [hab, show i :: x = [i] ++ x from rfl, Pat.at_append] at hat
           obtain ⟨u, hu, hux⟩ := Option.bind_eq_some_iff.1 hat
-          have hbw : b.1.WF ar := Pat.at_wf _ _ _ (H.hLs _ hLm).2 hatb
+          have hbw : b.pat.WF ar := Pat.at_wf _ _ _ (H.hLs _ hLm).2 hatb
           obtain ⟨args, hba, hlen⟩ := Pat.shape hbw hbf
           have hb' : Pat.atArgs args i [] = some u := by
             rw [hba] at hu; simpa [Pat.at] using hu
@@ -186,25 +186,25 @@ private theorem track_node (H : Hyp R ar Ls L t) {c : State F × Position}
             cases x with
             | nil => simp only [Pat.at, Option.some.injEq] at hux; exact hne hux.symm
             | cons _ _ => simp [Pat.at] at hux
-          refine ⟨(u, L s ++ [i]), mem_reduce.2 (Or.inr ⟨b, hb, hbl, i, h1, by omega, u, hu, hune,
+          refine ⟨⟨u, L s ++ [i]⟩, mem_reduce.2 (Or.inr ⟨b, hb, hbl, i, h1, by omega, u, hu, hune,
             rfl⟩), ?_⟩
           refine ⟨x, ?_⟩
-          show L s ++ [i] ++ x = g₀.2.2 ++ (ra ++ i :: x)
+          show L s ++ [i] ++ x = g₀.announcement.pos ++ (ra ++ i :: x)
           rw [← hel]; simp
       · exact Or.inl ⟨_, Finset.mem_singleton_self _, by simp⟩
     obtain ⟨g₀, hg₀, rfl, rfl⟩ := mem_delta.1 hd
     set K := classOfBy (R (L s) f') (deriv ar Ls s (L s) f') g₀ with hK
     intro g hg r l' hat hne
     obtain ⟨h, hh, rfl⟩ := mem_lift.1 hg
-    have hma : gcpOf K <+: h.2.2 := (hQ.gcp GX hg₀).2 h hh
+    have hma : gcpOf K <+: h.announcement.pos := (hQ.gcp GX hg₀).2 h hh
     rcases hX h (classOf_subset hg₀ hh) r l' hat hne with ⟨a, ha, hp⟩ | ⟨n, hn', e, pa⟩
     · refine Or.inl ⟨_, Finset.mem_image.2 ⟨a, ha, rfl⟩, ?_⟩
-      show shorten (gcpOf K) a.2 <+: shorten (gcpOf K) h.2.2 ++ r
+      show shorten (gcpOf K) a.pos <+: shorten (gcpOf K) h.announcement.pos ++ r
       rw [← shorten_append hma]
       exact (shorten_prefix (class_prefix hQ GX hg₀ hh ha)
         (hma.trans (List.prefix_append _ _))).2 hp
     · refine Or.inr ⟨n, hn', ?_, pa.tail hch⟩
-      show _ = (p ++ gcpOf K) ++ (shorten (gcpOf K) h.2.2 ++ r)
+      show _ = (p ++ gcpOf K) ++ (shorten (gcpOf K) h.announcement.pos ++ r)
       rw [e, List.append_assoc, ← List.append_assoc (gcpOf K), shorten_app hma]
 
 /-- **Goal tracking.** A node that announces `ℓ@q` descends from the node that inspects `q.r`, for
@@ -214,9 +214,9 @@ of `ℓ` that is not pending in the obligations of the goal, `q.r` is inspected 
 refines `NInv.sound`). -/
 private theorem goal_tracking (H : Hyp R ar Ls L t) {m : State F × Position} {f : F} {a : At F}
     (hm : NodeBy R ar Ls L t m) (hf : headAt t (m.2 ++ L m.1) = some f)
-    (ha : a ∈ eta ar m.1 (L m.1) f) {r : Position} {l' : Pat F} (hr : a.1.at r = some l')
+    (ha : a ∈ eta ar m.1 (L m.1) f) {r : Position} {l' : Pat F} (hr : a.pat.at r = some l')
     (hne : l' ≠ .omega) :
-    ∃ n, NodeBy R ar Ls L t n ∧ n.2 ++ L n.1 = m.2 ++ a.2 ++ r ∧ Path R ar Ls L t n m := by
+    ∃ n, NodeBy R ar Ls L t n ∧ n.2 ++ L n.1 = m.2 ++ a.pos ++ r ∧ Path R ar Ls L t n m := by
   obtain ⟨f', A⟩ := exists_head H hm
   have ef : f' = f := Option.some.inj (A.hf.symm.trans hf)
   subst ef
@@ -224,11 +224,11 @@ private theorem goal_tracking (H : Hyp R ar Ls L t) {m : State F × Position} {f
   rcases track_node H hm g hg r l' hr hne with ⟨b, hb, hp⟩ | ⟨n, hn, e, pa⟩
   · rw [e1, Finset.mem_singleton] at hb
     subst hb
-    have ha0 : ((shallow ar f', L m.1) : At F) ∈ g.1 := by
+    have ha0 : (⟨shallow ar f', L m.1⟩ : At F) ∈ g.obligations := by
       rw [e1]; exact Finset.mem_singleton_self _
     obtain ⟨-, -, goals⟩ := A.I.goals g hg
     obtain ⟨r₀, e₀, hat₀, -⟩ := goals _ ha0
-    replace e₀ : L m.1 = g.2.2 ++ r₀ := e₀
+    replace e₀ : L m.1 = g.announcement.pos ++ r₀ := e₀
     rw [e₀] at hp
     obtain ⟨x, rfl⟩ := (List.prefix_append_right_inj _).1 hp
     rw [Pat.at_append, hat₀] at hr
@@ -244,11 +244,11 @@ private theorem announcer_unique (H : Hyp R ar Ls L t) {m₁ m₂ : State F × P
     {a₁ a₂ : At F} (hm₁ : NodeBy R ar Ls L t m₁) (hm₂ : NodeBy R ar Ls L t m₂)
     (hf₁ : headAt t (m₁.2 ++ L m₁.1) = some f₁) (hf₂ : headAt t (m₂.2 ++ L m₂.1) = some f₂)
     (ha₁ : a₁ ∈ eta ar m₁.1 (L m₁.1) f₁) (ha₂ : a₂ ∈ eta ar m₂.1 (L m₂.1) f₂)
-    (e₁ : a₁.1 = a₂.1) (e₂ : m₁.2 ++ a₁.2 = m₂.2 ++ a₂.2) : m₁ = m₂ := by
+    (e₁ : a₁.pat = a₂.pat) (e₂ : m₁.2 ++ a₁.pos = m₂.2 ++ a₂.pos) : m₁ = m₂ := by
   obtain ⟨r₁, l₁, hr₁, hl₁, e₁'⟩ := eta_inspects H hm₁ hf₁ ha₁
   obtain ⟨r₂, l₂, hr₂, hl₂, e₂'⟩ := eta_inspects H hm₂ hf₂ ha₂
   obtain ⟨n₁, hn₁, en₁, p₁⟩ := goal_tracking H hm₂ hf₂ ha₂ (e₁ ▸ hr₁) hl₁
-  obtain ⟨n₂, hn₂, en₂, p₂⟩ := goal_tracking H hm₁ hf₁ ha₁ (e₁ ▸ hr₂ : a₁.1.at r₂ = _) hl₂
+  obtain ⟨n₂, hn₂, en₂, p₂⟩ := goal_tracking H hm₁ hf₁ ha₁ (e₁ ▸ hr₂ : a₁.pat.at r₂ = _) hl₂
   have h₁ : n₁ = m₁ := inspector_unique H hn₁ hm₁ (by rw [en₁, e₁', ← e₂])
   have h₂ : n₂ = m₂ := inspector_unique H hn₂ hm₂ (by rw [en₂, e₂', e₂])
   subst h₁ h₂

@@ -279,15 +279,15 @@ private theorem classOf_eq_of_mem (hQ : ∀ g h, Q g h → Q h g) {X : State F} 
 `gcp` of a class is the announcement position of one of its goals, and a prefix of them all. This
 needs only that related goals depend or announce at comparable positions. -/
 private theorem gcpOf_spec (hQ : ∀ g h, Q g h → Q h g)
-    (hcmp : ∀ g h, Q g h → Depends g h ∨ Comparable g.2.2 h.2.2) {X : State F} {g : Goal F}
-    (hg : g ∈ X) (hbelow : ∀ h ∈ X, ∀ a ∈ h.1, h.2.2 <+: a.2) :
-    (∃ h ∈ classOfBy Q X g, h.2.2 = gcpOf (classOfBy Q X g)) ∧
-      ∀ h ∈ classOfBy Q X g, gcpOf (classOfBy Q X g) <+: h.2.2 := by
-  obtain ⟨m, hm, hmin⟩ := Finset.exists_min_image (classOfBy Q X g) (fun h => h.2.2.length)
+    (hcmp : ∀ g h, Q g h → Depends g h ∨ Comparable g.announcement.pos h.announcement.pos) {X : State F} {g : Goal F}
+    (hg : g ∈ X) (hbelow : ∀ h ∈ X, ∀ a ∈ h.obligations, h.announcement.pos <+: a.pos) :
+    (∃ h ∈ classOfBy Q X g, h.announcement.pos = gcpOf (classOfBy Q X g)) ∧
+      ∀ h ∈ classOfBy Q X g, gcpOf (classOfBy Q X g) <+: h.announcement.pos := by
+  obtain ⟨m, hm, hmin⟩ := Finset.exists_min_image (classOfBy Q X g) (fun h => h.announcement.pos.length)
     ⟨g, self_mem_classOf X g⟩
   have hK : classOfBy Q X m = classOfBy Q X g := classOf_eq_of_mem hQ hg hm
   have hmX : m ∈ X := classOf_subset hg hm
-  have hall : ∀ h ∈ classOfBy Q X g, m.2.2 <+: h.2.2 := by
+  have hall : ∀ h ∈ classOfBy Q X g, m.announcement.pos <+: h.announcement.pos := by
     intro h hh
     have r : Rch Q X m h := by rw [← hK] at hh; exact rch_of_mem hh
     induction r with
@@ -300,7 +300,7 @@ private theorem gcpOf_spec (hQ : ∀ g h, Q g h → Q h g)
       · obtain ⟨hx1, hx2⟩ := Finset.mem_inter.1 hx
         obtain ⟨a1, ha1, rfl⟩ := Finset.mem_image.1 hx1
         obtain ⟨a2, ha2, e⟩ := Finset.mem_image.1 hx2
-        have p1 : m.2.2 <+: a1.2 := ihb.trans (hbelow b hbX a1 ha1)
+        have p1 : m.announcement.pos <+: a1.2 := ihb.trans (hbelow b hbX a1 ha1)
         have p2 : c.2.2 <+: a1.2 := e ▸ hbelow c hs.2 a2 ha2
         exact List.prefix_of_prefix_length_le p1 p2 (hmin c hh)
       · rcases hc with hbc' | hcb

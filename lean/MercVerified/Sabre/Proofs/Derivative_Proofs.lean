@@ -273,6 +273,22 @@ theorem scan_loop3_ok (v : alloc.vec.Vec MatchObligation) (symbol : DataFunction
   rw [this]
   exact eq_ok_of_spec (scan_spec v symbol label hwf)
 
+theorem scan_loop4_ok (v : alloc.vec.Vec MatchObligation) (symbol : DataFunctionSymbol)
+    (label : DataPosition) (hwf : ∀ mo ∈ v.val, toPat mo.pattern ≠ .omega) :
+    merc_sabre.set_automaton.automaton.State.classify_match_goal_loop4 v symbol label false false
+      0#usize = ok (decide (∃ mo ∈ v.val, toPos mo.position = toPos label ∧
+              (toPat mo.pattern).hd ≠ some (symbol)),
+            decide (∃ mo ∈ v.val, toPos mo.position = toPos label)) := by
+  unfold merc_sabre.set_automaton.automaton.State.classify_match_goal_loop4
+  have : (fun (x : Bool × Bool × Std.Usize) => match x with
+      | (d, a, o) => merc_sabre.set_automaton.automaton.State.classify_match_goal_loop4.body v
+          symbol label d a o) = fun p => scanBody v symbol label p.1 p.2.1 p.2.2 := by
+    funext ⟨d, a, o⟩
+    unfold merc_sabre.set_automaton.automaton.State.classify_match_goal_loop4.body scanBody
+    rfl
+  rw [this]
+  exact eq_ok_of_spec (scan_spec v symbol label hwf)
+
 /-- The classification of `classify_match_goal`, when no obligation is `ω`. -/
 theorem classify_ok (g : MatchGoal) (symbol : DataFunctionSymbol) (label : DataPosition)
     (hwf : ∀ mo ∈ g.obligations.val, toPat mo.pattern ≠ .omega)
@@ -282,6 +298,7 @@ theorem classify_ok (g : MatchGoal) (symbol : DataFunctionSymbol) (label : DataP
   have h1 := scan_loop1_ok g.obligations symbol label hwf
   have h2 := scan_loop2_ok g.obligations symbol label hwf
   have h3 := scan_loop3_ok g.obligations symbol label hwf
+  have h4 := scan_loop4_ok g.obligations symbol label hwf
   unfold merc_sabre.set_automaton.automaton.State.classify_match_goal
   by_cases hl : g.obligations.val.length = 1
   · obtain ⟨mo, hmo⟩ := List.length_eq_one_iff.mp hl
@@ -291,43 +308,55 @@ theorem classify_ok (g : MatchGoal) (symbol : DataFunctionSymbol) (label : DataP
         g.obligations 0#usize = ok mo := by
       rw [vec_index_ok _ _ (by simp [hl])]; simp [hmo]
     have hmw : toPat mo.pattern ≠ .omega := hwf mo (by simp [hmo])
-    simp only [hlen, ite_true, hidx, Std.bind_ok, is_reduced_ok mo symbol label hmw]
-    by_cases hr : (toPat mo.pattern).hd = some (symbol) ∧
-        toPos mo.position = toPos label
-    · obtain ⟨f', args, hf'⟩ := toPat_app _ hmw
-      have hff : f' = symbol := by simpa [hf', Pat.hd] using hr.1
-      subst f'
-      obtain ⟨av, hav, havm, havd⟩ := toPat_arguments _ _ _ (hdom mo (by simp [hmo])) hf'
-      simp only [hr, and_self, decide_true, ite_true, hav, Std.bind_ok, allvars_ok av havd]
-      by_cases hall : ∀ a ∈ av.val, toPat a = .omega
-      · have hc : ∃ mo', g.obligations.val = [mo'] ∧ toPos mo'.position = toPos label ∧
-            ∃ args, toPat mo'.pattern = .app (symbol) args ∧ ∀ a ∈ args, a = .omega :=
-          ⟨mo, hmo, hr.2, args, hf', by
-            intro a ha; rw [← havm] at ha
-            obtain ⟨b, hb, rfl⟩ := List.mem_map.1 ha; exact hall b hb⟩
-        have hd : decide (∀ a ∈ av.val, toPat a = .omega) = true := decide_eq_true hall
-        simp only [hd, ite_true]
-        simp [Cls, hc]
+    simp only [hlen, ite_true, hidx, Std.bind_ok, pos_eq_ok]
+    by_cases hp : toPos mo.position = toPos label
+    · simp only [hp, decide_true, ite_true, has_head_ok mo symbol hmw, Std.bind_ok]
+      by_cases hh : (toPat mo.pattern).hd = some (symbol)
+      · obtain ⟨f', args, hf'⟩ := toPat_app _ hmw
+        have hff : f' = symbol := by simpa [hf', Pat.hd] using hh
+        subst f'
+        obtain ⟨av, hav, havm, havd⟩ := toPat_arguments _ _ _ (hdom mo (by simp [hmo])) hf'
+        simp only [hh, decide_true, ite_true, hav, Std.bind_ok, allvars_ok av havd]
+        by_cases hall : ∀ a ∈ av.val, toPat a = .omega
+        · have hc : ∃ mo', g.obligations.val = [mo'] ∧ toPos mo'.position = toPos label ∧
+              ∃ args, toPat mo'.pattern = .app (symbol) args ∧ ∀ a ∈ args, a = .omega :=
+            ⟨mo, hmo, hp, args, hf', by
+              intro a ha; rw [← havm] at ha
+              obtain ⟨b, hb, rfl⟩ := List.mem_map.1 ha; exact hall b hb⟩
+          have hd : decide (∀ a ∈ av.val, toPat a = .omega) = true := decide_eq_true hall
+          simp only [hd, ite_true]
+          simp [Cls, hc]
+        · have hc : ¬ ∃ mo', g.obligations.val = [mo'] ∧ toPos mo'.position = toPos label ∧
+              ∃ args, toPat mo'.pattern = .app (symbol) args ∧ ∀ a ∈ args, a = .omega := by
+            rintro ⟨mo', hmo', -, args', hf'', hall'⟩
+            rw [hmo, List.cons.injEq] at hmo'
+            obtain ⟨rfl, -⟩ := hmo'
+            rw [hf', Pat.app.injEq] at hf''
+            obtain ⟨-, rfl⟩ := hf''
+            exact hall fun a ha => hall' _ (by rw [← havm]; exact List.mem_map_of_mem ha)
+          simp only [hall, decide_false, Bool.false_eq_true, ite_false, h1, Std.bind_ok]
+          by_cases hD : ∃ mo ∈ g.obligations.val, toPos mo.position = toPos label ∧
+              (toPat mo.pattern).hd ≠ some (symbol) <;>
+            by_cases hA : ∃ mo ∈ g.obligations.val, toPos mo.position = toPos label <;>
+            simp [Cls, hc, hD, hA]
       · have hc : ¬ ∃ mo', g.obligations.val = [mo'] ∧ toPos mo'.position = toPos label ∧
             ∃ args, toPat mo'.pattern = .app (symbol) args ∧ ∀ a ∈ args, a = .omega := by
-          rintro ⟨mo', hmo', -, args', hf'', hall'⟩
+          rintro ⟨mo', hmo', -, args', hf'', -⟩
           rw [hmo, List.cons.injEq] at hmo'
           obtain ⟨rfl, -⟩ := hmo'
-          rw [hf', Pat.app.injEq] at hf''
-          obtain ⟨-, rfl⟩ := hf''
-          exact hall fun a ha => hall' _ (by rw [← havm]; exact List.mem_map_of_mem ha)
-        simp only [hall, decide_false, Bool.false_eq_true, ite_false, h1, Std.bind_ok]
+          exact hh (by simp [hf'', Pat.hd])
+        simp only [hh, decide_false, Bool.false_eq_true, ite_false, h2, Std.bind_ok]
         by_cases hD : ∃ mo ∈ g.obligations.val, toPos mo.position = toPos label ∧
             (toPat mo.pattern).hd ≠ some (symbol) <;>
           by_cases hA : ∃ mo ∈ g.obligations.val, toPos mo.position = toPos label <;>
           simp [Cls, hc, hD, hA]
     · have hc : ¬ ∃ mo', g.obligations.val = [mo'] ∧ toPos mo'.position = toPos label ∧
           ∃ args, toPat mo'.pattern = .app (symbol) args ∧ ∀ a ∈ args, a = .omega := by
-        rintro ⟨mo', hmo', hp, args', hf'', -⟩
+        rintro ⟨mo', hmo', hp', -⟩
         rw [hmo, List.cons.injEq] at hmo'
         obtain ⟨rfl, -⟩ := hmo'
-        exact hr ⟨by simp [hf'', Pat.hd], hp⟩
-      simp only [hr, decide_false, Bool.false_eq_true, ite_false, h2, Std.bind_ok]
+        exact hp hp'
+      simp only [hp, decide_false, Bool.false_eq_true, ite_false, h3, Std.bind_ok]
       by_cases hD : ∃ mo ∈ g.obligations.val, toPos mo.position = toPos label ∧
           (toPat mo.pattern).hd ≠ some (symbol) <;>
         by_cases hA : ∃ mo ∈ g.obligations.val, toPos mo.position = toPos label <;>
@@ -337,7 +366,7 @@ theorem classify_ok (g : MatchGoal) (symbol : DataFunctionSymbol) (label : DataP
     have hc : ¬ ∃ mo', g.obligations.val = [mo'] ∧ toPos mo'.position = toPos label ∧
         ∃ args, toPat mo'.pattern = .app (symbol) args ∧ ∀ a ∈ args, a = .omega := by
       rintro ⟨mo', hmo', -⟩; exact hl (by simp [hmo'])
-    simp only [hlen, ite_false, h3, Std.bind_ok]
+    simp only [hlen, ite_false, h4, Std.bind_ok]
     by_cases hD : ∃ mo ∈ g.obligations.val, toPos mo.position = toPos label ∧
         (toPat mo.pattern).hd ≠ some (symbol) <;>
       by_cases hA : ∃ mo ∈ g.obligations.val, toPos mo.position = toPos label <;>
@@ -349,11 +378,11 @@ theorem classify_ok (g : MatchGoal) (symbol : DataFunctionSymbol) (label : DataP
 first argument having number `i`. -/
 def argList (p : Position) : List (Pat F) → ℕ → List (At F)
   | [], _ => []
-  | a :: ts, i => (if a = .omega then [] else [(a, p ++ [i])]) ++ argList p ts (i + 1)
+  | a :: ts, i => (if a = .omega then [] else [⟨a, p ++ [i]⟩]) ++ argList p ts (i + 1)
 
 theorem argList_append (p : Position) (xs : List (Pat F)) (a : Pat F) (i : ℕ) :
     argList p (xs ++ [a]) i =
-      argList p xs i ++ (if a = .omega then [] else [(a, p ++ [i + xs.length])]) := by
+      argList p xs i ++ (if a = .omega then [] else [⟨a, p ++ [i + xs.length]⟩]) := by
   induction xs generalizing i with
   | nil => simp [argList]
   | cons x xs ih =>
@@ -363,12 +392,13 @@ theorem argList_append (p : Position) (xs : List (Pat F)) (a : Pat F) (i : ℕ) 
 /-- `MatchObligation::clone` keeps the pattern (as read by `toPat`) and the indices. -/
 theorem obl_clone_ok (mo : MatchObligation) :
     ∃ mo', merc_sabre.set_automaton.automaton.MatchObligation.Insts.CoreCloneClone.clone mo =
-      ok mo' ∧ toPat mo'.pattern = toPat mo.pattern ∧ idx mo'.position = idx mo.position := by
-  obtain ⟨e, he, hev⟩ := toPat_clone mo.pattern
+      ok mo' ∧ toPat mo'.pattern = toPat mo.pattern ∧ idx mo'.position = idx mo.position ∧
+      mo'.pattern = mo.pattern := by
+  have he := merc_data.data_expression.inner.DataExpression.clone_spec mo.pattern
   obtain ⟨p, hp, hpv⟩ := pos_clone_ok mo.position
-  exact ⟨{ pattern := e, position := p }, by
+  exact ⟨{ pattern := mo.pattern, position := p }, by
     simp [merc_sabre.set_automaton.automaton.MatchObligation.Insts.CoreCloneClone.clone, he, hp],
-    hev, hpv⟩
+    rfl, hpv, rfl⟩
 
 /-- The positions of the obligations `os` either occur in `old` or extend `p` by one index. -/
 def NewOrOld (old : List MatchObligation) (p : DataPosition) (x : MatchObligation) : Prop :=
@@ -383,7 +413,8 @@ theorem reduce_obligation_ok (mo : MatchObligation) (arity : Std.Usize)
     ∃ new', merc_sabre.set_automaton.automaton.State.reduce_obligation mo arity new = ok new' ∧
       new'.val.map (absObl) = new.val.map (absObl) ++ argList (toPos mo.position) args 1 ∧
       new'.val.length ≤ new.val.length + args.length ∧
-      ∀ x ∈ new'.val, NewOrOld new.val mo.position x := by
+      (∀ x ∈ new'.val, NewOrOld new.val mo.position x) ∧
+      (∀ x ∈ new'.val, x ∈ new.val ∨ Dom x.pattern) := by
   obtain ⟨av, hav, havm, havd⟩ := toPat_arguments _ _ _ hD hpat
   have hlav : av.val.length = args.length := by rw [← havm, List.length_map]
   have hle : alloc.vec.Vec.len av ≤ arity := by
@@ -398,9 +429,10 @@ theorem reduce_obligation_ok (mo : MatchObligation) (arity : Std.Usize)
       q.1.val.map (absObl) = new.val.map (absObl) ++
         argList (toPos mo.position) ((av.val.take q.2.val).map toPat) 1 ∧
       q.1.val.length ≤ new.val.length + q.2.val ∧
-      ∀ x ∈ q.1.val, NewOrOld new.val mo.position x)
-  · rintro ⟨n, i⟩ ⟨hi, hn, hnl, hno⟩
-    dsimp only at hi hn hnl hno
+      (∀ x ∈ q.1.val, NewOrOld new.val mo.position x) ∧
+      (∀ x ∈ q.1.val, x ∈ new.val ∨ Dom x.pattern))
+  · rintro ⟨n, i⟩ ⟨hi, hn, hnl, hno, hndom⟩
+    dsimp only at hi hn hnl hno hndom
     unfold merc_sabre.set_automaton.automaton.State.reduce_obligation_loop.body
     by_cases h : i.val < av.val.length
     · obtain ⟨j, hj, hjv⟩ := usize_succ_ok i (by have := av.property; scalar_tac)
@@ -410,22 +442,22 @@ theorem reduce_obligation_ok (mo : MatchObligation) (arity : Std.Usize)
       by_cases e : toPat av.val[i.val] = .omega
       · simp only [(vec_len_lt av i).2 h, ite_true, vec_index_ok av i h, Std.bind_ok,
           is_variable _ (havd _ (List.getElem_mem h)), e, decide_true, hj, WP.spec_ok]
-        refine ⟨⟨by omega, ?_, by omega, hno⟩, by omega⟩
+        refine ⟨⟨by omega, ?_, by omega, hno, hndom⟩, by omega⟩
         rw [hjv, htake, argList_append, hn]
         simp [e]
       · obtain ⟨p1, hp1, hp1v⟩ := pos_clone_ok mo.position
         obtain ⟨p2, hp2, hp2v⟩ := pos_push_ok p1 j (by rw [hp1v]; exact hb)
-        obtain ⟨d1, hd1, hd1v⟩ := toPat_clone av.val[i.val]
+        have hd1 := merc_data.data_expression.inner.DataExpression.clone_spec av.val[i.val]
         have hpush : n.val.length < Std.Usize.max := by omega
         obtain ⟨n1, hn1, hn1v⟩ := exists_ok_of_spec (alloc.vec.Vec.push_spec n
-          ({ pattern := d1, position := p2 } : MatchObligation) hpush)
+          ({ pattern := av.val[i.val], position := p2 } : MatchObligation) hpush)
         simp only [(vec_len_lt av i).2 h, ite_true, vec_index_ok av i h, Std.bind_ok,
           is_variable _ (havd _ (List.getElem_mem h)), e, decide_false, Bool.false_eq_true, ite_false, hj, hp1, hp2, hd1, hn1,
           WP.spec_ok]
-        refine ⟨⟨by omega, ?_, by rw [hn1v]; simp; omega, ?_⟩, by omega⟩
+        refine ⟨⟨by omega, ?_, by rw [hn1v]; simp; omega, ?_, ?_⟩, by omega⟩
         · rw [hjv, htake, argList_append, hn1v, List.map_append, hn]
           simp only [e, ite_false, List.map_cons, List.map_nil, List.append_assoc,
-            List.length_map, List.length_take, absObl, hd1v]
+            List.length_map, List.length_take, absObl]
           congr 3
           rw [toPos_eq, hp2v, hp1v, List.map_append, ← toPos_eq]
           simp [hjv, Nat.min_eq_left (le_of_lt h)]
@@ -435,24 +467,29 @@ theorem reduce_obligation_ok (mo : MatchObligation) (arity : Std.Usize)
           rcases hx with hx | rfl
           · exact hno x hx
           · exact Or.inr (by simp [hp2v, hp1v])
+        · intro x hx
+          rw [hn1v, List.mem_append, List.mem_singleton] at hx
+          rcases hx with hx | rfl
+          · exact hndom x hx
+          · exact Or.inr (havd _ (List.getElem_mem h))
     · have h' : ¬ i < alloc.vec.Vec.len av := fun h'' => h ((vec_len_lt av i).1 h'')
       simp only [h', ite_false, WP.spec_ok]
       have : i.val = av.val.length := by omega
       rw [this, List.take_length, havm] at hn
       rw [this, hlav] at hnl
-      exact ⟨hn, hnl, hno⟩
-  · exact ⟨by simp, by simp [argList], by simp, fun x hx => Or.inl hx⟩
+      exact ⟨hn, hnl, hno, hndom⟩
+  · exact ⟨by simp, by simp [argList], by simp, fun x hx => Or.inl hx, fun x hx => Or.inl hx⟩
 
 /-- What `reduce_obligations` does to one obligation, read as `ℓ@p`: an obligation at the label
 `l` with head `f` is replaced by the obligations for its arguments that are not `ω`. -/
 def redObl (f : F) (l : Position) (a : At F) : List (At F) :=
-  if a.2 = l ∧ a.1.hd = some f then
-    match a.1 with
-    | .app _ args => argList a.2 args 1
+  if a.pos = l ∧ a.pat.hd = some f then
+    match a.pat with
+    | .app _ args => argList a.pos args 1
     | .omega => []
   else [a]
 
-theorem absObl_toPos (mo : MatchObligation) : (absObl mo).2 = toPos mo.position := rfl
+theorem absObl_toPos (mo : MatchObligation) : (absObl mo).pos = toPos mo.position := rfl
 
 /-- Two obligations of a list with distinct positions that are both at `l` are the same one. -/
 theorem not_mem_take_of_nodup (os : List MatchObligation) (i : ℕ) (h : i < os.length)
@@ -481,7 +518,8 @@ theorem reduce_obligations_ok (ar : F → ℕ) (mg : MatchGoal) (symbol : DataFu
     ∃ n, merc_sabre.set_automaton.automaton.State.reduce_obligations mg symbol label arity =
       ok n ∧ n.val.map (absObl) =
         (mg.obligations.val.map (absObl)).flatMap (redObl (symbol) (toPos label)) ∧
-      ∀ x ∈ n.val, Bounded x.position := by
+      (∀ x ∈ n.val, Bounded x.position) ∧
+      (∀ x ∈ n.val, Dom x.pattern) := by
   apply exists_ok_of_spec
   unfold merc_sabre.set_automaton.automaton.State.reduce_obligations
     merc_sabre.set_automaton.automaton.State.reduce_obligations_loop
@@ -491,9 +529,10 @@ theorem reduce_obligations_ok (ar : F → ℕ) (mg : MatchGoal) (symbol : DataFu
       q.1.val.map (absObl) = ((mg.obligations.val.take q.2.val).map (absObl)).flatMap (redObl (symbol) (toPos label)) ∧
       q.1.val.length ≤ q.2.val + (if ∃ mo ∈ mg.obligations.val.take q.2.val, toPos mo.position = toPos label
         then arity.val else 0) ∧
-      ∀ x ∈ q.1.val, Bounded x.position)
-  · rintro ⟨n, i⟩ ⟨hi, hn, hnl, hnb⟩
-    dsimp only at hi hn hnl hnb
+      (∀ x ∈ q.1.val, Bounded x.position) ∧
+      (∀ x ∈ q.1.val, Dom x.pattern))
+  · rintro ⟨n, i⟩ ⟨hi, hn, hnl, hnb, hndom⟩
+    dsimp only at hi hn hnl hnb hndom
     unfold merc_sabre.set_automaton.automaton.State.reduce_obligations_loop.body
     by_cases h : i.val < mg.obligations.val.length
     · obtain ⟨j, hj, hjv⟩ := usize_succ_ok i (by have := mg.obligations.property; scalar_tac)
@@ -513,13 +552,13 @@ theorem reduce_obligations_ok (ar : F → ℕ) (mg : MatchGoal) (symbol : DataFu
         have hnot := not_mem_take_of_nodup mg.obligations.val i.val h hnd (toPos label) hr.2
         rw [ite_eq_right hnot] at hnl
         have hbi : (idx mg.obligations.val[i.val].position).length < Std.Usize.max := hb _ hmem
-        obtain ⟨n1, hn1, hn1v, hn1l, hn1o⟩ := reduce_obligation_ok mg.obligations.val[i.val] arity n (symbol) args hf'
+        obtain ⟨n1, hn1, hn1v, hn1l, hn1o, hn1d⟩ := reduce_obligation_ok mg.obligations.val[i.val] arity n (symbol) args hf'
           (hdom _ (List.getElem_mem _))
           (by omega) hbi (by omega)
         simp only [(vec_len_lt mg.obligations i).2 h, ite_true,
           vec_index_ok mg.obligations i h, Std.bind_ok, is_reduced_ok _ symbol label hne,
           hr, and_self, decide_true, hn1, hj, WP.spec_ok]
-        refine ⟨⟨by omega, ?_, ?_, ?_⟩, by omega⟩
+        refine ⟨⟨by omega, ?_, ?_, ?_, ?_⟩, by omega⟩
         · rw [hjv, hflat, hn1v, hn]
           congr 1
           simp [redObl, absObl, hf', hr.2, Pat.hd]
@@ -535,7 +574,11 @@ theorem reduce_obligations_ok (ar : F → ℕ) (mg : MatchGoal) (symbol : DataFu
             have : (idx mg.obligations.val[i.val].position).length = (toPos label).length := by
               rw [← length_toPos, hr.2]
             omega
-      · obtain ⟨mo1, hmo1, hmo1p, hmo1i⟩ := obl_clone_ok mg.obligations.val[i.val]
+        · intro x hx
+          rcases hn1d x hx with hx | hx
+          · exact hndom x hx
+          · exact hx
+      · obtain ⟨mo1, hmo1, hmo1p, hmo1i, hmo1eq⟩ := obl_clone_ok mg.obligations.val[i.val]
         have hpush : n.val.length < Std.Usize.max := by
           split_ifs at hnl <;> omega
         obtain ⟨n1, hn1, hn1v⟩ := exists_ok_of_spec (alloc.vec.Vec.push_spec n mo1 hpush)
@@ -544,13 +587,13 @@ theorem reduce_obligations_ok (ar : F → ℕ) (mg : MatchGoal) (symbol : DataFu
         simp only [(vec_len_lt mg.obligations i).2 h, ite_true,
           vec_index_ok mg.obligations i h, Std.bind_ok, is_reduced_ok _ symbol label hne,
           hrd, Bool.false_eq_true, ite_false, hmo1, hn1, hj, WP.spec_ok]
-        refine ⟨⟨by omega, ?_, ?_, ?_⟩, by omega⟩
+        refine ⟨⟨by omega, ?_, ?_, ?_, ?_⟩, by omega⟩
         · rw [hjv, hflat, hn1v, List.map_append, hn]
           congr 1
           have e1 : absObl mo1 = absObl mg.obligations.val[i.val] := by
             simp [absObl, hmo1p, toPos_eq, hmo1i]
-          have hcond : ¬ ((absObl mg.obligations.val[i.val]).2 = toPos label ∧
-              (absObl mg.obligations.val[i.val]).1.hd = some (symbol)) :=
+          have hcond : ¬ ((absObl mg.obligations.val[i.val]).pos = toPos label ∧
+              (absObl mg.obligations.val[i.val]).pat.hd = some (symbol)) :=
             fun hh => hr ⟨hh.2, hh.1⟩
           rw [redObl, ite_eq_right hcond]
           simp [e1]
@@ -570,13 +613,18 @@ theorem reduce_obligations_ok (ar : F → ℕ) (mg : MatchGoal) (symbol : DataFu
           · exact hnb x hx
           · show (idx x.position).length < Std.Usize.max
             rw [hmo1i]; exact hb _ hmem
+        · intro x hx
+          rw [hn1v, List.mem_append, List.mem_singleton] at hx
+          rcases hx with hx | rfl
+          · exact hndom x hx
+          · rw [hmo1eq]; exact hdom _ hmem
     · have h' : ¬ i < alloc.vec.Vec.len mg.obligations :=
         fun h'' => h ((vec_len_lt mg.obligations i).1 h'')
       simp only [h', ite_false, WP.spec_ok]
       have : i.val = mg.obligations.val.length := by omega
       rw [this, List.take_length] at hn
-      exact ⟨hn, hnb⟩
-  · exact ⟨by simp, by simp, by simp, by simp⟩
+      exact ⟨hn, hnb, hndom⟩
+  · exact ⟨by simp, by simp, by simp, by simp, by simp⟩
 
 /-! ### Cloning and sorting -/
 
@@ -618,7 +666,7 @@ theorem forall₂_map {α γ : Type} {R : α → α → Prop} {F : α → γ}
 
 /-- What a clone of an obligation keeps. -/
 def OblSame (mo mo' : MatchObligation) : Prop :=
-  absObl mo' = absObl mo ∧ idx mo'.position = idx mo.position
+  absObl mo' = absObl mo ∧ idx mo'.position = idx mo.position ∧ mo'.pattern = mo.pattern
 
 /-- `MatchGoal::clone` keeps the goal as the theory reads it, the counter, and the obligations
 elementwise. -/
@@ -632,8 +680,8 @@ theorem goal_clone_ok (g : MatchGoal) :
   obtain ⟨v, hv, hvR⟩ := vec_clone_rel
     merc_sabre.set_automaton.automaton.MatchObligation.Insts.CoreCloneClone (OblSame)
     g.obligations (fun mo _ => by
-      obtain ⟨mo', h1, h2, h3⟩ := obl_clone_ok mo
-      exact ⟨mo', h1, by simp [absObl, h2, toPos_eq, h3], h3⟩)
+      obtain ⟨mo', h1, h2, h3, h4⟩ := obl_clone_ok mo
+      exact ⟨mo', h1, by simp [absObl, h2, toPos_eq, h3], h3, h4⟩)
   obtain ⟨r, hr, hrv⟩ := rule_clone g.announcement.rule
   obtain ⟨p, hp, hpv⟩ := pos_clone_ok g.announcement.position
   have hrr : r = g.announcement.rule :=
@@ -702,7 +750,7 @@ theorem at_app_succ (f : F) (args : List (Pat F)) (j : ℕ) :
 
 theorem mem_argList (p : Position) (x : At F) : ∀ (args : List (Pat F)) (k : ℕ),
     x ∈ argList p args k ↔
-      ∃ j, ∃ h : j < args.length, args[j] ≠ .omega ∧ x = (args[j], p ++ [k + j])
+      ∃ j, ∃ h : j < args.length, args[j] ≠ .omega ∧ x = ⟨args[j], p ++ [k + j]⟩
   | [], k => by simp [argList]
   | a :: ts, k => by
     rw [argList, List.mem_append, mem_argList p x ts (k + 1)]
@@ -735,7 +783,7 @@ theorem argList_eq_nil (p : Position) : ∀ (args : List (Pat F)) (k : ℕ),
     by_cases ha : a = .omega <;> simp [ha]
 
 theorem redObl_eq_nil (f : F) (l : Position) (a : At F) :
-    redObl f l a = [] ↔ a.2 = l ∧ ∃ args, a.1 = .app f args ∧ ∀ x ∈ args, x = .omega := by
+    redObl f l a = [] ↔ a.pos = l ∧ ∃ args, a.pat = .app f args ∧ ∀ x ∈ args, x = .omega := by
   obtain ⟨pa, q⟩ := a
   unfold redObl
   by_cases h : q = l ∧ pa.hd = some f
@@ -753,17 +801,17 @@ theorem redObl_eq_nil (f : F) (l : Position) (a : At F) :
 
 /-- On obligations at `l` that all have head `f` and arity `ar f`, `redObl` is `reduce`. -/
 theorem redObl_toFinset (ar : F → ℕ) (f : F) (l : Position) (A : List (At F))
-    (hA : ∀ a ∈ A, a.2 = l → ∃ args, a.1 = .app f args ∧ args.length = ar f) :
+    (hA : ∀ a ∈ A, a.pos = l → ∃ args, a.pat = .app f args ∧ args.length = ar f) :
     (A.flatMap (redObl f l)).toFinset = reduce ar A.toFinset f l := by
   ext x
   simp only [List.mem_toFinset, List.mem_flatMap, reduce, Finset.mem_union, Finset.mem_filter,
     Finset.mem_biUnion, Finset.mem_image, Finset.mem_range, List.mem_toFinset]
   constructor
   · rintro ⟨a, ha, hx⟩
-    by_cases hal : a.2 = l
+    by_cases hal : a.pos = l
     · obtain ⟨args, h1, h2⟩ := hA a ha hal
       right
-      have hr : redObl f l a = argList a.2 args 1 := by
+      have hr : redObl f l a = argList a.pos args 1 := by
         unfold redObl; rw [ite_eq_left ⟨hal, by rw [h1]; rfl⟩, h1]
       rw [hr, mem_argList] at hx
       obtain ⟨j, hj, hne, rfl⟩ := hx
@@ -781,7 +829,7 @@ theorem redObl_toFinset (ar : F → ℕ) (f : F) (l : Position) (A : List (At F)
       unfold redObl; rw [ite_eq_right (fun h => hal h.1)]; simp
     · obtain ⟨args, h1, h2⟩ := hA a ha hal
       refine ⟨a, ha, ?_⟩
-      have hr : redObl f l a = argList a.2 args 1 := by
+      have hr : redObl f l a = argList a.pos args 1 := by
         unfold redObl; rw [ite_eq_left ⟨hal, by rw [h1]; rfl⟩, h1]
       rw [hr, mem_argList]
       rw [argAt, h1, at_app_succ, List.getElem?_eq_getElem (by omega)] at hx
@@ -804,11 +852,11 @@ def GoalOK (ar : F → ℕ) (g : MatchGoal) : Prop :=
   ∀ mo ∈ g.obligations.val, toPat mo.pattern ≠ .omega ∧ (toPat mo.pattern).WF ar
 
 theorem mem_pos_absGoal (g : MatchGoal) (l : Position) :
-    l ∈ pos (absGoal g).1 ↔ ∃ mo ∈ g.obligations.val, toPos mo.position = l := by
+    l ∈ pos (absGoal g).obligations ↔ ∃ mo ∈ g.obligations.val, toPos mo.position = l := by
   simp [pos, absGoal, absObl]
 
 theorem q_absGoal (g : MatchGoal) (f : F) (l : Position) :
-    (∃ a ∈ (absGoal g).1, a.2 = l ∧ a.1.hd = some f) ↔
+    (∃ a ∈ (absGoal g).obligations, a.pos = l ∧ a.pat.hd = some f) ↔
       ∃ mo ∈ g.obligations.val, toPos mo.position = l ∧ (toPat mo.pattern).hd = some f := by
   simp [absGoal, absObl]
 
@@ -857,7 +905,7 @@ theorem flat_nil_iff (ar : F → ℕ) (f : F) (l : Position) (g : MatchGoal) (hg
 
 theorem cls_completed_iff (ar : F → ℕ) (f : F) (l : Position) (g : MatchGoal)
     (hg : GoalOK ar g) :
-    Cls f l g = .Completed ↔ (absGoal g).1 = {(shallow ar f, l)} := by
+    Cls f l g = .Completed ↔ (absGoal g).obligations = {⟨shallow ar f, l⟩} := by
   rw [cls_completed_iff_C]
   constructor
   · rintro ⟨mo, hos, hl, args, ha, hom⟩
@@ -868,14 +916,14 @@ theorem cls_completed_iff (ar : F → ℕ) (f : F) (l : Position) (g : MatchGoal
     simp [absGoal, hos, absObl, ha, hl, this, shallow]
   · intro h
     obtain ⟨hnd, hne, -⟩ := hg
-    have hall : ∀ mo ∈ g.obligations.val, absObl mo = (shallow ar f, l) := by
+    have hall : ∀ mo ∈ g.obligations.val, absObl mo = ⟨shallow ar f, l⟩ := by
       intro mo hmo
-      have : absObl mo ∈ (absGoal g).1 := by simp [absGoal]; exact ⟨mo, hmo, rfl⟩
+      have : absObl mo ∈ (absGoal g).obligations := by simp [absGoal]; exact ⟨mo, hmo, rfl⟩
       rw [h, Finset.mem_singleton] at this
       exact this
     obtain ⟨mo, rest, hos⟩ := List.exists_cons_of_ne_nil hne
     have h1 := hall mo (by simp [hos])
-    simp only [absObl, Prod.mk.injEq] at h1
+    simp only [absObl, At.mk.injEq] at h1
     refine ⟨mo, ?_, h1.2, List.replicate (ar f) .omega, h1.1, fun a ha => (List.mem_replicate.1 ha).2⟩
     rw [hos]
     cases rest with
@@ -883,13 +931,13 @@ theorem cls_completed_iff (ar : F → ℕ) (f : F) (l : Position) (g : MatchGoal
     | cons mo2 rest =>
       exfalso
       have h2 := hall mo2 (by simp [hos])
-      simp only [absObl, Prod.mk.injEq] at h2
+      simp only [absObl, At.mk.injEq] at h2
       rw [hos] at hnd
       simp only [List.map_cons, List.nodup_cons, List.mem_cons, List.mem_map] at hnd
       exact hnd.1 (Or.inl (h1.2.trans h2.2.symm))
 
 theorem cls_unchanged_iff (f : F) (l : Position) (g : MatchGoal) :
-    Cls f l g = .Unchanged ↔ l ∉ pos (absGoal g).1 := by
+    Cls f l g = .Unchanged ↔ l ∉ pos (absGoal g).obligations := by
   rw [mem_pos_absGoal]
   unfold Cls
   split_ifs with h1 h2 h3
@@ -908,8 +956,8 @@ theorem cls_unchanged_iff (f : F) (l : Position) (g : MatchGoal) :
 `ar f`. -/
 theorem atl_of_q (ar : F → ℕ) (f : F) (l : Position) (g : MatchGoal) (hg : GoalOK ar g)
     (hq : ∃ mo ∈ g.obligations.val, toPos mo.position = l ∧ (toPat mo.pattern).hd = some f) :
-    ∀ a ∈ g.obligations.val.map (absObl), a.2 = l →
-      ∃ args, a.1 = .app f args ∧ args.length = ar f := by
+    ∀ a ∈ g.obligations.val.map (absObl), a.pos = l →
+      ∃ args, a.pat = .app f args ∧ args.length = ar f := by
   obtain ⟨mo, hmo, hl, hh⟩ := hq
   intro a ha hal
   obtain ⟨mo', hmo', rfl⟩ := List.mem_map.1 ha
@@ -957,7 +1005,7 @@ theorem toFinset_filter_map {α β γ : Type} [DecidableEq β] [DecidableEq γ] 
 
 /-- A reducible goal as the theory reduces it. -/
 def redGoal (f : F) (l : Position) (g : MatchGoal) : Goal F :=
-  (((g.obligations.val.map (absObl)).flatMap (redObl f l)).toFinset, absAnn g.announcement)
+  ⟨((g.obligations.val.map (absObl)).flatMap (redObl f l)).toFinset, absAnn g.announcement⟩
 
 /-- The completed, unchanged and reduced goals computed from the goals `pre`. -/
 def DRel (f : F) (l : Position) (pre c u r : List MatchGoal) : Prop :=
@@ -968,35 +1016,35 @@ def DRel (f : F) (l : Position) (pre c u r : List MatchGoal) : Prop :=
 theorem drel_deriv (ar : F → ℕ) (f : F) (l : Position) (gs c u r : List MatchGoal)
     (hg : ∀ g ∈ gs, GoalOK ar g) (h : DRel f l gs c u r) :
     absGoals (u ++ r) = deriv ar ∅ (absGoals gs) l f ∧
-    (absGoals c).image Prod.snd = eta ar (absGoals gs) l f := by
+    (absGoals c).image Goal.announcement = eta ar (absGoals gs) l f := by
   obtain ⟨hc, hu, hr⟩ := h
   constructor
   · rw [absGoals, List.map_append, List.toFinset_append, hu, hr, deriv, Finset.biUnion_empty,
       Finset.union_empty, absGoals]
     congr 1
-    · rw [toFinset_filter_map gs (absGoal) _ (fun G => l ∉ pos G.1)
+    · rw [toFinset_filter_map gs (absGoal) _ (fun G => l ∉ pos G.obligations)
         (fun g _ => by rw [decide_eq_true_iff]; exact cls_unchanged_iff f l g)
         (absGoal) id (fun _ _ _ => rfl), Finset.image_id]
     · have hiff : ∀ g ∈ gs, decide (Cls f l g = .Reducible) = true ↔
-          ((∃ a ∈ (absGoal g).1, a.2 = l ∧ a.1.hd = some f) ∧
-            reduce ar (absGoal g).1 f l ≠ ∅) := by
+          ((∃ a ∈ (absGoal g).obligations, a.pos = l ∧ a.pat.hd = some f) ∧
+            reduce ar (absGoal g).obligations f l ≠ ∅) := by
         intro g hgs
         rw [decide_eq_true_iff, cls_reducible_iff ar f l g (hg g hgs), q_absGoal]
         constructor
         · rintro ⟨hq, hne⟩
           refine ⟨hq, ?_⟩
-          rw [show (absGoal g).1 = (g.obligations.val.map (absObl)).toFinset from rfl,
+          rw [show (absGoal g).obligations = (g.obligations.val.map (absObl)).toFinset from rfl,
             ← redObl_toFinset ar f l _ (atl_of_q ar f l g (hg g hgs) hq)]
           simpa [List.toFinset_eq_empty_iff] using hne
         · rintro ⟨hq, hne⟩
           refine ⟨hq, ?_⟩
-          rw [show (absGoal g).1 = (g.obligations.val.map (absObl)).toFinset from rfl,
+          rw [show (absGoal g).obligations = (g.obligations.val.map (absObl)).toFinset from rfl,
             ← redObl_toFinset ar f l _ (atl_of_q ar f l g (hg g hgs) hq)] at hne
           simpa [List.toFinset_eq_empty_iff] using hne
       rw [toFinset_filter_map gs (absGoal) _
-        (fun G : Goal F => (∃ a ∈ G.1, a.2 = l ∧ a.1.hd = some f) ∧ reduce ar G.1 f l ≠ ∅)
+        (fun G : Goal F => (∃ a ∈ G.obligations, a.pos = l ∧ a.pat.hd = some f) ∧ reduce ar G.obligations f l ≠ ∅)
         hiff (redGoal f l)
-        (fun G => (reduce ar G.1 f l, G.2)) ?_]
+        (fun G => ⟨reduce ar G.obligations f l, G.announcement⟩) ?_]
       · ext y
         simp only [Finset.mem_filter, Finset.mem_image]
         constructor
@@ -1011,7 +1059,7 @@ theorem drel_deriv (ar : F → ℕ) (f : F) (l : Position) (gs c u r : List Matc
         rw [redObl_toFinset ar f l _ (atl_of_q ar f l g (hg g hgs) hq)]
         rfl
   · rw [absGoals, hc, eta, toFinset_filter_map gs (absGoal) _
-      (fun G => G.1 = {(shallow ar f, l)})
+      (fun G => G.obligations = {⟨shallow ar f, l⟩})
       (fun g hgs => by rw [decide_eq_true_iff]; exact cls_completed_iff ar f l g (hg g hgs))
       (absGoal) id (fun _ _ _ => rfl), Finset.image_id, absGoals]
 
@@ -1137,6 +1185,95 @@ theorem traced_push {pre xs : List MatchGoal} {g g' : MatchGoal} (h : Traced pre
   · exact traced_mono _ h x hx
   · rw [List.mem_singleton.1 hx]; exact ⟨g, by simp, hg⟩
 
+/-- Every goal in `xs` has distinct obligation positions and obligation patterns in `Dom`. -/
+def OblGood (xs : List MatchGoal) : Prop :=
+  ∀ g ∈ xs, (g.obligations.val.map (toPos ·.position)).Nodup ∧
+    ∀ mo ∈ g.obligations.val, Dom mo.pattern
+
+theorem argList_mem_pos {p : Position} :
+    ∀ {args : List (Pat F)} {k : ℕ} {a : At F}, a ∈ argList p args k →
+      ∃ j, k ≤ j ∧ a.pos = p ++ [j]
+  | [], _, _, h => by simp [argList] at h
+  | x :: xs, k, a, h => by
+    simp only [argList, List.mem_append] at h
+    rcases h with h | h
+    · by_cases hx : x = .omega
+      · simp [hx] at h
+      · simp only [hx, ite_false, List.mem_singleton] at h
+        exact ⟨k, le_refl _, by rw [h]⟩
+    · obtain ⟨j, hj, hp⟩ := argList_mem_pos h
+      exact ⟨j, by agrind, hp⟩
+
+theorem argList_pos_nodup (p : Position) :
+    ∀ (args : List (Pat F)) (k : ℕ), ((argList p args k).map (·.pos)).Nodup
+  | [], _ => by simp [argList]
+  | x :: xs, k => by
+    have ih := argList_pos_nodup p xs (k + 1)
+    by_cases hx : x = .omega
+    · simp [argList, hx, ih]
+    · simp only [argList, hx, ite_false, List.map_cons,
+        List.cons_append, List.nil_append, List.nodup_cons, List.mem_map]
+      refine ⟨?_, ih⟩
+      rintro ⟨a, ha, hp⟩
+      obtain ⟨j, hj, hjp⟩ := argList_mem_pos ha
+      rw [hjp] at hp
+      have hjk : j = k := by simpa using hp
+      agrind
+
+theorem redObl_mem_pos {f : F} {l : Position} {a b : At F} (h : b ∈ redObl f l a) :
+    b.pos = a.pos ∨ (a.pos = l ∧ ∃ j, b.pos = l ++ [j]) := by
+  unfold redObl at h
+  split_ifs at h with hc
+  · cases ha : a.pat with
+    | omega => simp [ha] at h
+    | app g args =>
+      simp only [ha] at h
+      obtain ⟨j, -, hp⟩ := argList_mem_pos h
+      exact Or.inr ⟨hc.1, j, by rw [hp, hc.1]⟩
+  · simp only [List.mem_singleton] at h
+    exact Or.inl (by rw [h])
+
+theorem redObl_pos_nodup (f : F) (l : Position) (a : At F) :
+    ((redObl f l a).map (·.pos)).Nodup := by
+  unfold redObl
+  split_ifs with hc
+  · cases a.pat with
+    | omega => simp
+    | app g args => exact argList_pos_nodup a.pos args 1
+  · simp
+
+theorem flatMap_redObl_pos_nodup (f : F) (l : Position) :
+    ∀ (A : List (At F)), (A.map (·.pos)).Nodup →
+      (∀ a ∈ A, Position.Comparable a.pos l → a.pos = l) →
+      ((A.flatMap (redObl f l)).map (·.pos)).Nodup
+  | [], _, _ => by simp
+  | a :: A, hnd, hcmp => by
+    simp only [List.map_cons, List.nodup_cons, List.mem_map] at hnd
+    have ih := flatMap_redObl_pos_nodup f l A hnd.2 (fun b hb => hcmp b (List.mem_cons_of_mem _ hb))
+    rw [List.flatMap_cons, List.map_append, List.nodup_append]
+    refine ⟨redObl_pos_nodup f l a, ih, ?_⟩
+    intro p1 hp1 p2 hp2 heq
+    subst heq
+    rw [List.mem_map] at hp1 hp2
+    obtain ⟨b1, hb1, rfl⟩ := hp1
+    obtain ⟨b2, hb2, hb2e⟩ := hp2
+    rw [List.mem_flatMap] at hb2
+    obtain ⟨c, hcA, hb2c⟩ := hb2
+    have hca : c.pos ≠ a.pos := fun e => hnd.1 ⟨c, hcA, e⟩
+    rcases redObl_mem_pos hb1 with h1 | ⟨ha_l, j1, h1⟩
+    · rcases redObl_mem_pos hb2c with h2 | ⟨hc_l, j2, h2⟩
+      · exact hca (by rw [← h2, hb2e, h1])
+      · have hac : Position.Comparable a.pos l := by
+          rw [← h1, ← hb2e, h2]; exact Or.inl (List.prefix_append l [j2])
+        have ha_eq : a.pos = l := hcmp a List.mem_cons_self hac
+        exact hca (hc_l.trans ha_eq.symm)
+    · rcases redObl_mem_pos hb2c with h2 | ⟨hc_l, j2, h2⟩
+      · have hcc : Position.Comparable c.pos l := by
+          rw [← h2, hb2e, h1]; exact Or.inl (List.prefix_append l [j1])
+        have hc_eq : c.pos = l := hcmp c (List.mem_cons_of_mem _ hcA) hcc
+        exact hca (hc_eq.trans ha_l.symm)
+      · exact hca (hc_l.trans ha_l.symm)
+
 /-- The invariant of the loop: the first `g` goals have been distributed. -/
 def DInv (gs : List MatchGoal) (f : F) (l : Position)
     (st : alloc.vec.Vec MatchGoal × alloc.vec.Vec MatchGoal × alloc.vec.Vec MatchGoal ×
@@ -1145,7 +1282,8 @@ def DInv (gs : List MatchGoal) (f : F) (l : Position)
     DRel f l (gs.take st.2.2.2.val) st.1.val st.2.1.val st.2.2.1.val ∧
     DCount f l (gs.take st.2.2.2.val) st.2.1.val st.2.2.1.val ∧
     DRelR f l (gs.take st.2.2.2.val) st.1.val ∧
-    Traced (gs.take st.2.2.2.val) st.2.1.val ∧ Traced (gs.take st.2.2.2.val) st.2.2.1.val
+    Traced (gs.take st.2.2.2.val) st.2.1.val ∧ Traced (gs.take st.2.2.2.val) st.2.2.1.val ∧
+    OblGood st.2.1.val ∧ OblGood st.2.2.1.val
 
 theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSymbol)
     (arity : Std.Usize) (har : arity.val = ar (symbol)) (hinv : StepInv ar s)
@@ -1157,10 +1295,11 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
             y.2.2.val ∧
             DCount (symbol) (toPos s.label) s.match_goals.val y.2.1.val y.2.2.val ∧
             DRelR (symbol) (toPos s.label) s.match_goals.val y.1.val ∧
-            Traced s.match_goals.val y.2.1.val ∧ Traced s.match_goals.val y.2.2.val
+            Traced s.match_goals.val y.2.1.val ∧ Traced s.match_goals.val y.2.2.val ∧
+            OblGood y.2.1.val ∧ OblGood y.2.2.val
         | .cont x' => DInv s.match_goals.val (symbol) (toPos s.label) x' ∧
             s.match_goals.val.length - x'.2.2.2.val < s.match_goals.val.length - g.val ⦄ := by
-  obtain ⟨hle, hd, hdc, hdr, htu, htr⟩ := hst
+  obtain ⟨hle, hd, hdc, hdr, htu, htr, hgu, hgr⟩ := hst
   dsimp only at hle hd hdc
   unfold merc_sabre.set_automaton.automaton.State.compute_derivative_loop.body
   by_cases h : g.val < s.match_goals.val.length
@@ -1186,7 +1325,8 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
         t.2.2.val ∧
       DRelR (symbol) (toPos s.label) (s.match_goals.val.take (g.val + 1)) t.1.val ∧
       Traced (s.match_goals.val.take (g.val + 1)) t.2.1.val ∧
-      Traced (s.match_goals.val.take (g.val + 1)) t.2.2.val)
+      Traced (s.match_goals.val.take (g.val + 1)) t.2.2.val ∧
+      OblGood t.2.1.val ∧ OblGood t.2.2.val)
     · rw [htake]
       cases hc : Cls (symbol) (toPos s.label) s.match_goals.val[g.val] with
       | Completed =>
@@ -1197,12 +1337,12 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
         exact ⟨drel_completed hc (absGoal_of_clone hR hann) hd,
           dcount_other (by rw [hc]; decide) (by rw [hc]; decide) hdc,
           drelR_completed hc (by simp [ruleAnn, hrule, toPos_eq, hpos]) hdr,
-          traced_mono _ htu, traced_mono _ htr⟩
+          traced_mono _ htu, traced_mono _ htr, hgu, hgr⟩
       | Discarded =>
         simp only [WP.spec_ok]
         exact ⟨drel_discarded hc hd,
           dcount_other (by rw [hc]; decide) (by rw [hc]; decide) hdc,
-          drelR_other (by rw [hc]; decide) hdr, traced_mono _ htu, traced_mono _ htr⟩
+          drelR_other (by rw [hc]; decide) hdr, traced_mono _ htu, traced_mono _ htr, hgu, hgr⟩
       | Unchanged =>
         obtain ⟨g', hg', hR, hann, hpos, hss, hrule⟩ := goal_clone_ok s.match_goals.val[g.val]
         have hlen0 : (0#usize).val < g'.obligations.val.length := by
@@ -1222,11 +1362,28 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
         simp only [hg', Std.bind_ok, vec_index_ok _ _ hlen0, hb, hif, hu',
           WP.spec_ok]
         rw [huv]
+        have hgu' : OblGood (u.val ++ [{ g' with announcement := { g'.announcement with
+            symbols_seen := if b = true then k else g'.announcement.symbols_seen } }]) := by
+          intro x hx
+          rcases List.mem_append.1 hx with hx | hx
+          · exact hgu x hx
+          · rw [List.mem_singleton.1 hx]
+            have hpos_eq : g'.obligations.val.map (toPos ·.position) =
+                (s.match_goals.val[g.val]).obligations.val.map (toPos ·.position) :=
+              forall₂_map hR (fun _ _ h => by simp [toPos_eq, h.2.1])
+            refine ⟨by rw [hpos_eq]; exact hgood.1, fun mo hmo => ?_⟩
+            obtain ⟨idx_m, hidx_m, rfl⟩ := List.getElem_of_mem hmo
+            have hidx_l : idx_m < (s.match_goals.val[g.val]).obligations.val.length := by
+              rw [hR.length_eq]; exact hidx_m
+            have hsame : OblSame ((s.match_goals.val[g.val]).obligations.val[idx_m])
+                (g'.obligations.val[idx_m]) := (List.forall₂_iff_get.1 hR).2 idx_m hidx_l hidx_m
+            rw [hsame.2.2]
+            exact hinv.oblDom hmem _ (List.getElem_mem hidx_l)
         exact ⟨drel_unchanged hc (by rw [← absGoal_of_clone hR hann]; rfl) hd,
           dcount_unchanged hc hR.length_eq.symm hdc, drelR_other (by rw [hc]; decide) hdr,
-          traced_push htu (by simp [ruleAnn, hrule, toPos_eq, hpos]), traced_mono _ htr⟩
+          traced_push htu (by simp [ruleAnn, hrule, toPos_eq, hpos]), traced_mono _ htr, hgu', hgr⟩
       | Reducible =>
-        obtain ⟨n, hn, hnv, hnb⟩ := reduce_obligations_ok ar _ symbol s.label arity har
+        obtain ⟨n, hn, hnv, hnb, hndom⟩ := reduce_obligations_ok ar _ symbol s.label arity har
           (hinv.obl hmem) (hinv.oblDom hmem) hgood.1 (hinv.bounded.2 _ hmem).2 hs.1 (hs.2 _ hmem).2
         obtain ⟨s1, hs1, hperm⟩ := sort_by_len_ok n.slice hnb
         obtain ⟨g', hg', hR, hann, hpos, hss, hrule⟩ := goal_clone_ok s.match_goals.val[g.val]
@@ -1249,15 +1406,32 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
           ok (c, u, v6)) _
         simp only [hs1, hg', hk, hr', Std.bind_ok, WP.spec_ok]
         rw [hrv]
+        have hgr' : OblGood (r.val ++
+            [⟨⟨s1⟩, ⟨g'.announcement.rule, g'.announcement.position, k⟩⟩]) := by
+          intro x hx
+          rcases List.mem_append.1 hx with hx | hx
+          · exact hgr x hx
+          · rw [List.mem_singleton.1 hx]
+            have hnd_n : (n.val.map (toPos ·.position)).Nodup := by
+              have hmap : n.val.map (toPos ·.position) = (n.val.map absObl).map (·.pos) := by
+                rw [List.map_map]; rfl
+              rw [hmap, hnv]
+              apply flatMap_redObl_pos_nodup symbol (toPos s.label)
+              · rw [List.map_map]; exact hgood.1
+              · intro a ha hc_a
+                obtain ⟨mo, hmo, rfl⟩ := List.mem_map.1 ha
+                exact hinv.comparable_label _ hmem mo hmo hc_a
+            refine ⟨(hperm.map (toPos ·.position)).nodup_iff.2 hnd_n, fun mo hmo => ?_⟩
+            exact hndom mo (hperm.subset hmo)
         refine ⟨drel_reducible hc ?_ hd, dcount_reducible hc ?_ hdc,
           drelR_other (by rw [hc]; decide) hdr, traced_mono _ htu,
-          traced_push htr (by simp [ruleAnn, hrule, toPos_eq, hpos])⟩
+          traced_push htr (by simp [ruleAnn, hrule, toPos_eq, hpos]), hgu, hgr'⟩
         rotate_left
         · show s1.val.length = _
           rw [hperm.length_eq]
           show n.val.length = _
           rw [← hnv, List.length_map]
-        show ((s1.val.map (absObl)).toFinset, absAnn g'.announcement) = _
+        show (⟨(s1.val.map (absObl)).toFinset, absAnn g'.announcement⟩ : Goal _) = _
         rw [redGoal, ← hnv, hann]
         congr 1
         exact List.toFinset_eq_of_perm _ _ (hperm.map _)
@@ -1270,7 +1444,7 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
     simp only [h', ite_false, WP.spec_ok]
     have : g.val = s.match_goals.val.length := by omega
     rw [this, List.take_length] at hd hdc hdr htu htr
-    exact ⟨hd, hdc, hdr, htu, htr⟩
+    exact ⟨hd, hdc, hdr, htu, htr, hgu, hgr⟩
 
 theorem deriv_loop_ok (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSymbol)
     (arity : Std.Usize) (har : arity.val = ar (symbol)) (hinv : StepInv ar s)
@@ -1281,7 +1455,8 @@ theorem deriv_loop_ok (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSymbo
       DRel (symbol) (toPos s.label) s.match_goals.val y.1.val y.2.1.val y.2.2.val ∧
       DCount (symbol) (toPos s.label) s.match_goals.val y.2.1.val y.2.2.val ∧
       DRelR (symbol) (toPos s.label) s.match_goals.val y.1.val ∧
-      Traced s.match_goals.val y.2.1.val ∧ Traced s.match_goals.val y.2.2.val := by
+      Traced s.match_goals.val y.2.1.val ∧ Traced s.match_goals.val y.2.2.val ∧
+      OblGood y.2.1.val ∧ OblGood y.2.2.val := by
   apply exists_ok_of_spec
   unfold merc_sabre.set_automaton.automaton.State.compute_derivative_loop
   have : (fun (x : alloc.vec.Vec MatchGoal × alloc.vec.Vec MatchGoal ×
@@ -1303,10 +1478,11 @@ theorem deriv_loop_ok (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSymbo
     rintro (y | x') hp <;> exact hp
   · exact ⟨by simp, by simp [DRel, alloc.vec.Vec.new], by simp [DCount, alloc.vec.Vec.new],
       by simp [DRelR, alloc.vec.Vec.new], by simp [Traced, alloc.vec.Vec.new],
-      by simp [Traced, alloc.vec.Vec.new]⟩
+      by simp [Traced, alloc.vec.Vec.new], by simp [OblGood, alloc.vec.Vec.new],
+      by simp [OblGood, alloc.vec.Vec.new]⟩
 
 /-- **`compute_derivative`** computes `deriv` (without fresh goals) and `eta`. -/
-theorem compute_derivative_spec (ar : F → ℕ) : ComputeDerivativeSpec ar := by
+theorem compute_derivative_spec (ar : DataFunctionSymbol → ℕ) : ComputeDerivativeSpec ar := by
   intro s symbol arity hinv hs har
   obtain ⟨⟨y1, y2, y3⟩, hy, hd, -, -⟩ := deriv_loop_ok ar s symbol arity har hinv hs
   refine ⟨{ completed := y1, unchanged := y2, reduced := y3 }, ?_,

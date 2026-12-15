@@ -37,7 +37,8 @@ abbrev b : Pat Sym := .app .b []
 
 /-- A state labelling: the least position of the obligations of the root goals. -/
 def L {F : Type} [DecidableEq F] (s : State F) : Position :=
-  ((s.filter fun g => g.2.2 = []).biUnion fun g => pos g.1).sort (· ≤ ·) |>.headD []
+  ((s.filter fun g => g.announcement.pos = []).biUnion fun g =>
+    pos g.obligations).sort (· ≤ ·) |>.headD []
 
 /-- Evaluate from `(s, p)` with the transition function `d`: the matches announced and the
 positions inspected. -/
@@ -49,7 +50,7 @@ def run {F : Type} [DecidableEq F] (ar : F → ℕ)
     match headAt t (p ++ L s) with
     | none => (0, 0)
     | some h =>
-      let here := ((eta ar s (L s) h).val.map fun b => (b.1, p ++ b.2), {p ++ L s})
+      let here := ((eta ar s (L s) h).val.map fun b => ⟨b.pat, p ++ b.pos⟩, {p ++ L s})
       here + (d s (L s) h).sum fun n => run ar d t fuel n.1 (p ++ n.2)
 
 /-- The matches announced on `t`. -/
@@ -76,7 +77,7 @@ def matchesAr? {F : Type} [DecidableEq F] (l t : Pat F) (p : Position) : Bool :=
 
 /-- The expected matches: all pairs of a pattern and a position of `t` that match. -/
 def expected {F : Type} [DecidableEq F] (Ls : Finset (Pat F)) (t : Pat F) : Finset (At F) :=
-  Ls.biUnion fun l => (t.dom.filter fun p => matches? l t p).image fun p => (l, p)
+  Ls.biUnion fun l => (t.dom.filter fun p => matches? l t p).image fun p => ⟨l, p⟩
 
 /-- The states reachable in at most `n` transitions, over the symbols `syms`. -/
 def reach (Ls : Finset (Pat Sym)) : ℕ → Finset (State Sym)
@@ -142,9 +143,9 @@ def LsN : Finset (Pat Nm) := {gN [.omega]}
 #guard announcedMerc Prod.snd (LsN.image Pat.rank) (gN [aN, bN]).rank = 0
 -- With one argument the pattern matches, at the root and below.
 #guard announced Prod.snd (LsN.image Pat.rank) (gN [gN [aN]]).rank =
-  {((gN [.omega]).rank, []), ((gN [.omega]).rank, [1])}
+  {⟨(gN [.omega]).rank, []⟩, ⟨(gN [.omega]).rank, [1]⟩}
 #guard announcedMerc Prod.snd (LsN.image Pat.rank) (gN [gN [aN]]).rank =
-  {((gN [.omega]).rank, []), ((gN [.omega]).rank, [1])}
+  {⟨(gN [.omega]).rank, []⟩, ⟨(gN [.omega]).rank, [1]⟩}
 
 /-! ### `OpenCorrect` -/
 
@@ -153,11 +154,11 @@ def Ls₂ : Finset (Pat Sym) := {k a b, k ω b}
 -- On the open term `k(ω, b)` the automaton inspects position 1 first and stops at the variable,
 -- so the match of `k(ω, b)` at the root is lost; with the variable replaced by `v` it is found.
 #guard L (initial Ls₂) = []
-#guard expected Ls₂ (k ω b) = {(k ω b, [])}
+#guard expected Ls₂ (k ω b) = {⟨k ω b, []⟩}
 #guard announced ar Ls₂ (k ω b) = 0
 #guard announced ar Ls₂ ((k ω b).fill .v) = (expected Ls₂ (k ω b)).val
 #guard announcedMerc ar Ls₂ ((k ω b).fill .v) = (expected Ls₂ (k ω b)).val
 -- Filling with a symbol of the patterns announces a match that the open term does not have.
-#guard announced ar Ls₂ ((k ω b).fill .a) = {(k a b, []), (k ω b, [])}
+#guard announced ar Ls₂ ((k ω b).fill .a) = {⟨k a b, []⟩, ⟨k ω b, []⟩}
 
 end MercLibTest.SetAutomatonMerc

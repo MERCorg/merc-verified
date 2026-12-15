@@ -35,7 +35,7 @@ def checkRun (pick : Finset (Config Sym) → Finset (Config Sym)) (Ls : Finset (
 /-- The tables contain every state that was found, and the initial state. -/
 def checkTables (Ls : Finset (Pat Sym)) : Bool :=
   let M := construct ar Ls L
-  decide (M.init ∈ M.states) && decide (∀ e ∈ M.delta, e.1 ∈ M.states ∧ e.2.2.1 ∈ M.states)
+  decide (M.init ∈ M.states) && decide (∀ e ∈ M.delta, e.source ∈ M.states ∧ e.target ∈ M.states)
 
 def pat : Finset (Pat Sym) := {l₃}
 def mixed : Finset (Pat Sym) := {g ω, f ω ω}

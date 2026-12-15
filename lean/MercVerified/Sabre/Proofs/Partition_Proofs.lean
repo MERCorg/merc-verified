@@ -156,6 +156,7 @@ theorem classOf_eq_of_mem (hQ : ∀ g h, Q g h → Q h g) {X : State F} {g h : G
   · intro hk; exact mem_of_rch hg (r.trans (rch_of_mem hk))
   · intro hk; exact mem_of_rch hX ((rch_symm hQ hg r).trans (rch_of_mem hk))
 
+omit [DecidableEq F] [DecidableRel Q] in
 theorem rch_mono {Q' : Goal F → Goal F → Prop} {X Y : State F} {g h : Goal F} (hg : g ∈ X)
     (hXY : X ⊆ Y) (hQ : ∀ u ∈ X, ∀ v ∈ X, Q u v → Q' u v) (r : Rch Q X g h) :
     Rch Q' Y g h ∧ h ∈ X := by
@@ -203,7 +204,7 @@ theorem classesBy_eq (hQ : ∀ g h, Q g h → Q h g) {X : State F} (B : Finset (
 end Classes
 
 /-- Goals announced at comparable positions: merc's `partition` relates them. -/
-def AnnCmp (g h : Goal F) : Prop := Comparable g.2.2 h.2.2
+def AnnCmp (g h : Goal F) : Prop := Comparable g.announcement.pos h.announcement.pos
 
 instance : DecidableRel (AnnCmp (F := F)) := fun _ _ =>
   inferInstanceAs (Decidable (Comparable _ _))
@@ -471,7 +472,7 @@ theorem slice_index_ok {α : Type} (s : Slice α) (i : Std.Usize) (h : i.val < s
 
 theorem slice_len_lt {α : Type} (s : Slice α) (i : Std.Usize) :
     (i < Slice.len s) ↔ i.val < s.val.length := by
-  rw [UScalar.lt_equiv]; simp [Slice.len_val]
+  rw [UScalar.lt_equiv]; simp
 
 omit [DecidableEq F] in
 theorem posComparable_iff (p q : Position) : Position.Comparable p q ↔ Comparable p q := by
@@ -904,7 +905,7 @@ theorem parts_abs (goals : List MatchGoal) (parts : List (alloc.vec.Vec MatchGoa
     rw [← grp_flatten KL]
     exact List.mem_flatten.2 ⟨_, List.getElem_mem hm, hb⟩
   have hpos : ∀ m (hm : m < (grp KL).length), ∀ b ∈ (grp KL)[m], ∀ h : b.2 < goals.length,
-      (absGoal goals[b.2]).2.2 = b.1 := by
+      (absGoal goals[b.2]).announcement.pos = b.1 := by
     intro m hm b hb h
     obtain ⟨h', e⟩ := hK1 b (hGKL m hm b hb)
     simp [absGoal, absAnn, e]
@@ -958,7 +959,7 @@ theorem parts_abs (goals : List MatchGoal) (parts : List (alloc.vec.Vec MatchGoa
     have hu : absGoal goals[a.2] ∈ absGoals parts[j].val := by
       rw [← e]; exact (hmemP i hi _).2 ⟨a, ha, h, rfl⟩
     obtain ⟨c, hc, h', e'⟩ := (hmemP j hj _).1 hu
-    have this : (absGoal goals[a.2]).2.2 = (absGoal goals[c.2]).2.2 := by rw [e']
+    have this : (absGoal goals[a.2]).announcement.pos = (absGoal goals[c.2]).announcement.pos := by rw [e']
     rw [hpos i hi' a ha h, hpos j hj' c hc h'] at this
     exact hdiff i j hi' hj' (Nat.ne_of_lt hij) a ha c hc (this ▸ Or.inl (List.prefix_refl _))
   · -- the classes
@@ -1022,7 +1023,6 @@ theorem parts_abs (goals : List MatchGoal) (parts : List (alloc.vec.Vec MatchGoa
       · exfalso
         have hc : Comparable b.1 (toPos goals[j].announcement.position) := by
           have := huv
-          unfold AnnCmp at this
           rwa [hpos m hm' b hb h, hpos m' hm'' _ hkG hj] at this
         exact hdiff m m' hm' hm'' e b hb _ hkG hc
 
@@ -1047,7 +1047,7 @@ theorem partition_ok (nmg : alloc.vec.Vec MatchGoal) (hb : ∀ g ∈ nmg.val, Go
         exact List.ne_nil_of_mem hg0
       · simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
         exact List.forall₂_same.2 fun g _ =>
-          (⟨List.forall₂_same.2 fun mo _ => ⟨rfl, rfl⟩, rfl, rfl, rfl⟩ : GoalClone g g)
+          (⟨List.forall₂_same.2 fun mo _ => ⟨rfl, rfl, rfl⟩, rfl, rfl, rfl⟩ : GoalClone g g)
       · simp only [List.map_cons, List.map_nil, List.toFinset_cons, List.toFinset_nil,
           insert_empty_eq]
         symm
@@ -1060,7 +1060,7 @@ theorem partition_ok (nmg : alloc.vec.Vec MatchGoal) (hb : ∀ g ∈ nmg.val, Go
             simp only [absGoals, List.mem_toFinset, List.mem_map]; exact ⟨g0, hg0, rfl⟩
           refine ⟨absGoal g0, hX, fun u hu => Relation.ReflTransGen.single ⟨?_, hu⟩⟩
           left
-          show (absGoal g0).2.2 <+: _
+          show (absGoal g0).announcement.pos <+: _
           simp only [absGoal, absAnn, hg0r]
           exact List.nil_prefix
         · intro K hK u _ v hv _; rw [Finset.mem_singleton.1 hK]; exact hv
