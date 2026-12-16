@@ -90,7 +90,26 @@ lake build
 
 This builds both the formal definitions in `MercVerified/` and the generated code in `MercVerified/Code/`, checking all proofs.
 
-### 5. Proving with AI agents
+### 5. Check the exported API
+
+`lean/EXPORTS.md` lists every declaration that a project importing `MercLib` or `MercVerified` can see. After `lake build`, check that it still matches the code:
+
+```bash
+cd lean
+lake env lean --run ../scripts/CheckExports.lean
+```
+
+The check fails if the actual exports differ from `EXPORTS.md`, or if a headline theorem of `comparator.json` or `comparator_MercVerified.json` is not exported. CI runs the same check on every push and pull request.
+
+If the exports changed on purpose, add `--write` to overwrite `EXPORTS.md` with the actual exports instead of comparing against it:
+
+```bash
+lake env lean --run ../scripts/CheckExports.lean --write
+```
+
+`EXPORTS.md` is human-vetted, so review its diff before committing. Look in particular for new entries tagged *not a headline*: these are exports of proof modules that are normally `private`.
+
+### 6. Proving with AI agents
 
 Install the `uv` Python package manager for the `lean-lsp-mcp`. A `MCP` is a
 Model Context Protocol that allows AI agents to connect to external programs, in
