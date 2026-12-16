@@ -23,8 +23,6 @@ Towards `DeriveTransitionSpec` of `MercVerified.Sabre.SetAutomatonStep`.
   when the goals of the derivative have their obligations below their announcements and none of
   them is fresh, and there is at least one pattern.
 
-The statements are drafts that have not been through the `spec-review` skill.
-
 Machine-generated; may be freely edited or regenerated (see AGENTS.md).
 -/
 
@@ -725,7 +723,8 @@ def FreshRules (rules : List Rule) (l : Position) (arity : ℕ)
     (∃ d ∈ ds, d.2 = .InitialState ∧ toPos d.1 = l ++ [j]) ∨
     ∃ d ∈ ds, ∃ gs, d.2 = .Goals gs ∧ ∀ r ∈ rules, ∃ g ∈ gs.val, g.announcement.rule = r ∧
       toPos d.1 ++ toPos g.announcement.position = l ++ [j] ∧
-      g.obligations.val.map absObl = [⟨toPat r.lhs, toPos g.announcement.position⟩]
+      g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+        [(r.lhs, toPos g.announcement.position)]
 
 theorem freshRules_perm {rules : List Rule} {l : Position} {arity : ℕ}
     {ds ds' : List (DataPosition × GoalsOrInitial)} (h : ds.Perm ds')
@@ -772,6 +771,20 @@ theorem destGood_perm {goals : List MatchGoal} {rules : List Rule} {l : Position
     (hf : DestGood goals rules l arity ds) : DestGood goals rules l arity ds' :=
   fun d hd => hf d (h.symm.subset hd)
 
+/-- Every goal of `goals` survives (shortened by `d.1`) into some `Goals gs` destination of `ds`. -/
+def DestComplete (goals : List MatchGoal) (ds : List (DataPosition × GoalsOrInitial)) : Prop :=
+  ∀ g0 ∈ goals, ∃ d ∈ ds, ∃ gs, d.2 = .Goals gs ∧ ∃ g ∈ gs.val,
+    g.announcement.rule = g0.announcement.rule ∧
+    toPos d.1 ++ toPos g.announcement.position = toPos g0.announcement.position ∧
+    g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+      g0.obligations.val.map (fun mo => (mo.pattern, (toPos mo.position).drop (toPos d.1).length))
+
+theorem destComplete_perm {goals : List MatchGoal}
+    {ds ds' : List (DataPosition × GoalsOrInitial)} (h : ds.Perm ds')
+    (hf : DestComplete goals ds) : DestComplete goals ds' := fun g0 hg0 => by
+  obtain ⟨d, hd, gs, hgs, g, hg, h1, h2, h3⟩ := hf g0 hg0
+  exact ⟨d, h.subset hd, gs, hgs, g, hg, h1, h2, h3⟩
+
 /-- **`build_set_automaton_destinations`** computes `mercDests` of its goals, and its fresh goals carry every rule. (Blueprint: to be
 split into `partition`, the loop over the partitions and `add_fresh_match_goals`.) -/
 theorem build_destinations_ok (ar : F → ℕ) (f : F) (label : DataPosition) (arity : Std.Usize)
@@ -789,7 +802,8 @@ theorem build_destinations_ok (ar : F → ℕ) (f : F) (label : DataPosition) (a
       FreshRules rules.val (toPos label) arity.val dests.val ∧
       GoalRules nmg.val rules.val (toPos label) arity.val dests.val ∧
       (dests.val.map (toPos ·.1)).Nodup ∧
-      DestGood nmg.val rules.val (toPos label) arity.val dests.val := by
+      DestGood nmg.val rules.val (toPos label) arity.val dests.val ∧
+      DestComplete nmg.val dests.val := by
   have hw : arity.val * (rules.val.length + 1) = arity.val * rules.val.length + arity.val := by
     ring
   obtain ⟨parts, hpart, hP⟩ := partition_ok nmg hb
@@ -972,7 +986,7 @@ theorem build_destinations_ok (ar : F → ℕ) (f : F) (label : DataPosition) (a
       rw [List.getElem?_eq_getElem hkd] at he
       obtain rfl := Option.some.inj he
       rw [hgs] at heg; cases heg
-      obtain ⟨e0', op, len, he0', -, -, gs0, he02, he01, -, habs0, -, -, htr0⟩ := hk k hkn'
+      obtain ⟨e0', op, len, he0', -, -, gs0, he02, he01, -, habs0, -, -, htr0, -⟩ := hk k hkn'
       rw [he0] at he0'; obtain rfl := Option.some.inj he0'
       rw [he02] at he0g; cases he0g
       refine ⟨?_, ?_⟩
@@ -1020,6 +1034,22 @@ theorem build_destinations_ok (ar : F → ℕ) (f : F) (label : DataPosition) (a
       obtain ⟨j, -, -, h2⟩ := forall₂_left hdrop hmem
       rw [h2] at hgs
       cases hgs
+  have hDC : DestComplete nmg.val dests.val := by
+    obtain ⟨-, -, -, -, hkeep, -, -⟩ := hF'
+    intro g0 hg0
+    obtain ⟨g1, hg1, hcl1⟩ := forall₂_left hLQ (hLp.symm.subset hg0)
+    obtain ⟨P, hPm, hg1P⟩ := List.mem_flatMap.1 hg1
+    obtain ⟨k, hkn, rfl⟩ := List.getElem_of_mem hPm
+    obtain ⟨e0, op, len, he0, -, -, gs0, he02, -, -, -, -, -, -, hcmp0⟩ := hk k hkn
+    obtain ⟨e0', e, he0', he, he1, gs0', gs, he0g, heg, -, -, hpre0⟩ := hkeep k (by scalar_tac)
+    rw [he0] at he0'; obtain rfl := Option.some.inj he0'
+    rw [he02] at he0g; cases he0g
+    obtain ⟨g, hg, hr1, hp1, hobl1⟩ := hcmp0 g1 hg1P
+    refine ⟨e, List.mem_iff_getElem?.2 ⟨k, he⟩, gs, heg, g, hpre0.subset hg,
+      hr1.trans hcl1.2.2.2, ?_, ?_⟩
+    · rw [he1, hp1]; exact congrArg At.pos hcl1.2.1
+    · rw [he1, hobl1]
+      exact forall₂_map hcl1.1 (fun x y hxy => by simp [hxy.2.2, toPos_eq, hxy.2.1])
   have hGR : GoalRules nmg.val rules.val (toPos label) arity.val dests.val := fun d hd gs hgs g hg => by
     rcases (hDG d hd gs hgs).2 g hg with ⟨h1, j, hj1, hja, hp, -⟩ | ⟨g0, hg0, hr, hp, -⟩
     · exact Or.inl ⟨h1, j, hj1, hja, hp⟩
@@ -1032,7 +1062,7 @@ theorem build_destinations_ok (ar : F → ℕ) (f : F) (label : DataPosition) (a
         toPos ((dests.val.take parts.val.length)[k]'(by scalar_tac)).1 =
           gcpOf (absGoals parts.val[k].val) := by
       intro k hkl
-      obtain ⟨e0, op, len, he0, -, -, gs0, -, he01, -, -, -, -, -⟩ := hk k hkl
+      obtain ⟨e0, op, len, he0, -, -, gs0, -, he01, -, -, -, -, -, -⟩ := hk k hkl
       obtain ⟨e0', e, he0', he, he1, -⟩ := hkeep k (by scalar_tac)
       rw [he0] at he0'; obtain rfl := Option.some.inj he0'
       have hkd : k < dests.val.length := by scalar_tac
@@ -1096,7 +1126,7 @@ theorem build_destinations_ok (ar : F → ℕ) (f : F) (label : DataPosition) (a
       exact (missB_iff _ _ _).1 hmb k (by scalar_tac) (hq_eq ▸ hq_mem)
     rw [← List.take_append_drop parts.val.length dests.val, List.map_append, List.nodup_append]
     exact ⟨htake_nd, hdrop_nd, fun a ha b hb heq => hdisj a ha (heq ▸ hb)⟩
-  refine ⟨dests, ?_, ?_, hFR, hGR, hNodup, hDG⟩
+  refine ⟨dests, ?_, ?_, hFR, hGR, hNodup, hDG, hDC⟩
   · unfold merc_sabre.set_automaton.automaton.State.build_set_automaton_destinations
     have hi : alloc.vec.IntoIteratorVec.into_iter parts =
         (ok parts : Result (alloc.vec.into_iter.IntoIter (alloc.vec.Vec MatchGoal))) := rfl
@@ -1392,7 +1422,7 @@ theorem derive_transition_spec (ar : DataFunctionSymbol → ℕ) : DeriveTransit
     obtain ⟨h1, h2⟩ := hshort _ hG
     refine ⟨(bounded_iff _).2 h1, fun mo hmo => (bounded_iff _).2 ?_⟩
     exact h2 (absObl mo) ((mem_absGoal_obl _ _).2 ⟨mo, hmo, rfl⟩)
-  obtain ⟨dests, hbd, hbabs, -, -, hnd, -⟩ := build_destinations_ok ar (symbol) s.label arity rules
+  obtain ⟨dests, hbd, hbabs, -, -, hnd, -, -⟩ := build_destinations_ok ar (symbol) s.label arity rules
     nmg har (hX ▸ xhyp_of_shyp ar _ _ hS) (hX ▸ cmpHyp_of_shyp ar _ hS) hne_nmg hb hs.1
     (new_goals_size ar s symbol arity rules har hinv hts y2 y3 hdc nmg hnc)
   obtain ⟨s1, hs1, hperm⟩ := sort_dests_ok dests.slice
@@ -1410,12 +1440,45 @@ theorem derive_transition_spec (ar : DataFunctionSymbol → ℕ) : DeriveTransit
     exact List.toFinset_eq_of_perm _ _ (hperm.map _)
   · exact (hperm.map (toPos ·.1)).nodup_iff.2 hnd
 
+private theorem absGoal_obligations_drop {p : Position} {g0 g : MatchGoal}
+    (h : g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+      g0.obligations.val.map (fun mo => (mo.pattern, (toPos mo.position).drop p.length))) :
+    (absGoal g).obligations =
+      (absGoal g0).obligations.image (fun a => ⟨a.pat, shorten p a.pos⟩) := by
+  have e : g.obligations.val.map absObl =
+      (g0.obligations.val.map absObl).map (fun a => ⟨a.pat, shorten p a.pos⟩) := by
+    calc g.obligations.val.map absObl
+        = (g.obligations.val.map fun mo => (mo.pattern, toPos mo.position)).map
+            (fun x => ⟨toPat x.1, x.2⟩) := by rw [List.map_map]; rfl
+      _ = (g0.obligations.val.map fun mo => (mo.pattern, (toPos mo.position).drop p.length)).map
+            (fun x => ⟨toPat x.1, x.2⟩) := by rw [h]
+      _ = (g0.obligations.val.map absObl).map (fun a => ⟨a.pat, shorten p a.pos⟩) := by
+            simp [List.map_map, Function.comp_def, absObl, shorten]
+  simp only [absGoal, e, ← toFinset_map']
+
+private theorem redGoal_obligations_eq {ar : F → ℕ} {f : F} {l : Position} {g : MatchGoal}
+    (hgood : GoalOK ar g) (hred : Cls f l g = .Reducible) :
+    (∃ a ∈ (absGoal g).obligations, a.pos = l ∧ a.pat.hd = some f) ∧
+    reduce ar (absGoal g).obligations f l ≠ ∅ ∧
+    (redGoal f l g).obligations = reduce ar (absGoal g).obligations f l := by
+  obtain ⟨hq, hne⟩ := (cls_reducible_iff ar f l g hgood).1 hred
+  have hq' : ∃ a ∈ (absGoal g).obligations, a.pos = l ∧ a.pat.hd = some f := by
+    rwa [← q_absGoal] at hq
+  have hred_eq : (redGoal f l g).obligations = reduce ar (absGoal g).obligations f l := by
+    simp only [redGoal]
+    rw [redObl_toFinset ar f l _ (atl_of_q ar f l g hgood hq)]
+    rfl
+  refine ⟨hq', ?_, hred_eq⟩
+  rw [← hred_eq]
+  simpa [redGoal, List.toFinset_eq_empty_iff] using hne
+
 /-- **The announced rules** (`DeriveTransitionRulesSpec`): the steps of `derive_transition_spec`,
-keeping the rules of the completed goals (`DRelR`, `outputs_loop_ok`) and of the fresh goals
+keeping the rules of the completed goals (`DRelR`, `outputs_loop_ok`), the exact soundness and
+completeness of surviving goals (`DRelG`, `DestGood`, `DestComplete`), and the exact fresh goals
 (`FreshRules`). -/
 theorem derive_transition_rules_spec (ar : DataFunctionSymbol → ℕ) : DeriveTransitionRulesSpec ar := by
   intro s symbol arity rules hinv hs hts har hrules hwfr
-  obtain ⟨⟨y1, y2, y3⟩, hy, hd, hdc, hdr, htu, htr, -, -⟩ := deriv_loop_ok ar s symbol arity har hinv hs
+  obtain ⟨⟨y1, y2, y3⟩, hy, hd, hdc, hdr, -, -, -, -, hdg⟩ := deriv_loop_ok ar s symbol arity har hinv hs
   have hcd : merc_sabre.set_automaton.automaton.State.compute_derivative s symbol arity =
       ok ⟨y1, y2, y3⟩ := by
     unfold merc_sabre.set_automaton.automaton.State.compute_derivative
@@ -1463,11 +1526,11 @@ theorem derive_transition_rules_spec (ar : DataFunctionSymbol → ℕ) : DeriveT
     obtain ⟨h1, h2⟩ := hshort _ hG
     refine ⟨(bounded_iff _).2 h1, fun mo hmo => (bounded_iff _).2 ?_⟩
     exact h2 (absObl mo) ((mem_absGoal_obl _ _).2 ⟨mo, hmo, rfl⟩)
-  obtain ⟨dests, hbd, -, hfr, hgr, -, -⟩ := build_destinations_ok ar (symbol) s.label arity rules
-    nmg har (hX ▸ xhyp_of_shyp ar _ _ hS) (hX ▸ cmpHyp_of_shyp ar _ hS) hne_nmg hb hs.1
+  obtain ⟨dests, hbd, -, hfr, -, -, hdg_dest, hdc_dest⟩ := build_destinations_ok ar (symbol) s.label
+    arity rules nmg har (hX ▸ xhyp_of_shyp ar _ _ hS) (hX ▸ cmpHyp_of_shyp ar _ hS) hne_nmg hb hs.1
     (new_goals_size ar s symbol arity rules har hinv hts y2 y3 hdc nmg hnc)
   obtain ⟨s1, hs1, hperm⟩ := sort_dests_ok dests.slice
-  refine ⟨o, ⟨s1⟩, ?_, ?_, ?_, ?_⟩
+  refine ⟨o, ⟨s1⟩, ?_, ?_, ?_, ?_, ?_⟩
   · unfold merc_sabre.set_automaton.automaton.State.derive_transition
     simp only [hcd, ho, hn, hbd, Std.bind_ok, Std.uncurry_apply_pair, Bool.false_eq_true,
       ite_false, Std.lift, alloc.vec.Vec.deref_mut, hs1]
@@ -1483,14 +1546,594 @@ theorem derive_transition_rules_spec (ar : DataFunctionSymbol → ℕ) : DeriveT
     rw [hf]
     rfl
   · intro d hd gs hgs g hg
-    rcases goalRules_perm hperm.symm hgr d hd gs hgs g hg with h | ⟨g0, hg0, hr, hp⟩
-    · exact Or.inl h
+    rcases (destGood_perm hperm.symm hdg_dest d hd gs hgs).2 g hg with
+      ⟨h1, j, hj1, hja, hp, hobl⟩ | ⟨g0, hg0, hr, hp, hobl, -⟩
+    · exact Or.inl ⟨h1, j, hj1, hja, hp, hobl⟩
     · obtain ⟨g1, hg1, hc⟩ := forall₂_right hnc hg0
-      obtain ⟨g2, hg2, he⟩ := (List.mem_append.1 hg1).elim (htu g1) (htr g1)
-      simp only [ruleAnn, Prod.mk.injEq] at he
-      refine Or.inr ⟨g2, hg2, hr.trans (hc.2.2.2.trans he.1), ?_⟩
-      rw [hp, ← he.2]
-      exact congrArg At.pos hc.2.1
+      have hg_obl := absGoal_obligations_drop hobl
+      rw [absGoal_of_goalClone hc] at hg_obl
+      have hpos01 : toPos g0.announcement.position = toPos g1.announcement.position :=
+        congrArg At.pos hc.2.1
+      rcases List.mem_append.1 hg1 with hg1u | hg1r
+      · have hm : ruleGoal g1 ∈ y2.val.map ruleGoal := List.mem_map_of_mem hg1u
+        rw [hdg.1, List.mem_map] at hm
+        obtain ⟨g2, hg2f, he⟩ := hm
+        rw [List.mem_filter, decide_eq_true_eq] at hg2f
+        obtain ⟨hg2, hcls⟩ := hg2f
+        simp only [ruleGoal, Prod.mk.injEq] at he
+        refine Or.inr ⟨g2, hg2, hr.trans (hc.2.2.2.trans he.1.symm), ?_, Or.inl ⟨?_, ?_⟩⟩
+        · rw [hp, hpos01]; exact congrArg (fun x : Goal F => x.announcement.pos) he.2.symm
+        · exact (cls_unchanged_iff symbol (toPos s.label) g2).1 hcls
+        · rw [hg_obl, ← he.2]
+      · have hm : ruleGoal g1 ∈ y3.val.map ruleGoal := List.mem_map_of_mem hg1r
+        rw [hdg.2, List.mem_map] at hm
+        obtain ⟨g2, hg2f, he⟩ := hm
+        rw [List.mem_filter, decide_eq_true_eq] at hg2f
+        obtain ⟨hg2, hcls⟩ := hg2f
+        simp only [ruleGoal, redRuleGoal, Prod.mk.injEq] at he
+        obtain ⟨hq', hne_r, hred_eq⟩ := redGoal_obligations_eq (hgood g2 hg2) hcls
+        refine Or.inr ⟨g2, hg2, hr.trans (hc.2.2.2.trans he.1.symm), ?_, Or.inr ⟨hq', hne_r, ?_⟩⟩
+        · rw [hp, hpos01]
+          exact congrArg (fun x : Goal F => x.announcement.pos) he.2.symm
+        · rw [hg_obl, ← he.2, hred_eq]
+  · intro g2 hg2 hsurv
+    rcases hsurv with hunch | ⟨hq', hne_r⟩
+    · have hcls : Cls symbol (toPos s.label) g2 = .Unchanged :=
+        (cls_unchanged_iff symbol (toPos s.label) g2).2 hunch
+      have hm : ruleGoal g2 ∈ (s.match_goals.val.filter fun g =>
+          decide (Cls symbol (toPos s.label) g = .Unchanged)).map ruleGoal :=
+        List.mem_map_of_mem (List.mem_filter.2 ⟨hg2, decide_eq_true hcls⟩)
+      rw [← hdg.1, List.mem_map] at hm
+      obtain ⟨g1, hg1, he⟩ := hm
+      obtain ⟨g0, hg0, hc⟩ := forall₂_left hnc (List.mem_append_left _ hg1)
+      obtain ⟨d, hd, gs, hgs, g, hg, hr, hp, hobl⟩ :=
+        destComplete_perm hperm.symm hdc_dest g0 hg0
+      simp only [ruleGoal, Prod.mk.injEq] at he
+      have hpos01 : toPos g0.announcement.position = toPos g1.announcement.position :=
+        congrArg At.pos hc.2.1
+      refine ⟨d, hd, gs, hgs, g, hg, hr.trans (hc.2.2.2.trans he.1), ?_, Or.inl ⟨hunch, ?_⟩⟩
+      · rw [hp, hpos01]
+        exact congrArg (fun x : Goal F => x.announcement.pos) he.2
+      · rw [absGoal_obligations_drop hobl, absGoal_of_goalClone hc, he.2]
+    · have hq : ∃ mo ∈ g2.obligations.val, toPos mo.position = toPos s.label ∧
+          (toPat mo.pattern).hd = some symbol := by
+        rwa [← q_absGoal]
+      have hne_l : (g2.obligations.val.map absObl).flatMap (redObl symbol (toPos s.label)) ≠ [] := by
+        intro h0
+        apply hne_r
+        rw [show (absGoal g2).obligations = (g2.obligations.val.map absObl).toFinset from rfl,
+          ← redObl_toFinset ar symbol (toPos s.label) _ (atl_of_q ar symbol (toPos s.label) g2 (hgood g2 hg2) hq)]
+        simp [h0]
+      have hcls : Cls symbol (toPos s.label) g2 = .Reducible :=
+        (cls_reducible_iff ar symbol (toPos s.label) g2 (hgood g2 hg2)).2 ⟨hq, hne_l⟩
+      have hm : redRuleGoal symbol (toPos s.label) g2 ∈ (s.match_goals.val.filter fun g =>
+          decide (Cls symbol (toPos s.label) g = .Reducible)).map (redRuleGoal symbol (toPos s.label)) :=
+        List.mem_map_of_mem (List.mem_filter.2 ⟨hg2, decide_eq_true hcls⟩)
+      rw [← hdg.2, List.mem_map] at hm
+      obtain ⟨g1, hg1, he⟩ := hm
+      obtain ⟨g0, hg0, hc⟩ := forall₂_left hnc (List.mem_append_right _ hg1)
+      obtain ⟨d, hd, gs, hgs, g, hg, hr, hp, hobl⟩ :=
+        destComplete_perm hperm.symm hdc_dest g0 hg0
+      simp only [ruleGoal, redRuleGoal, Prod.mk.injEq] at he
+      obtain ⟨-, -, hred_eq⟩ := redGoal_obligations_eq (hgood g2 hg2) hcls
+      have hpos01 : toPos g0.announcement.position = toPos g1.announcement.position :=
+        congrArg At.pos hc.2.1
+      refine ⟨d, hd, gs, hgs, g, hg, hr.trans (hc.2.2.2.trans he.1), ?_, Or.inr ⟨hq', hne_r, ?_⟩⟩
+      · rw [hp, hpos01]
+        exact congrArg (fun x : Goal F => x.announcement.pos) he.2
+      · rw [absGoal_obligations_drop hobl, absGoal_of_goalClone hc, he.2, hred_eq]
   · exact freshRules_perm hperm.symm hfr
+
+/-! ### `State::new` and invariant preservation (`DeriveTransitionPreservesInvSpec`) -/
+
+private theorem state_new_inner_ok (goals : alloc.vec.Vec MatchGoal)
+    (label : Option DataPosition) (i : Std.Usize) (hi : i.val < goals.val.length)
+    (hroot_i : toPos goals.val[i.val].announcement.position = [])
+    (hne_i : goals.val[i.val].obligations.val ≠ [])
+    (hlab : ∀ l, label = some l → ∃ g ∈ goals.val, toPos g.announcement.position = [] ∧
+      ∃ mo ∈ g.obligations.val, toPos mo.position = toPos l) :
+    ∃ label1, merc_sabre.set_automaton.automaton.State.new_loop0_loop0 goals label i 0#usize =
+        ok label1 ∧
+      label1.isSome ∧
+      ∀ l, label1 = some l → ∃ g ∈ goals.val, toPos g.announcement.position = [] ∧
+        ∃ mo ∈ g.obligations.val, toPos mo.position = toPos l := by
+  apply exists_ok_of_spec
+  unfold merc_sabre.set_automaton.automaton.State.new_loop0_loop0
+  have hfun : (fun (x : Option DataPosition × Std.Usize) =>
+      match x with
+      | (label1, j1) =>
+        merc_sabre.set_automaton.automaton.State.new_loop0_loop0.body goals i label1 j1) =
+      fun p => merc_sabre.set_automaton.automaton.State.new_loop0_loop0.body goals i p.1 p.2 := by
+    funext ⟨a, b⟩; rfl
+  rw [hfun]
+  apply loop.spec_decr_nat
+    (fun p : Option DataPosition × Std.Usize => goals.val[i.val].obligations.val.length - p.2.val)
+    (fun p => p.2.val ≤ goals.val[i.val].obligations.val.length ∧
+      (0 < p.2.val → p.1.isSome) ∧
+      ∀ l, p.1 = some l → ∃ g ∈ goals.val, toPos g.announcement.position = [] ∧
+        ∃ mo ∈ g.obligations.val, toPos mo.position = toPos l)
+  · rintro ⟨lab, j⟩ ⟨hjle, hjsome, hjlab⟩
+    dsimp only at hjle hjsome hjlab
+    unfold merc_sabre.set_automaton.automaton.State.new_loop0_loop0.body
+    have hmax := goals.val[i.val].obligations.property
+    simp only [vec_index_ok _ _ hi, Std.bind_ok]
+    by_cases hj : j.val < goals.val[i.val].obligations.val.length
+    · obtain ⟨j1, hj1, hj1v⟩ := usize_succ_ok j (by scalar_tac)
+      have hmo_mem : goals.val[i.val].obligations.val[j.val] ∈ goals.val[i.val].obligations.val :=
+        List.getElem_mem hj
+      obtain ⟨dp, hdp, hdpv⟩ := pos_clone_ok goals.val[i.val].obligations.val[j.val].position
+      simp only [(vec_len_lt _ _).2 hj, ite_true, vec_index_ok _ _ hj, Std.bind_ok]
+      cases lab with
+      | none =>
+        simp only [ite_true, hdp, hj1, Std.bind_ok, WP.spec_ok]
+        refine ⟨⟨by scalar_tac, fun _ => rfl, ?_⟩, by scalar_tac⟩
+        intro l hl
+        obtain rfl := Option.some.inj hl
+        exact ⟨goals.val[i.val], List.getElem_mem hi, hroot_i,
+          goals.val[i.val].obligations.val[j.val], hmo_mem, by simp [toPos_eq, hdpv]⟩
+      | some l =>
+        simp only [pos_cmp_ok, Std.bind_ok]
+        cases compare (toPos goals.val[i.val].obligations.val[j.val].position) (toPos l) with
+        | lt =>
+          simp only [ite_true, hdp, hj1, Std.bind_ok, WP.spec_ok]
+          refine ⟨⟨by scalar_tac, fun _ => rfl, ?_⟩, by scalar_tac⟩
+          intro l' hl'
+          obtain rfl := Option.some.inj hl'
+          exact ⟨goals.val[i.val], List.getElem_mem hi, hroot_i,
+            goals.val[i.val].obligations.val[j.val], hmo_mem, by simp [toPos_eq, hdpv]⟩
+        | eq =>
+          simp only [Bool.false_eq_true, ite_false, hj1, Std.bind_ok, WP.spec_ok]
+          exact ⟨⟨by scalar_tac, fun _ => rfl, hjlab⟩, by scalar_tac⟩
+        | gt =>
+          simp only [Bool.false_eq_true, ite_false, hj1, Std.bind_ok, WP.spec_ok]
+          exact ⟨⟨by scalar_tac, fun _ => rfl, hjlab⟩, by scalar_tac⟩
+    · have hj' : ¬ j < alloc.vec.Vec.len goals.val[i.val].obligations :=
+        fun h'' => hj ((vec_len_lt _ _).1 h'')
+      simp only [hj', ite_false, WP.spec_ok]
+      have hpos : 0 < j.val := by
+        have := List.length_pos_iff.2 hne_i
+        scalar_tac
+      exact ⟨hjsome hpos, hjlab⟩
+  · exact ⟨by simp, by simp, hlab⟩
+
+private theorem state_new_ok (goals : alloc.vec.Vec MatchGoal)
+    (hb : ∀ g ∈ goals.val, GoalBounded g)
+    (hne : ∀ g ∈ goals.val, g.obligations.val ≠ [])
+    (hroot : ∃ g ∈ goals.val, toPos g.announcement.position = []) :
+    ∃ s', merc_sabre.set_automaton.automaton.State.new goals = ok s' ∧
+      s'.match_goals = goals ∧
+      ∃ g ∈ goals.val, toPos g.announcement.position = [] ∧
+        ∃ mo ∈ g.obligations.val, toPos mo.position = toPos s'.label := by
+  have hloop : ∃ label, merc_sabre.set_automaton.automaton.State.new_loop0 goals none 0#usize =
+        ok label ∧
+      label.isSome ∧
+      ∀ l, label = some l → ∃ g ∈ goals.val, toPos g.announcement.position = [] ∧
+        ∃ mo ∈ g.obligations.val, toPos mo.position = toPos l := by
+    apply exists_ok_of_spec
+    unfold merc_sabre.set_automaton.automaton.State.new_loop0
+    have hfun : (fun (x : Option DataPosition × Std.Usize) =>
+        match x with
+        | (label1, i1) =>
+          merc_sabre.set_automaton.automaton.State.new_loop0.body goals label1 i1) =
+        fun p => merc_sabre.set_automaton.automaton.State.new_loop0.body goals p.1 p.2 := by
+      funext ⟨a, b⟩; rfl
+    rw [hfun]
+    apply loop.spec_decr_nat
+      (fun p : Option DataPosition × Std.Usize => goals.val.length - p.2.val)
+      (fun p => p.2.val ≤ goals.val.length ∧
+        ((∃ k < p.2.val, ∃ g, goals.val[k]? = some g ∧ toPos g.announcement.position = []) →
+          p.1.isSome) ∧
+        ∀ l, p.1 = some l → ∃ g ∈ goals.val, toPos g.announcement.position = [] ∧
+          ∃ mo ∈ g.obligations.val, toPos mo.position = toPos l)
+    · rintro ⟨lab, i⟩ ⟨hile, hisome, hilab⟩
+      dsimp only at hile hisome hilab
+      unfold merc_sabre.set_automaton.automaton.State.new_loop0.body
+      have hmax := goals.property
+      by_cases hi : i.val < goals.val.length
+      · obtain ⟨i1, hi1, hi1v⟩ := usize_succ_ok i (by scalar_tac)
+        have hmem : goals.val[i.val] ∈ goals.val := List.getElem_mem hi
+        simp only [(vec_len_lt _ _).2 hi, ite_true, vec_index_ok _ _ hi,
+          is_empty_ok _ (hb _ hmem).1, Std.bind_ok]
+        by_cases hemp : toPos goals.val[i.val].announcement.position = []
+        · obtain ⟨lab1, hlab1, hsome1, hinv1⟩ :=
+            state_new_inner_ok goals lab i hi hemp (hne _ hmem) hilab
+          simp only [decide_eq_true hemp, ite_true, hlab1, hi1, Std.bind_ok, WP.spec_ok]
+          exact ⟨⟨by scalar_tac, fun _ => hsome1, hinv1⟩, by scalar_tac⟩
+        · simp only [decide_eq_false hemp, Bool.false_eq_true, ite_false, hi1, Std.bind_ok, WP.spec_ok]
+          refine ⟨⟨by scalar_tac, ?_, hilab⟩, by scalar_tac⟩
+          rintro ⟨k, hk, g, hgk, hgp⟩
+          have hkne : k ≠ i.val := by
+            intro heq
+            subst heq
+            rw [List.getElem?_eq_getElem hi] at hgk
+            obtain rfl := Option.some.inj hgk
+            exact hemp hgp
+          exact hisome ⟨k, by scalar_tac, g, hgk, hgp⟩
+      · have hi' : ¬ i < alloc.vec.Vec.len goals := fun h'' => hi ((vec_len_lt _ _).1 h'')
+        simp only [hi', ite_false, WP.spec_ok]
+        obtain ⟨g, hg, hgp⟩ := hroot
+        obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hg
+        have hlt : k < i.val := by scalar_tac
+        exact ⟨hisome ⟨k, hlt, goals.val[k], List.getElem?_eq_getElem hk, hgp⟩, hilab⟩
+    · exact ⟨by simp, by rintro ⟨k, hk, -⟩; scalar_tac, by simp⟩
+  obtain ⟨lab, hlab, hsome, hinv⟩ := hloop
+  cases lab with
+  | none => simp at hsome
+  | some dp =>
+    refine ⟨{ label := dp, match_goals := goals }, ?_, rfl, hinv dp rfl⟩
+    unfold merc_sabre.set_automaton.automaton.State.new
+    simp only [hlab, Std.bind_ok, core.option.Option.expect, ofOption]
+
+private theorem wf_of_atArgs {ar : F → ℕ} :
+    ∀ {args : List (Pat F)} {i : ℕ} {p : Pat F},
+      Pat.WFArgs ar args → Pat.atArgs args i [] = some p → p.WF ar
+  | [], _, _, _, h => by simp [Pat.atArgs] at h
+  | _ :: _, 0, _, _, h => by simp [Pat.atArgs] at h
+  | a :: _, 1, _, ⟨ha, _⟩, h => by
+    simp [Pat.atArgs, Pat.at] at h
+    exact h ▸ ha
+  | _ :: ts, i + 2, _, ⟨_, hts⟩, h => wf_of_atArgs hts h
+
+private theorem wf_of_mem_reduce {ar : F → ℕ} {A : Finset (At F)} {f : F} {l : Position} {x : At F}
+    (hA : ∀ a ∈ A, a.pat ≠ .omega ∧ a.pat.WF ar) (hx : x ∈ reduce ar A f l) :
+    x.pat ≠ .omega ∧ x.pat.WF ar := by
+  unfold reduce at hx
+  simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_biUnion] at hx
+  rcases hx with ⟨hxA, -⟩ | ⟨a, ⟨haA, -⟩, i, -, hx⟩
+  · exact hA x hxA
+  · split at hx
+    · rename_i p hp
+      split_ifs at hx with hω
+      · simp at hx
+      · rw [Finset.mem_singleton] at hx
+        rw [hx]
+        refine ⟨hω, ?_⟩
+        obtain ⟨-, hwf⟩ := hA a haA
+        cases hpat : a.pat with
+        | omega => simp [hpat, argAt, Pat.at] at hp
+        | app g args =>
+          rw [hpat] at hp hwf
+          exact wf_of_atArgs hwf.2 hp
+    · simp at hx
+
+private theorem prefix_of_append_prefix {p a b : Position} (h : p ++ a <+: p ++ b) : a <+: b := by
+  obtain ⟨t, ht⟩ := h
+  rw [List.append_assoc] at ht
+  exact ⟨t, List.append_cancel_left ht⟩
+
+private theorem comparable_append_left {p a b : Position} (h : Position.Comparable a b) :
+    Position.Comparable (p ++ a) (p ++ b) := by
+  rcases h with ⟨t, ht⟩ | ⟨t, ht⟩
+  · exact Or.inl ⟨t, by rw [List.append_assoc, ht]⟩
+  · exact Or.inr ⟨t, by rw [List.append_assoc, ht]⟩
+
+private theorem nodup_drop_of_prefix {k : ℕ} {p : Position} (hp : p.length = k) :
+    ∀ {xs : List Position}, xs.Nodup → (∀ q ∈ xs, p <+: q) → (xs.map (List.drop k)).Nodup
+  | [], _, _ => List.nodup_nil
+  | x :: xs, hnd, hpre => by
+    rw [List.nodup_cons] at hnd
+    rw [List.map_cons, List.nodup_cons]
+    refine ⟨?_, nodup_drop_of_prefix hp hnd.2 fun q hq => hpre q (List.mem_cons_of_mem _ hq)⟩
+    intro hm
+    rw [List.mem_map] at hm
+    obtain ⟨y, hy, heq⟩ := hm
+    have hx : p ++ x.drop k = x := hp ▸ List.prefix_iff_eq_append.1 (hpre x List.mem_cons_self)
+    have hy' : p ++ y.drop k = y :=
+      hp ▸ List.prefix_iff_eq_append.1 (hpre y (List.mem_cons_of_mem _ hy))
+    have hxy : x = y := by rw [← hx, ← hy', heq]
+    exact hnd.1 (hxy ▸ hy)
+
+/-- **Invariant preservation** (`DeriveTransitionPreservesInvSpec`): under `ReachableInv ar s`,
+every `Goals gs` destination wrapped in `State::new gs` succeeds with `s'.match_goals = gs` and
+again satisfies `ReachableInv ar`. -/
+theorem derive_transition_preserves_inv_spec (ar : DataFunctionSymbol → ℕ) :
+    DeriveTransitionPreservesInvSpec ar := by
+  intro s symbol arity rules hreach hs hts har hrules hwfr
+  have hinv : StepInv ar s := hreach.toStepInv
+  obtain ⟨⟨y1, y2, y3⟩, hy, hd, hdc, -, htu, htr, hgu, hgr, -⟩ :=
+    deriv_loop_ok ar s symbol arity har hinv hs
+  have hcd : merc_sabre.set_automaton.automaton.State.compute_derivative s symbol arity =
+      ok ⟨y1, y2, y3⟩ := by
+    unfold merc_sabre.set_automaton.automaton.State.compute_derivative
+    rw [hy]
+    simp only [Std.bind_ok, Std.uncurry_apply_pair]
+  have hgood : ∀ g ∈ s.match_goals.val, GoalOK ar g := fun g hg =>
+    ⟨(hinv.distinct g hg).1, (hinv.distinct g hg).2, (hinv.obl hg)⟩
+  obtain ⟨hder, -⟩ := drel_deriv ar _ _ _ _ _ _ hgood hd
+  obtain ⟨o, ho, -, -⟩ := outputs_loop_ok ⟨y1, y2, y3⟩
+  have hlen : y2.val.length + y3.val.length ≤ Std.Usize.max := by
+    have := drel_len_sum hd
+    have := s.match_goals.property
+    scalar_tac
+  obtain ⟨nmg, hn, hnc⟩ := newgoals_loop_ok y3 y2 hlen
+  have hnabs : nmg.val.map (absGoal) = (y2.val ++ y3.val).map (absGoal) :=
+    forall₂_map hnc (fun x y h => absGoal_of_goalClone h)
+  have hX : absGoals nmg.val =
+      deriv ar ∅ (absGoals s.match_goals.val) (toPos s.label) (symbol) := by
+    rw [← hder, absGoals, hnabs, absGoals]
+  have hne_nmg : ∀ g ∈ nmg.val, g.obligations.val ≠ [] := by
+    intro g hg h0
+    have hG : absGoal g ∈ deriv ar ∅ (absGoals s.match_goals.val) (toPos s.label) symbol := by
+      rw [← hX]; exact (mem_absGoals _ _).2 ⟨g, hg, rfl⟩
+    simp only [deriv, Finset.biUnion_empty, Finset.union_empty, Finset.mem_union,
+      Finset.mem_filter] at hG
+    rcases hG with ⟨hGs, -⟩ | ⟨-, hneG⟩
+    · obtain ⟨g0, hg0, hge⟩ := (mem_absGoals _ _).1 hGs
+      have h1 : (absGoal g0).1 = ∅ := by rw [hge]; simp [absGoal, h0]
+      obtain ⟨mo, hmo⟩ := List.exists_mem_of_ne_nil _ (hinv.distinct g0 hg0).2
+      have h2 : absObl mo ∈ (absGoal g0).1 := (mem_absGoal_obl _ _).2 ⟨mo, hmo, rfl⟩
+      rw [h1] at h2; exact Finset.notMem_empty _ h2
+    · exact hneG (by simp [absGoal, h0])
+  have hS := shyp_of_stepInv ar s hinv
+  have hshort := short_of_deriv ar (symbol) Std.Usize.max (fun G hG => by
+      obtain ⟨g, hg, rfl⟩ := (mem_absGoals _ _).1 hG
+      have hgb := hinv.bounded.2 g hg
+      refine ⟨(bounded_iff _).1 hgb.1, fun a ha => ?_⟩
+      obtain ⟨mo, hmo, rfl⟩ := (mem_absGoal_obl _ _).1 ha
+      exact (bounded_iff _).1 (hgb.2 mo hmo)) hs.1
+  have hb : ∀ g ∈ nmg.val, GoalBounded g := by
+    intro g hg
+    have hG : absGoal g ∈ deriv ar ∅ (absGoals s.match_goals.val) (toPos s.label)
+        (symbol) := by
+      rw [← hX]; exact (mem_absGoals _ _).2 ⟨g, hg, rfl⟩
+    obtain ⟨h1, h2⟩ := hshort _ hG
+    refine ⟨(bounded_iff _).2 h1, fun mo hmo => (bounded_iff _).2 ?_⟩
+    exact h2 (absObl mo) ((mem_absGoal_obl _ _).2 ⟨mo, hmo, rfl⟩)
+  have hobl_nmg : OblGood nmg.val := by
+    intro g0 hg0
+    obtain ⟨g1, hg1, hc⟩ := forall₂_right hnc hg0
+    have h1 : OblGood (y2.val ++ y3.val) := fun x hx =>
+      (List.mem_append.1 hx).elim (hgu x) (hgr x)
+    obtain ⟨hnd1, hdom1⟩ := h1 g1 hg1
+    have hpos_eq : g0.obligations.val.map (toPos ·.position) =
+        g1.obligations.val.map (toPos ·.position) :=
+      forall₂_map hc.1 (fun _ _ h => by simp [toPos_eq, h.2.1])
+    refine ⟨by rw [hpos_eq]; exact hnd1, fun mo hmo => ?_⟩
+    obtain ⟨mo1, hmo1, hxy⟩ := forall₂_right hc.1 hmo
+    rw [hxy.2.2]
+    exact hdom1 mo1 hmo1
+  have hrule_nmg : ∀ g0 ∈ nmg.val,
+      Dom g0.announcement.rule.lhs ∧ toPat g0.announcement.rule.lhs ≠ .omega ∧
+        (toPat g0.announcement.rule.lhs).WF ar := by
+    intro g0 hg0
+    obtain ⟨g1, hg1, hc⟩ := forall₂_right hnc hg0
+    obtain ⟨g2, hg2, he⟩ := (List.mem_append.1 hg1).elim (htu g1) (htr g1)
+    simp only [ruleAnn, Prod.mk.injEq] at he
+    have hr : g0.announcement.rule = g2.announcement.rule := hc.2.2.2.trans he.1
+    rw [hr]
+    exact (hinv.wf g2 hg2).1
+  have hwf_nmg : ∀ g0 ∈ nmg.val, ∀ mo ∈ g0.obligations.val,
+      Dom mo.pattern ∧ toPat mo.pattern ≠ .omega ∧ (toPat mo.pattern).WF ar := by
+    intro g0 hg0 mo hmo
+    refine ⟨(hobl_nmg g0 hg0).2 mo hmo, ?_⟩
+    have hG : absGoal g0 ∈ deriv ar ∅ (absGoals s.match_goals.val) (toPos s.label) symbol := by
+      rw [← hX]; exact (mem_absGoals _ _).2 ⟨g0, hg0, rfl⟩
+    have ha : absObl mo ∈ (absGoal g0).obligations := (mem_absGoal_obl _ _).2 ⟨mo, hmo, rfl⟩
+    rcases mem_deriv0 hG with ⟨hGs, -⟩ | ⟨G, hGs, -, hGeq⟩
+    · obtain ⟨g2, hg2, hge⟩ := (mem_absGoals _ _).1 hGs
+      rw [← hge] at ha
+      obtain ⟨mo2, hmo2, hmoe⟩ := (mem_absGoal_obl _ _).1 ha
+      have hpat : toPat mo.pattern = toPat mo2.pattern := congrArg At.pat hmoe.symm
+      rw [hpat]
+      exact ⟨((hinv.wf g2 hg2).2 mo2 hmo2).2.1, ((hinv.wf g2 hg2).2 mo2 hmo2).2.2⟩
+    · obtain ⟨g2, hg2, hge⟩ := (mem_absGoals _ _).1 hGs
+      rw [hGeq] at ha
+      exact wf_of_mem_reduce (fun a haG => by
+        rw [← hge] at haG
+        obtain ⟨mo2, hmo2, hmoe⟩ := (mem_absGoal_obl _ _).1 haG
+        rw [← hmoe]
+        exact ⟨((hinv.wf g2 hg2).2 mo2 hmo2).2.1, ((hinv.wf g2 hg2).2 mo2 hmo2).2.2⟩) ha
+  have hpos_nmg : ∀ g0 ∈ nmg.val, ∀ mo ∈ g0.obligations.val,
+      (∃ gs0 ∈ s.match_goals.val, ∃ ms0 ∈ gs0.obligations.val,
+          toPos mo.position = toPos ms0.position ∧ toPos ms0.position ≠ toPos s.label) ∨
+      ∃ j, toPos mo.position = toPos s.label ++ [j] := by
+    intro g0 hg0 mo hmo
+    have hG : absGoal g0 ∈ deriv ar ∅ (absGoals s.match_goals.val) (toPos s.label) symbol := by
+      rw [← hX]; exact (mem_absGoals _ _).2 ⟨g0, hg0, rfl⟩
+    have ha : absObl mo ∈ (absGoal g0).obligations := (mem_absGoal_obl _ _).2 ⟨mo, hmo, rfl⟩
+    rcases mem_deriv0 hG with ⟨hGs, hnl⟩ | ⟨G, hGs, -, hGeq⟩
+    · obtain ⟨g2, hg2, hge⟩ := (mem_absGoals _ _).1 hGs
+      rw [← hge] at ha hnl
+      obtain ⟨mo2, hmo2, hmoe⟩ := (mem_absGoal_obl _ _).1 ha
+      have hpe : toPos mo.position = toPos mo2.position := congrArg At.pos hmoe.symm
+      have hne_l : toPos mo2.position ≠ toPos s.label := fun heq =>
+        hnl ((mem_pos _ _).2 ⟨absObl mo2, (mem_absGoal_obl _ _).2 ⟨mo2, hmo2, rfl⟩, heq⟩)
+      exact Or.inl ⟨g2, hg2, mo2, hmo2, hpe, hne_l⟩
+    · obtain ⟨g2, hg2, hge⟩ := (mem_absGoals _ _).1 hGs
+      rw [hGeq] at ha
+      rcases mem_reduce ha with ⟨haG, hne_l⟩ | ⟨-, j, hj⟩
+      · rw [← hge] at haG
+        obtain ⟨mo2, hmo2, hmoe⟩ := (mem_absGoal_obl _ _).1 haG
+        have hpe : toPos mo.position = toPos mo2.position := congrArg At.pos hmoe.symm
+        exact Or.inl ⟨g2, hg2, mo2, hmo2, hpe, by rw [← hpe]; exact hne_l⟩
+      · exact Or.inr ⟨j, hj⟩
+  obtain ⟨dests, hbd, -, -, -, -, hdg_dest, -⟩ := build_destinations_ok ar (symbol) s.label arity
+    rules nmg har (hX ▸ xhyp_of_shyp ar _ _ hS) (hX ▸ cmpHyp_of_shyp ar _ hS) hne_nmg hb hs.1
+    (new_goals_size ar s symbol arity rules har hinv hts y2 y3 hdc nmg hnc)
+  obtain ⟨s1, hs1, hperm⟩ := sort_dests_ok dests.slice
+  refine ⟨o, ⟨s1⟩, ?_, ?_⟩
+  · unfold merc_sabre.set_automaton.automaton.State.derive_transition
+    simp only [hcd, ho, hn, hbd, Std.bind_ok, Std.uncurry_apply_pair, Bool.false_eq_true,
+      ite_false, Std.lift, alloc.vec.Vec.deref_mut, hs1]
+  · intro d hd gs hgs
+    obtain ⟨hroot_gs, hgoals_gs⟩ := destGood_perm hperm.symm hdg_dest d hd gs hgs
+    have hbelow_gs : ∀ g ∈ gs.val, ∀ mo ∈ g.obligations.val,
+        Position.Below (toPos mo.position) (toPos g.announcement.position) := by
+      intro g hg mo hmo
+      rcases hgoals_gs g hg with ⟨-, -, -, -, -, hobl⟩ | ⟨g0, hg0, -, hp, hobl, hpre0⟩
+      · have hm : (mo.pattern, toPos mo.position) ∈
+            g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) :=
+          List.mem_map_of_mem hmo
+        rw [hobl, List.mem_singleton, Prod.mk.injEq] at hm
+        rw [hm.2]
+        exact List.prefix_refl _
+      · have hm : (mo.pattern, toPos mo.position) ∈
+            g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) :=
+          List.mem_map_of_mem hmo
+        rw [hobl, List.mem_map] at hm
+        obtain ⟨mo0, hmo0, hme⟩ := hm
+        simp only [Prod.mk.injEq] at hme
+        have hbel0 : toPos g0.announcement.position <+: toPos mo0.position := by
+          have hG : absGoal g0 ∈ deriv ar ∅ (absGoals s.match_goals.val) (toPos s.label) symbol := by
+            rw [← hX]; exact (mem_absGoals _ _).2 ⟨g0, hg0, rfl⟩
+          exact (xhyp_of_shyp ar (patterns rules.val) symbol hS).below _ hG (absObl mo0)
+            ((mem_absGoal_obl _ _).2 ⟨mo0, hmo0, rfl⟩)
+        have hcat_mo : toPos d.1 ++ toPos mo.position = toPos mo0.position := by
+          rw [← hme.2]
+          exact List.prefix_iff_eq_append.1 (hpre0 mo0 hmo0)
+        rw [← hp, ← hcat_mo] at hbel0
+        exact prefix_of_append_prefix hbel0
+    have hdist_gs : ∀ g ∈ gs.val,
+        (g.obligations.val.map (toPos ·.position)).Nodup ∧ g.obligations.val ≠ [] := by
+      intro g hg
+      rcases hgoals_gs g hg with ⟨-, -, -, -, -, hobl⟩ | ⟨g0, hg0, -, -, hobl, hpre0⟩
+      · have hpos_m : g.obligations.val.map (toPos ·.position) = [toPos g.announcement.position] := by
+          have := congrArg (List.map Prod.snd) hobl
+          simpa [List.map_map, Function.comp_def] using this
+        refine ⟨by rw [hpos_m]; exact List.nodup_singleton _, fun h0 => by simp [h0] at hpos_m⟩
+      · have hpos_m : g.obligations.val.map (toPos ·.position) =
+            (g0.obligations.val.map (toPos ·.position)).map (List.drop (toPos d.1).length) := by
+          have := congrArg (List.map Prod.snd) hobl
+          simpa [List.map_map, Function.comp_def] using this
+        refine ⟨?_, fun h0 => ?_⟩
+        · rw [hpos_m]
+          exact nodup_drop_of_prefix rfl (hobl_nmg g0 hg0).1 fun q hq => by
+            obtain ⟨mo0, hmo0, rfl⟩ := List.mem_map.1 hq
+            exact hpre0 mo0 hmo0
+        · have hlen0 := congrArg List.length hpos_m
+          simp only [h0, List.map_nil, List.length_nil, List.length_map] at hlen0
+          exact hne_nmg g0 hg0 (List.eq_nil_of_length_eq_zero hlen0.symm)
+    have hwf_gs : ∀ g ∈ gs.val,
+        (Dom g.announcement.rule.lhs ∧ toPat g.announcement.rule.lhs ≠ .omega ∧
+          (toPat g.announcement.rule.lhs).WF ar) ∧
+        ∀ mo ∈ g.obligations.val, Dom mo.pattern ∧ toPat mo.pattern ≠ .omega ∧
+          (toPat mo.pattern).WF ar := by
+      intro g hg
+      rcases hgoals_gs g hg with ⟨hr, -, -, -, -, hobl⟩ | ⟨g0, hg0, hr, -, hobl, -⟩
+      · refine ⟨hwfr _ hr, fun mo hmo => ?_⟩
+        have hm : (mo.pattern, toPos mo.position) ∈
+            g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) :=
+          List.mem_map_of_mem hmo
+        rw [hobl, List.mem_singleton, Prod.mk.injEq] at hm
+        rw [hm.1]
+        exact hwfr _ hr
+      · refine ⟨hr ▸ hrule_nmg g0 hg0, fun mo hmo => ?_⟩
+        have hm : (mo.pattern, toPos mo.position) ∈
+            g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) :=
+          List.mem_map_of_mem hmo
+        rw [hobl, List.mem_map] at hm
+        obtain ⟨mo0, hmo0, hme⟩ := hm
+        simp only [Prod.mk.injEq] at hme
+        rw [← hme.1]
+        exact hwf_nmg g0 hg0 mo0 hmo0
+    have hbd_gs : ∀ g ∈ gs.val, GoalBounded g := by
+      intro g hg
+      rcases hgoals_gs g hg with ⟨-, j, -, -, hp, hobl⟩ | ⟨g0, hg0, -, hp, hobl, -⟩
+      · have hba : Bounded g.announcement.position := by
+          rw [bounded_iff]
+          have hl := congrArg List.length hp
+          simp only [List.length_append, List.length_singleton] at hl
+          have := hs.1
+          scalar_tac
+        refine ⟨hba, fun mo hmo => ?_⟩
+        have hm : (mo.pattern, toPos mo.position) ∈
+            g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) :=
+          List.mem_map_of_mem hmo
+        rw [hobl, List.mem_singleton, Prod.mk.injEq] at hm
+        rw [bounded_iff, hm.2, ← bounded_iff]
+        exact hba
+      · have hba : Bounded g.announcement.position := by
+          rw [bounded_iff]
+          have hl := congrArg List.length hp
+          simp only [List.length_append] at hl
+          have := (bounded_iff _).1 (hb g0 hg0).1
+          scalar_tac
+        refine ⟨hba, fun mo hmo => ?_⟩
+        have hm : (mo.pattern, toPos mo.position) ∈
+            g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) :=
+          List.mem_map_of_mem hmo
+        rw [hobl, List.mem_map] at hm
+        obtain ⟨mo0, hmo0, hme⟩ := hm
+        simp only [Prod.mk.injEq] at hme
+        rw [bounded_iff, ← hme.2]
+        have := (bounded_iff _).1 ((hb g0 hg0).2 mo0 hmo0)
+        simp only [List.length_drop]
+        scalar_tac
+    have hlift_pos : ∀ g ∈ gs.val, ∀ mo ∈ g.obligations.val,
+        (∃ gs0 ∈ s.match_goals.val, ∃ ms0 ∈ gs0.obligations.val,
+            toPos d.1 ++ toPos mo.position = toPos ms0.position ∧
+            toPos ms0.position ≠ toPos s.label) ∨
+        ∃ j, toPos d.1 ++ toPos mo.position = toPos s.label ++ [j] := by
+      intro g hg mo hmo
+      rcases hgoals_gs g hg with ⟨-, j, -, -, hp, hobl⟩ | ⟨g0, hg0, -, -, hobl, hpre0⟩
+      · have hm : (mo.pattern, toPos mo.position) ∈
+            g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) :=
+          List.mem_map_of_mem hmo
+        rw [hobl, List.mem_singleton, Prod.mk.injEq] at hm
+        exact Or.inr ⟨j, by rw [hm.2]; exact hp⟩
+      · have hm : (mo.pattern, toPos mo.position) ∈
+            g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) :=
+          List.mem_map_of_mem hmo
+        rw [hobl, List.mem_map] at hm
+        obtain ⟨mo0, hmo0, hme⟩ := hm
+        simp only [Prod.mk.injEq] at hme
+        have hcat : toPos d.1 ++ toPos mo.position = toPos mo0.position := by
+          rw [← hme.2]
+          exact List.prefix_iff_eq_append.1 (hpre0 mo0 hmo0)
+        rw [hcat]
+        exact hpos_nmg g0 hg0 mo0 hmo0
+    have hanti_gs : ∀ g1 ∈ gs.val, ∀ mo1 ∈ g1.obligations.val,
+        ∀ g2 ∈ gs.val, ∀ mo2 ∈ g2.obligations.val,
+        Position.Comparable (toPos mo1.position) (toPos mo2.position) →
+          toPos mo1.position = toPos mo2.position := by
+      intro g1 hg1 mo1 hmo1 g2 hg2 mo2 hmo2 hcmp
+      have hcmp' : Position.Comparable (toPos d.1 ++ toPos mo1.position)
+          (toPos d.1 ++ toPos mo2.position) := comparable_append_left hcmp
+      have heq_cat : toPos d.1 ++ toPos mo1.position = toPos d.1 ++ toPos mo2.position := by
+        rcases hlift_pos g1 hg1 mo1 hmo1 with ⟨gs1, hgs1, ms1, hms1, hp1, hne1⟩ | ⟨j1, hp1⟩
+        · rcases hlift_pos g2 hg2 mo2 hmo2 with ⟨gs2, hgs2, ms2, hms2, hp2, -⟩ | ⟨j2, hp2⟩
+          · rw [hp1, hp2] at hcmp' ⊢
+            exact hreach.antichain gs1 hgs1 ms1 hms1 gs2 hgs2 ms2 hms2 hcmp'
+          · rw [hp1, hp2] at hcmp'
+            exact absurd (Or.symm hcmp')
+              (not_cmp_arg (fun hc => hinv.comparable_label gs1 hgs1 ms1 hms1 (Or.symm hc)) hne1 j2)
+        · rcases hlift_pos g2 hg2 mo2 hmo2 with ⟨gs2, hgs2, ms2, hms2, hp2, hne2⟩ | ⟨j2, hp2⟩
+          · rw [hp1, hp2] at hcmp'
+            exact absurd hcmp'
+              (not_cmp_arg (fun hc => hinv.comparable_label gs2 hgs2 ms2 hms2 (Or.symm hc)) hne2 j1)
+          · rw [hp1, hp2] at hcmp' ⊢
+            rcases hcmp' with ⟨t, ht⟩ | ⟨t, ht⟩
+            · have hlen_t : t.length = 0 := by
+                have := congrArg List.length ht
+                simp only [List.length_append, List.length_singleton] at this
+                scalar_tac
+              rw [List.eq_nil_of_length_eq_zero hlen_t, List.append_nil] at ht
+              exact ht.symm
+            · have hlen_t : t.length = 0 := by
+                have := congrArg List.length ht
+                simp only [List.length_append, List.length_singleton] at this
+                scalar_tac
+              rw [List.eq_nil_of_length_eq_zero hlen_t, List.append_nil] at ht
+              exact ht
+      exact List.append_cancel_left heq_cat
+    obtain ⟨s', hs', hmg', hlab'⟩ := state_new_ok gs hbd_gs (fun g hg => (hdist_gs g hg).2) hroot_gs
+    refine ⟨s', hs', hmg', ?_⟩
+    obtain ⟨g_r, hg_r, hgr_root, mo_r, hmo_r, hlab_eq⟩ := hlab'
+    have hbd_lab : Bounded s'.label := by
+      rw [bounded_iff, ← hlab_eq, ← bounded_iff]
+      exact (hbd_gs g_r hg_r).2 mo_r hmo_r
+    refine {
+      below := by rw [hmg']; exact hbelow_gs
+      distinct := by rw [hmg']; exact hdist_gs
+      wf := by rw [hmg']; exact hwf_gs
+      label := by rw [hmg']; exact ⟨g_r, hg_r, hgr_root, mo_r, hmo_r, hlab_eq⟩
+      comparable_label := by
+        rw [hmg']
+        intro g hg mo hmo hcmp
+        rw [← hlab_eq] at hcmp ⊢
+        exact hanti_gs g hg mo hmo g_r hg_r mo_r hmo_r hcmp
+      bounded := ⟨hbd_lab, by rw [hmg']; exact hbd_gs⟩
+      antichain := by rw [hmg']; exact hanti_gs
+    }
 
 end MercVerified.Sabre.Proofs

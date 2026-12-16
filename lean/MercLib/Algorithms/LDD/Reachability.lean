@@ -163,8 +163,11 @@ def fire (p : ℕ) (X : Ldd α) (e : Event α) : Ldd α :=
   union X (successors (e.metaAt p) X e.rel)
 
 /-- Fires the events whose `top` is `p` on `X`, one after the other. -/
-def fireTop (E : List (Event α)) (p : ℕ) (X : Ldd α) : Ldd α :=
-  (E.filter (fun e => e.top == p)).foldl (fire p) X
+def fireTop (E : List (Event α)) (p : ℕ) (X : Ldd α) : Ldd α := Id.run do
+  let mut S := X
+  for e in E.filter (fun e => e.top == p) do
+    S := fire p S e
+  return S
 
 /-- Repeats the round `S := h (g S)` from `S₀` until `g S = S`, and returns that `S`. -/
 def fixLoop (g h : Ldd α → Ldd α) (S₀ : Ldd α) : Ldd α := Id.run do
@@ -176,8 +179,11 @@ def fixLoop (g h : Ldd α → Ldd α) (S₀ : Ldd α) : Ldd α := Id.run do
   return S
 
 /-- One round of breadth-first search: the successors of `S` under every event at once. -/
-def bfsStep (E : List (Event α)) (S : Ldd α) : Ldd α :=
-  E.foldl (fun T e => union T (successors (e.metaAt 0) S e.rel)) S
+def bfsStep (E : List (Event α)) (S : Ldd α) : Ldd α := Id.run do
+  let mut T := S
+  for e in E do
+    T := union T (successors (e.metaAt 0) S e.rel)
+  return T
 
 /-- Breadth-first search: add the successors under every event at once, until nothing is added. -/
 def bfs (E : List (Event α)) (X : Ldd α) : Ldd α :=
@@ -185,8 +191,11 @@ def bfs (E : List (Event α)) (X : Ldd α) : Ldd α :=
 
 /-- One round of chaining: fire the events one after the other, each on the result of the previous
     one. -/
-def chainStep (E : List (Event α)) (S : Ldd α) : Ldd α :=
-  E.foldl (fire 0) S
+def chainStep (E : List (Event α)) (S : Ldd α) : Ldd α := Id.run do
+  let mut S := S
+  for e in E do
+    S := fire 0 S e
+  return S
 
 /-- Chaining: repeat rounds of chaining until nothing is added. -/
 def chaining (E : List (Event α)) (X : Ldd α) : Ldd α :=

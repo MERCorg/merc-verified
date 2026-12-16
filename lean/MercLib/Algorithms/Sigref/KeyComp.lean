@@ -106,8 +106,11 @@ noncomputable def kcStep (lts : LTS (Fin n) Label) (blk : Fin n → ℕ) (dirty 
 
 /-- `branching_process_marked_elements`: process the states in the given order. -/
 noncomputable def kcRun (lts : LTS (Fin n) Label) (blk : Fin n → ℕ) (dirty : Fin n → Prop)
-    (order : List (Fin n)) (st : KC n Label) : KC n Label :=
-  order.foldl (kcStep lts blk dirty) st
+    (order : List (Fin n)) (st : KC n Label) : KC n Label := Id.run do
+  let mut st := st
+  for s in order do
+    st := kcStep lts blk dirty st s
+  return st
 
 /-- The dirty states of block `b` in increasing order (`marked_elements_sorted`). -/
 noncomputable def sortedDirty (rp : BD n) (b : ℕ) : List (Fin n) :=

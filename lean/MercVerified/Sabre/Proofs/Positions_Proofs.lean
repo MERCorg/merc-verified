@@ -19,9 +19,7 @@ noncomputable section
 
 Proofs of the position statements of `MercVerified.Sabre.SetAutomatonStep`:
 `PosComparableSpec`, `CommonPrefixLengthSpec`, `RemovePrefixSpec` and `GreatestCommonPrefixSpec`.
-They go through the `SmallVec` axioms of `MercVerified/Code/FunsExternalSpecs.lean`.
-
-The statements are drafts that have not been through the `spec-review` skill.
+They go through the `SmallVec` model theorems of `MercVerified/Code/FunsExternal.lean`.
 
 Machine-generated; may be freely edited or regenerated (see AGENTS.md).
 -/
@@ -227,7 +225,7 @@ private theorem inner_body_eq (len : Std.Usize) :
     gObl dropPos
   fcongr 1
   funext ⟨o, _, _⟩
-  cases o <;> (try simp only [Std.bind_assoc, Std.bind_ok]) <;> rfl
+  cases o <;> simp only [Std.bind_assoc, Std.bind_ok] <;> rfl
 
 /-- One goal step of `remove_prefix`. -/
 private def gGoal (len : Std.Usize) (g : MatchGoal) : Result MatchGoal := do
@@ -252,8 +250,8 @@ private theorem outer_body_eq (len : Std.Usize) :
     core.slice.iter.IterMut.updateBody gGoal dropPos
   fcongr 1
   funext ⟨o, _, _⟩
-  cases o <;> (try simp only [Std.bind_assoc, Std.bind_ok, Std.lift, alloc.vec.Vec.deref_mut,
-    core.slice.Slice.iter_mut]) <;> rfl
+  cases o <;> simp only [Std.bind_assoc, Std.bind_ok, Std.lift, alloc.vec.Vec.deref_mut,
+    core.slice.Slice.iter_mut] <;> rfl
 
 private theorem mem_goalPositions_ann {gs : List MatchGoal} {g : MatchGoal} (h : g ∈ gs) :
     toPos g.announcement.position ∈ goalPositions gs := by
@@ -331,8 +329,7 @@ theorem remove_prefix_spec : RemovePrefixSpec := by
     apply gGoal_spec n g (hb g hg)
     intro p hp
     apply hn
-    simp only [goalPositions, List.mem_toFinset, List.mem_flatMap, List.flatMap_singleton,
-      List.mem_singleton, exists_eq_left] at hp ⊢
+    simp only [goalPositions, List.mem_toFinset, List.mem_flatMap, List.flatMap_singleton] at hp ⊢
     exact ⟨g, hg, hp⟩
 
 /-! ### `gcp` -/
@@ -460,7 +457,7 @@ private theorem gcp_inner_body_eq (pre : DataPosition) :
     FoldBody stepCode
   fcongr 1
   funext ⟨o, _⟩
-  cases o <;> (try simp only [Std.bind_assoc, Std.bind_ok]) <;> rfl
+  cases o <;> simp only [Std.bind_assoc] <;> rfl
 
 private theorem gcp_outer_body_eq (pre : DataPosition) :
     ∀ it k, merc_sabre.set_automaton.match_goal.MatchGoal.greatest_common_prefix_loop0.body
@@ -470,7 +467,7 @@ private theorem gcp_outer_body_eq (pre : DataPosition) :
     FoldBody gGcp stepCode
   fcongr 1
   funext ⟨o, _⟩
-  cases o <;> (try simp only [Std.bind_assoc, Std.bind_ok]) <;> rfl
+  cases o <;> simp only [Std.bind_assoc] <;> rfl
 
 private theorem stepCode_spec (pre p : DataPosition) (hbP : Bounded pre) (hbp : Bounded p)
     {S : List Position} {k : Std.Usize} (h : GcpInv (toPos pre) k.val S) :
@@ -512,8 +509,7 @@ private theorem gGcp_spec (pre : DataPosition) (hbP : Bounded pre) (g : MatchGoa
   show _ ↔ q ∈ S ++ (toPos g.announcement.position ::
     (g.obligations.val.take (j + 1)).map (toPos ·.position))
   rw [List.take_succ_eq_append_getElem hj']
-  simp only [List.mem_append, List.mem_cons, List.map_append, List.map_cons, List.map_nil,
-    List.mem_singleton]
+  simp only [List.mem_append, List.mem_cons, List.map_append, List.map_cons, List.map_nil]
   tauto
 
 theorem greatest_common_prefix_spec : GreatestCommonPrefixSpec := by

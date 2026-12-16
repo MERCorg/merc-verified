@@ -19,8 +19,6 @@ announced at comparable positions (`partition_ok`). `partition_by_position` sort
 announcement positions lexicographically and groups each position with the positions after it
 that extend it (`grp`); in a sorted list these groups are the classes (`grp_sep`).
 
-The statements are drafts that have not been through the `spec-review` skill.
-
 Machine-generated; may be freely edited or regenerated (see AGENTS.md).
 -/
 

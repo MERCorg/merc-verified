@@ -5,7 +5,11 @@
     "MercVerified.Reduction.Proofs.strong_bisim_sigref_correct",
     "MercVerified.Reduction.Proofs.strong_bisim_sigref_same_block_iff_bisimilar",
     "MercVerified.Reduction.Proofs.branching_bisim_sigref_impl_correct",
-    "MercVerified.Reduction.Proofs.branching_bisim_sigref_correct"
+    "MercVerified.Reduction.Proofs.branching_bisim_sigref_correct",
+    "MercVerified.Sabre.Proofs.compute_derivative_spec",
+    "MercVerified.Sabre.Proofs.derive_transition_spec",
+    "MercVerified.Sabre.Proofs.derive_transition_rules_spec",
+    "MercVerified.Sabre.Proofs.derive_transition_preserves_inv_spec"
   ],
   "permitted_axioms": [
     "propext",

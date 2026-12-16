@@ -20,8 +20,6 @@ of its positions and its goals shortened by it (`parts_loop_ok`); then
 `add_fresh_match_goals` adds the fresh goals at the argument positions to the part that has an
 obligation there, and the initial state at the other argument positions (`add_fresh_ok`).
 
-The statements are drafts that have not been through the `spec-review` skill.
-
 Machine-generated; may be freely edited or regenerated (see AGENTS.md).
 -/
 
@@ -133,7 +131,7 @@ theorem opp_inner_body_eq :
     FoldBody oblStep
   fcongr 1
   funext ⟨o, _⟩
-  cases o <;> (try simp only [Std.bind_assoc]) <;> rfl
+  cases o <;> simp only [Std.bind_assoc] <;> rfl
 
 theorem opp_outer_body_eq :
     ∀ it acc,
@@ -144,7 +142,7 @@ theorem opp_outer_body_eq :
     FoldBody goalStep
   fcongr 1
   funext ⟨o, _⟩
-  cases o <;> (try simp only [Std.bind_assoc]) <;> rfl
+  cases o <;> simp only [Std.bind_assoc] <;> rfl
 
 /-- The obligation positions of a list of goals. -/
 def oblPos (gs : List MatchGoal) : List Position :=
@@ -305,7 +303,11 @@ theorem part_ok (P : alloc.vec.Vec MatchGoal) (hne : P.val ≠ []) (hb : ∀ g �
       toPos gcp = Position.gcp (goalPositions P.val) ∧ len.val = (toPos gcp).length ∧
       absGoals s3.val = shortenState (toPos gcp) (absGoals P.val) ∧
       s3.val.length = P.val.length ∧ op.val.map toPos = oblPos P.val ∧
-      ∀ g ∈ s3.val, ∃ g0 ∈ P.val, g.announcement.rule = g0.announcement.rule ∧
+      (∀ g ∈ s3.val, ∃ g0 ∈ P.val, g.announcement.rule = g0.announcement.rule ∧
+        toPos gcp ++ toPos g.announcement.position = toPos g0.announcement.position ∧
+        g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+          g0.obligations.val.map (fun mo => (mo.pattern, (toPos mo.position).drop (toPos gcp).length))) ∧
+      ∀ g0 ∈ P.val, ∃ g ∈ s3.val, g.announcement.rule = g0.announcement.rule ∧
         toPos gcp ++ toPos g.announcement.position = toPos g0.announcement.position ∧
         g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
           g0.obligations.val.map (fun mo => (mo.pattern, (toPos mo.position).drop (toPos gcp).length)) := by
@@ -329,7 +331,7 @@ theorem part_ok (P : alloc.vec.Vec MatchGoal) (hne : P.val ≠ []) (hb : ∀ g �
     rw [hlenv]; exact (hpre q hq).length_le)
   obtain ⟨s3, hs3, hperm, -⟩ := core.slice.Slice.sort_unstable_spec _ (matchGoal_total) matchGoal_ltAgrees
     goals.slice
-  refine ⟨op, gcp, len, goals, s3, hop, hgcp, hlen, hgoals, hs3, hgcpv, hlenv, ?_, ?_, hopv, ?_⟩
+  refine ⟨op, gcp, len, goals, s3, hop, hgcp, hlen, hgoals, hs3, hgcpv, hlenv, ?_, ?_, hopv, ?_, ?_⟩
   · rw [hlenv] at hgv
     rw [← absGoals_remove (toPos gcp) P.val goals.val hgv]
     unfold absGoals
@@ -350,6 +352,17 @@ theorem part_ok (P : alloc.vec.Vec MatchGoal) (hne : P.val ≠ []) (hb : ∀ g �
     · rw [← he.2.2.1, hlenv]
       exact List.prefix_iff_eq_append.1 (hpre _ (goalPositions_mem_ann hg0))
     · rw [← he.2.2.2, hlenv]
+  · intro g0 hg0
+    have hm := List.mem_map_of_mem (f := fun g : MatchGoal => (g.announcement.rule,
+      g.announcement.symbols_seen, (toPos g.announcement.position).drop len.val,
+      g.obligations.val.map fun mo => (mo.pattern, (toPos mo.position).drop len.val))) hg0
+    rw [← hgv] at hm
+    obtain ⟨g, hg, he⟩ := List.mem_map.1 hm
+    simp only [Prod.mk.injEq] at he
+    refine ⟨g, hperm.symm.subset hg, he.1, ?_, ?_⟩
+    · rw [he.2.2.1, hlenv]
+      exact List.prefix_iff_eq_append.1 (hpre _ (goalPositions_mem_ann hg0))
+    · rw [he.2.2.2, hlenv]
 
 /-- What the loop of `build_set_automaton_destinations` makes of one part `P`: the destination
 `e` at the gcp of its positions with its goals shortened by it, the obligation positions `op` and
@@ -360,7 +373,11 @@ def PartOut (P : alloc.vec.Vec MatchGoal) (e : DataPosition × GoalsOrInitial)
     toPos e.1 = Position.gcp (goalPositions P.val) ∧ len.val = (toPos e.1).length ∧
     absGoals gs.val = shortenState (toPos e.1) (absGoals P.val) ∧
     gs.val.length = P.val.length ∧ op.val.map toPos = oblPos P.val ∧
-    ∀ g ∈ gs.val, ∃ g0 ∈ P.val, g.announcement.rule = g0.announcement.rule ∧
+    (∀ g ∈ gs.val, ∃ g0 ∈ P.val, g.announcement.rule = g0.announcement.rule ∧
+      toPos e.1 ++ toPos g.announcement.position = toPos g0.announcement.position ∧
+      g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+        g0.obligations.val.map (fun mo => (mo.pattern, (toPos mo.position).drop (toPos e.1).length))) ∧
+    ∀ g0 ∈ P.val, ∃ g ∈ gs.val, g.announcement.rule = g0.announcement.rule ∧
       toPos e.1 ++ toPos g.announcement.position = toPos g0.announcement.position ∧
       g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
         g0.obligations.val.map (fun mo => (mo.pattern, (toPos mo.position).drop (toPos e.1).length))
@@ -427,7 +444,7 @@ theorem parts_loop_ok (parts : alloc.vec.Vec (alloc.vec.Vec MatchGoal))
         set P := parts.val[ds.val.length] with hP
         have hPm : P ∈ parts.val := List.getElem_mem hlt
         obtain ⟨op, gcp, len, goals, s3, hop, hgcp, hlen, hgoals, hs3, hgcpv, hlenv, habs, hs3l,
-          hopv, htr⟩ := part_ok P (hne P hPm) (hb P hPm) (hsz P hPm)
+          hopv, htr, hcmp⟩ := part_ok P (hne P hPm) (hb P hPm) (hsz P hPm)
         obtain ⟨os', hos', hos'v⟩ := push_ok os op (by omega)
         obtain ⟨ls', hls', hls'v⟩ := push_ok ls len (by omega)
         obtain ⟨ds', hds', hds'v⟩ := push_ok ds (gcp, .Goals ⟨s3⟩) (by omega)
@@ -449,7 +466,7 @@ theorem parts_loop_ok (parts : alloc.vec.Vec (alloc.vec.Vec MatchGoal))
             · rw [List.getElem?_append_left (hls ▸ hkl)]; exact hl
           · have hk2 : k = ds.val.length := by omega
             subst hk2
-            refine ⟨(gcp, .Goals ⟨s3⟩), op, len, ?_, ?_, ?_, ⟨s3⟩, rfl, hgcpv, hlenv, habs, hs3l, hopv, htr⟩
+            refine ⟨(gcp, .Goals ⟨s3⟩), op, len, ?_, ?_, ?_, ⟨s3⟩, rfl, hgcpv, hlenv, habs, hs3l, hopv, htr, hcmp⟩
             · simp
             · rw [← hos]; simp
             · rw [← hls]; simp
@@ -602,7 +619,8 @@ theorem rules_loop_ok (rules : Slice Rule) (pos : DataPosition) (goals : alloc.v
       goals.val <+: goals1.val ∧
       (∀ r ∈ rules.val, ∃ g ∈ goals1.val, g.announcement.rule = r ∧
         toPos g.announcement.position = toPos pos ∧
-        g.obligations.val.map absObl = [⟨toPat r.lhs, toPos pos⟩]) ∧
+        g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+          [(r.lhs, toPos pos)]) ∧
       ∀ g ∈ goals1.val, g ∈ goals.val ∨
         (g.announcement.rule ∈ rules.val ∧ toPos g.announcement.position = toPos pos ∧
           g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
@@ -618,7 +636,8 @@ theorem rules_loop_ok (rules : Slice Rule) (pos : DataPosition) (goals : alloc.v
       goals.val <+: p.1.val ∧
       (∀ r ∈ rules.val.take p.2.val, ∃ g ∈ p.1.val, g.announcement.rule = r ∧
         toPos g.announcement.position = toPos pos ∧
-        g.obligations.val.map absObl = [⟨toPat r.lhs, toPos pos⟩]) ∧
+        g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+          [(r.lhs, toPos pos)]) ∧
       ∀ g ∈ p.1.val, g ∈ goals.val ∨
         (g.announcement.rule ∈ rules.val ∧ toPos g.announcement.position = toPos pos ∧
           g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
@@ -672,7 +691,9 @@ theorem rules_loop_ok (rules : Slice Rule) (pos : DataPosition) (goals : alloc.v
           exact ⟨g, List.mem_append_left _ hg, h1, h2, h3⟩
         · refine ⟨⟨ob, ⟨ru, dp, 0#usize⟩⟩, List.mem_append_right _ (List.mem_singleton_self _),
             hru', hdpt, ?_⟩
-          simp [hob'', absObl, hdev, hdpt, hrr]
+          have hde' : de = rr.lhs :=
+            Result.ok_injective (hde.symm.trans (merc_data.data_expression.inner.DataExpression.clone_spec rr.lhs))
+          simp [hob'', hde', hdpt, hrr]
       · intro g hg
         rw [hacc'v] at hg
         rcases List.mem_append.1 hg with hg | hg
@@ -716,12 +737,14 @@ def FInv (rules : List Rule) (opp : List (alloc.vec.Vec DataPosition)) (gl : Lis
   (∀ k < dests0.length, ∃ e0 e, dests0[k]? = some e0 ∧ dests[k]? = some e ∧ e.1 = e0.1 ∧
     ∃ gs0 gs, e0.2 = .Goals gs0 ∧ e.2 = .Goals gs ∧
       absGoals gs.val = absGoals gs0.val ∪ addedF (patterns rules) opp gl l i k ∧
-      gs.val.length ≤ gs0.val.length + (i - 1) * rules.length) ∧
+      gs.val.length ≤ gs0.val.length + (i - 1) * rules.length ∧
+      gs0.val <+: gs.val) ∧
   (∀ j, 1 ≤ j → j < i → ∀ k < dests0.length, l ++ [j] ∈ oppPos opp k →
     ∃ e gs, dests[k]? = some e ∧ e.2 = .Goals gs ∧ ∀ r ∈ rules, ∃ g ∈ gs.val,
       g.announcement.rule = r ∧
       toPos g.announcement.position = (l ++ [j]).drop ((gl[k]?.map (·.val)).getD 0) ∧
-      g.obligations.val.map absObl = [⟨toPat r.lhs, toPos g.announcement.position⟩]) ∧
+      g.obligations.val.map (fun mo => (mo.pattern, toPos mo.position)) =
+        [(r.lhs, toPos g.announcement.position)]) ∧
   ∀ k < dests0.length, ∀ e0 e gs0 gs, dests0[k]? = some e0 → dests[k]? = some e →
     e0.2 = .Goals gs0 → e.2 = .Goals gs → ∀ g ∈ gs.val, g ∈ gs0.val ∨
       (g.announcement.rule ∈ rules ∧ ∃ j, 1 ≤ j ∧ j < i ∧ l ++ [j] ∈ oppPos opp k ∧
@@ -752,7 +775,7 @@ theorem missL_succ (opp : List (alloc.vec.Vec DataPosition)) (l : Position) {i :
   simp only [Nat.add_sub_cancel, List.range'_concat, List.filter_append]
   rw [show 1 + 1 * m = m + 1 by omega]
   congr 1
-  by_cases hb : missB opp l (m + 1) <;> simp [List.filter_cons, hb]
+  by_cases hb : missB opp l (m + 1) <;> simp [hb]
 
 theorem missB_iff (opp : List (alloc.vec.Vec DataPosition)) (l : Position) (j : ℕ) :
     missB opp l j = true ↔ ∀ k < opp.length, l ++ [j] ∉ oppPos opp k := by
@@ -830,8 +853,8 @@ theorem add_fresh_ok (label : DataPosition) (arity : Std.Usize) (rules : Slice R
           rw [List.drop_append_of_le_length (by omega)]
           exact List.rel_append htail (List.Forall₂.cons ⟨htp1, rfl⟩ List.Forall₂.nil)
         · intro k hk
-          obtain ⟨e0, e, he0, he, he1, gs0, gs, hgs0, hgs, habs, hgl'⟩ := hparts k hk
-          refine ⟨e0, e, he0, ?_, he1, gs0, gs, hgs0, hgs, ?_, ?_⟩
+          obtain ⟨e0, e, he0, he, he1, gs0, gs, hgs0, hgs, habs, hgl', hpre0⟩ := hparts k hk
+          refine ⟨e0, e, he0, ?_, he1, gs0, gs, hgs0, hgs, ?_, ?_, hpre0⟩
           · rw [hds'v, List.getElem?_append_left (by omega)]; exact he
           · rw [hi2v, addedF_succ_of_not (hmiss k hk)]; exact habs
           · rw [hi2v]
@@ -878,7 +901,7 @@ theorem add_fresh_ok (label : DataPosition) (arity : Std.Usize) (rules : Slice R
           simp only [toPos, hvl, Slice.getElem!_val_drop, hsv, List.map_drop]
           rfl
         have hkds : key.val < ds.val.length := by omega
-        obtain ⟨e0, e, he0, he, he1, gs0, gs, hgs0, hgs, habs, hgsl⟩ := hparts key.val hkn
+        obtain ⟨e0, e, he0, he, he1, gs0, gs, hgs0, hgs, habs, hgsl, hpre0⟩ := hparts key.val hkn
         have hdk : ds.val[key.val] = e := by
           rw [List.getElem?_eq_getElem hkds] at he; exact Option.some.inj he
         obtain ⟨e0', gs0', he0', hgs0', hgsz⟩ := hg0 key.val hkn
@@ -910,12 +933,12 @@ theorem add_fresh_ok (label : DataPosition) (arity : Std.Usize) (rules : Slice R
           rw [List.drop_set_of_lt (by omega)]
           exact htail
         · intro k hk
-          obtain ⟨e0k, ek, he0k, hek, he1k, gs0k, gsk, hgs0k, hgsk, habsk, hglk'⟩ := hparts k hk
+          obtain ⟨e0k, ek, he0k, hek, he1k, gs0k, gsk, hgs0k, hgsk, habsk, hglk', hprek⟩ := hparts k hk
           by_cases hkk : k = key.val
           · subst hkk
             rw [he0] at he0k
             obtain rfl := Option.some.inj he0k
-            refine ⟨e0, (e.1, .Goals goals1), he0, ?_, he1, gs0, goals1, hgs0, rfl, ?_, ?_⟩
+            refine ⟨e0, (e.1, .Goals goals1), he0, ?_, he1, gs0, goals1, hgs0, rfl, ?_, ?_, hpre0.trans hpre1⟩
             · rw [hset, List.getElem?_set_self hkds]
             · rw [habs1, habs, hi2v, addedF_succ_of_mem hi1 hq, htp2,
                 List.getElem?_eq_getElem hkgl]
@@ -926,7 +949,7 @@ theorem add_fresh_ok (label : DataPosition) (arity : Std.Usize) (rules : Slice R
               omega
           · have hnot : l ++ [i.val] ∉ oppPos opp.val k := fun hm =>
               hkk (huniq k key.val i.val hk hkn hm hq)
-            refine ⟨e0k, ek, he0k, ?_, he1k, gs0k, gsk, hgs0k, hgsk, ?_, ?_⟩
+            refine ⟨e0k, ek, he0k, ?_, he1k, gs0k, gsk, hgs0k, hgsk, ?_, ?_, hprek⟩
             · rw [hset, List.getElem?_set_ne (Ne.symm hkk)]; exact hek
             · rw [hi2v, addedF_succ_of_not hnot]; exact habsk
             · rw [hi2v]
@@ -988,7 +1011,7 @@ theorem add_fresh_ok (label : DataPosition) (arity : Std.Usize) (rules : Slice R
     · simp [missL]
     · intro k hk
       obtain ⟨e0, gs0, he0, hgs0, -⟩ := hg0 k hk
-      refine ⟨e0, e0, he0, he0, rfl, gs0, gs0, hgs0, hgs0, ?_, by simp⟩
+      refine ⟨e0, e0, he0, he0, rfl, gs0, gs0, hgs0, hgs0, ?_, by simp, List.prefix_refl _⟩
       have : addedF (patterns rules.val) opp.val gl.val l (1#usize).val k = ∅ := by
         unfold addedF
         simp [Finset.filter_singleton]

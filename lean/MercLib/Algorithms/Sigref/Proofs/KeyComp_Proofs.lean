@@ -712,6 +712,12 @@ private def KeyCompCorrect (lts : LTS (Fin n) Label) (rp : BD n) (b : ℕ) (key0
 
 end
 
+private theorem kcRun_eq (lts : LTS (Fin n) Label) (blk : Fin n → ℕ) (dirty : Fin n → Prop)
+    (order : List (Fin n)) (st : KC n Label) :
+    kcRun lts blk dirty order st = order.foldl (kcStep lts blk dirty) st := by
+  unfold kcRun
+  simp [List.forIn_pure_yield_eq_foldl]
+
 /-- **The key computation computes `E π`** (headline). -/
 private theorem keyCompCorrect (lts : LTS (Fin n) Label) (rp : BD n) (b : ℕ) (key0 : Fin n → ℕ) :
     KeyCompCorrect lts rp b key0 := by
@@ -725,8 +731,8 @@ private theorem keyCompCorrect (lts : LTS (Fin n) Label) (rp : BD n) (b : ℕ) (
   have hxL : x ∈ sortedDirty rp b := (hmemL x).2 ⟨hx, hdx⟩
   have hyL : y ∈ sortedDirty rp b := (hmemL y).2 ⟨hy, hdy⟩
   have := hI.equiv x hxL y hyL
-  unfold keysOf kcRun
-  rw [this]
+  unfold keysOf
+  rw [kcRun_eq, this]
   exact e.d.sig_iff_E hWF (show rp.blk x = rp.blk y from hx.trans hy.symm)
 
 end RP

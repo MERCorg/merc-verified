@@ -362,11 +362,17 @@ private theorem missing_lt {T S S' : Set (List α)} (hfin : T.Finite) (h1 : S �
 
 /-! ## Firing the events at a position -/
 
+private theorem fireTop_eq (E : List (Event α)) (p : ℕ) (S : Ldd α) :
+    fireTop E p S = (E.filter (fun e => e.top == p)).foldl (fire p) S := by
+  unfold fireTop
+  simp [List.forIn_pure_yield_eq_foldl]
+
 private theorem fireTop_facts {E : List (Event α)} {n p : ℕ} (hE : ∀ e ∈ E, e.WellFormed n)
     {S : Ldd α} (hS : S.WellFormed (n - p)) :
     (fireTop E p S).WellFormed (n - p) ∧ S.denote ⊆ (fireTop E p S).denote ∧
       (∀ T : Set (List α), S.denote ⊆ T → Closed E p T → (fireTop E p S).denote ⊆ T) ∧
       ((fireTop E p S).denote = S.denote → ∀ e ∈ E, e.top = p → post e p S.denote ⊆ S.denote) := by
+  rw [fireTop_eq]
   have hL : EventsFit (E.filter (fun e => e.top == p)) p (n - p) := by
     intro e he
     obtain ⟨he, htop⟩ := List.mem_filter.mp he
@@ -487,12 +493,17 @@ private theorem sat_end {E : List (Event α)} {n p : ℕ} (hE : ∀ e ∈ E, e.W
 
 /-! ## Breadth-first search and chaining -/
 
+private theorem bfsStep_eq (E : List (Event α)) (S : Ldd α) :
+    bfsStep E S = E.foldl (fun T e => union T (successors (e.metaAt 0) S e.rel)) S := by
+  unfold bfsStep
+  simp [List.forIn_pure_yield_eq_foldl]
+
 private theorem bfs_round {E : List (Event α)} {n : ℕ} (hE : ∀ e ∈ E, e.WellFormed n)
     {X S : Ldd α} (hS : S.WellFormed n) (h2 : S.denote ⊆ Sat E 0 X.denote) :
     (bfsStep E S).WellFormed n ∧ S.denote ⊆ (bfsStep E S).denote ∧
       (bfsStep E S).denote ⊆ Sat E 0 X.denote ∧
       ((bfsStep E S).denote = S.denote → Closed E 0 S.denote) := by
-  unfold bfsStep
+  rw [bfsStep_eq]
   obtain ⟨hw, hd⟩ := bfs_fold S hS E S (eventsFit_zero hE) hS
   refine ⟨hw, by rw [hd]; exact Set.subset_union_left, ?_, fun heq e he _ x hx y hf => ?_⟩
   · rw [hd]
@@ -521,11 +532,17 @@ private theorem bfs_correct (E : List (Event α)) (X : Ldd α) (n : ℕ) : BfsCo
   refine ⟨hw, eq_sat_of_closed h1 h2 ?_⟩
   exact (bfs_round hE hw h2).2.2.2 (by rw [hfix])
 
+private theorem chainStep_eq (E : List (Event α)) (S : Ldd α) :
+    chainStep E S = E.foldl (fire 0) S := by
+  unfold chainStep
+  simp [List.forIn_pure_yield_eq_foldl]
+
 private theorem chain_round {E : List (Event α)} {n : ℕ} (hE : ∀ e ∈ E, e.WellFormed n)
     {X S : Ldd α} (hS : S.WellFormed n) (h2 : S.denote ⊆ Sat E 0 X.denote) :
     (chainStep E S).WellFormed n ∧ S.denote ⊆ (chainStep E S).denote ∧
       (chainStep E S).denote ⊆ Sat E 0 X.denote ∧
       ((chainStep E S).denote = S.denote → Closed E 0 S.denote) := by
+  rw [chainStep_eq]
   obtain ⟨hw, hsub, hbound, hfix⟩ := chain_fold E S (eventsFit_zero hE) hS
   exact ⟨hw, hsub, hbound _ h2 fun e he y ⟨x, hx, hf⟩ => sat_closed e he (Nat.zero_le _) x hx y hf,
     fun heq e he _ x hx y hf => hfix heq e he ⟨x, hx, hf⟩⟩

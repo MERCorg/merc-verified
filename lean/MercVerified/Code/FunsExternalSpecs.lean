@@ -100,9 +100,9 @@ theorem Pair.partialAgrees {U T : Type} (iU : core.cmp.Ord U) (iT : core.cmp.Ord
   simp only [Std.bind_ok] at h' ⊢
   by_cases ho : o1 = Ordering.eq
   · subst ho
-    simp only [if_true] at h' ⊢
+    simp only [ite_true] at h' ⊢
     exact hT _ _ _ h'
-  · simp only [ho, if_false, Option.some.injEq] at h' ⊢
+  · simp only [ho, ite_false, Option.some.injEq] at h' ⊢
     rw [Result.ok_injective h']
 
 theorem Pair.ltAgrees {U T : Type} (iU : core.cmp.Ord U) (iT : core.cmp.Ord T)
@@ -296,7 +296,6 @@ theorem alloc.vec.Vec.extend_blockIter_spec
       p.1.val = v.val ++ (bi.elements.val.drop bi.index.val).take (p.2.index.val - bi.index.val))
   · rintro ⟨acc, it⟩ ⟨he, hen, hi, hacc⟩
     dsimp only at he hen hi hacc
-    simp only [merc_reduction.block_partition.BlockIter.Insts.CoreIterTraitsIteratorIteratorTagIndexUsizeStateTag]
     by_cases hlt : it.index < it.«end»
     · have hlt' : it.index.val < it.«end».val := hlt
       have hge : bi.index.val ≤ it.index.val := by rcases hi with h | h <;> [rw [h]; exact h.1]
@@ -424,7 +423,7 @@ theorem insertEntry_ok (hEq : core.cmp.Eq.IsLawful eqI) (k : K) (v : V) :
       refine ⟨o, (k', v') :: es', by simp [insertEntry, hb, hbf, he], fun q => ?_⟩
       by_cases hq : q = k
       · subst hq
-        simp [List.find?_cons, hf, Ne.symm h]
+        simp [hf, Ne.symm h]
       · simp only [List.find?_cons, hf, hq, ite_false]
 
 theorem get_key_value_find (hEq : core.cmp.Eq.IsLawful eqI) (hHash : core.hash.Hash.IsTotal hI)
@@ -468,7 +467,7 @@ theorem Usize.Insts.CoreHashHash.isTotal : core.hash.Hash.IsTotal Usize.Insts.Co
   intro H HI hHI x h
   have hb := MercVerified.Model.usizeBytes_length_le x
   obtain ⟨h', hh'⟩ := hHI.1 h (Slice.from (MercVerified.Model.usizeBytes x) hb)
-  exact ⟨h', by simp only [Usize.Insts.CoreHashHash, Usize.Insts.CoreHashHash.hash, hb, _root_.dite_true, hh']⟩
+  exact ⟨h', by simp only [Usize.Insts.CoreHashHash.hash, hb, _root_.dite_true, hh']⟩
 
 /-- `TagIndex::hash` hashes only the `index` field (`tagged_index.rs:83`). -/
 theorem merc_utilities.tagged_index.TagIndex.Insts.CoreHashHash.isTotal
@@ -485,7 +484,7 @@ theorem Pair.Insts.CoreHashHash.isTotal {T B : Type} (I : core.hash.Hash T) (J :
   intro H HI hHI x s
   obtain ⟨s1, hs1⟩ := hI HI hHI x.1 s
   obtain ⟨s2, hs2⟩ := hJ HI hHI x.2 s1
-  exact ⟨s2, by simp only [Pair.Insts.CoreHashHash, Pair.Insts.CoreHashHash.hash, hs1, Std.bind_ok, hs2]⟩
+  exact ⟨s2, by simp only [Pair.Insts.CoreHashHash.hash, hs1, Std.bind_ok, hs2]⟩
 
 /-- `Vec::hash` hashes the slice: the length, then every element in turn. -/
 theorem alloc.vec.Vec.Insts.CoreHashHash.isTotal {T : Type} (A : Type) (I : core.hash.Hash T)
@@ -504,7 +503,7 @@ theorem alloc.vec.Vec.Insts.CoreHashHash.isTotal {T : Type} (A : Type) (I : core
       exact ⟨s'', by simp [List.foldlM_cons, hs', hs'']⟩
   obtain ⟨s2, hs2⟩ := hf v.val s1
   refine ⟨s2, ?_⟩
-  simp only [alloc.vec.Vec.Insts.CoreHashHash, alloc.vec.Vec.Insts.CoreHashHash.hash]
+  simp only [alloc.vec.Vec.Insts.CoreHashHash.hash]
   rw [show Usize.Insts.CoreHashHash.hash HI (alloc.vec.Vec.len v) s = ok s1 from hs1, Std.bind_ok]
   exact hs2
 

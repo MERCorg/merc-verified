@@ -413,7 +413,7 @@ private theorem kcRun_snoc {n : Nat} {Label : Type} [Cslib.HasTau Label] (lts : 
     MercLib.Sigref.RP.kcRun lts blk dirty (l ++ [z]) st =
       MercLib.Sigref.RP.kcStep lts blk dirty (MercLib.Sigref.RP.kcRun lts blk dirty l st) z := by
   unfold MercLib.Sigref.RP.kcRun
-  rw [List.foldl_append]; rfl
+  simp [List.forIn_pure_yield_eq_foldl]
 
 /-- Writing `idx` into `state_to_key[i]` updates `keyOf` at `z = i`. -/
 private theorem keyOf_set {n : Nat} (stk : VecTy BT) (z : Fin n) (i : Std.Usize) (idx : BT)

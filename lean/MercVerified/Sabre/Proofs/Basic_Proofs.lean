@@ -29,7 +29,7 @@ theorem exists_ok_of_spec {α : Type} {m : Result α} {p : α → Prop} (h : WP.
   cases r <;> simp only [WP.spec_ok, WP.spec_vis, WP.spec_div] at h
   exact ⟨_, hr, h⟩
 
-/-- The indices of a position, as the `SmallVec` axioms see them. -/
+/-- The indices of a position, as the `SmallVec` model sees them. -/
 def idx (p : DataPosition) : List Usize :=
   smallvec.SmallVec.toList (merc_sabre.utilities.position.ExplicitPosition.indices p)
 

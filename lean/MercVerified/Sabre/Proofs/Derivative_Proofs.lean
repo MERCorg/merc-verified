@@ -23,8 +23,6 @@ Towards `ComputeDerivativeSpec` of `MercVerified.Sabre.SetAutomatonStep`: the cl
 a match goal (`classify_match_goal`), the reduction of its obligations (`reduce_obligations`) and
 the loop of `compute_derivative`.
 
-The statements are drafts that have not been through the `spec-review` skill.
-
 Machine-generated; may be freely edited or regenerated (see AGENTS.md).
 -/
 
@@ -1170,6 +1168,36 @@ theorem drelR_other {f : F} {l : Position} {pre c : List MatchGoal} {g : MatchGo
   unfold DRelR at *
   simp [List.filter_append, hc, h]
 
+/-- The rule and abstracted goal of a match goal. -/
+def ruleGoal (g : MatchGoal) : Rule × Goal F := (g.announcement.rule, absGoal g)
+
+/-- The rule and reduced abstracted goal of a reducible match goal. -/
+def redRuleGoal (f : F) (l : Position) (g : MatchGoal) : Rule × Goal F :=
+  (g.announcement.rule, redGoal f l g)
+
+/-- The unchanged and reduced goals preserve both the rule and the abstracted goal. -/
+def DRelG (f : F) (l : Position) (pre u r : List MatchGoal) : Prop :=
+  u.map ruleGoal = (pre.filter (fun g => decide (Cls f l g = .Unchanged))).map ruleGoal ∧
+  r.map ruleGoal = (pre.filter (fun g => decide (Cls f l g = .Reducible))).map (redRuleGoal f l)
+
+private theorem drelG_other {f : F} {l : Position} {pre u r : List MatchGoal} {g : MatchGoal}
+    (h1 : Cls f l g ≠ .Unchanged) (h2 : Cls f l g ≠ .Reducible) (h : DRelG f l pre u r) :
+    DRelG f l (pre ++ [g]) u r := by
+  unfold DRelG at *
+  simp [List.filter_append, h1, h2, h.1, h.2]
+
+private theorem drelG_unchanged {f : F} {l : Position} {pre u r : List MatchGoal} {g g' : MatchGoal}
+    (hc : Cls f l g = .Unchanged) (hg : ruleGoal g' = ruleGoal g) (h : DRelG f l pre u r) :
+    DRelG f l (pre ++ [g]) (u ++ [g']) r := by
+  unfold DRelG at *
+  simp [List.filter_append, hc, h.1, h.2, hg]
+
+private theorem drelG_reducible {f : F} {l : Position} {pre u r : List MatchGoal} {g g' : MatchGoal}
+    (hc : Cls f l g = .Reducible) (hg : ruleGoal g' = redRuleGoal f l g) (h : DRelG f l pre u r) :
+    DRelG f l (pre ++ [g]) u (r ++ [g']) := by
+  unfold DRelG at *
+  simp [List.filter_append, hc, h.1, h.2, hg]
+
 /-- Every goal of `xs` has the rule and position of a goal of `pre`. -/
 def Traced (pre xs : List MatchGoal) : Prop := ∀ g ∈ xs, ∃ g0 ∈ pre, ruleAnn g = ruleAnn g0
 
@@ -1283,7 +1311,8 @@ def DInv (gs : List MatchGoal) (f : F) (l : Position)
     DCount f l (gs.take st.2.2.2.val) st.2.1.val st.2.2.1.val ∧
     DRelR f l (gs.take st.2.2.2.val) st.1.val ∧
     Traced (gs.take st.2.2.2.val) st.2.1.val ∧ Traced (gs.take st.2.2.2.val) st.2.2.1.val ∧
-    OblGood st.2.1.val ∧ OblGood st.2.2.1.val
+    OblGood st.2.1.val ∧ OblGood st.2.2.1.val ∧
+    DRelG f l (gs.take st.2.2.2.val) st.2.1.val st.2.2.1.val
 
 theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSymbol)
     (arity : Std.Usize) (har : arity.val = ar (symbol)) (hinv : StepInv ar s)
@@ -1296,10 +1325,11 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
             DCount (symbol) (toPos s.label) s.match_goals.val y.2.1.val y.2.2.val ∧
             DRelR (symbol) (toPos s.label) s.match_goals.val y.1.val ∧
             Traced s.match_goals.val y.2.1.val ∧ Traced s.match_goals.val y.2.2.val ∧
-            OblGood y.2.1.val ∧ OblGood y.2.2.val
+            OblGood y.2.1.val ∧ OblGood y.2.2.val ∧
+            DRelG (symbol) (toPos s.label) s.match_goals.val y.2.1.val y.2.2.val
         | .cont x' => DInv s.match_goals.val (symbol) (toPos s.label) x' ∧
             s.match_goals.val.length - x'.2.2.2.val < s.match_goals.val.length - g.val ⦄ := by
-  obtain ⟨hle, hd, hdc, hdr, htu, htr, hgu, hgr⟩ := hst
+  obtain ⟨hle, hd, hdc, hdr, htu, htr, hgu, hgr, hdg⟩ := hst
   dsimp only at hle hd hdc
   unfold merc_sabre.set_automaton.automaton.State.compute_derivative_loop.body
   by_cases h : g.val < s.match_goals.val.length
@@ -1326,7 +1356,8 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
       DRelR (symbol) (toPos s.label) (s.match_goals.val.take (g.val + 1)) t.1.val ∧
       Traced (s.match_goals.val.take (g.val + 1)) t.2.1.val ∧
       Traced (s.match_goals.val.take (g.val + 1)) t.2.2.val ∧
-      OblGood t.2.1.val ∧ OblGood t.2.2.val)
+      OblGood t.2.1.val ∧ OblGood t.2.2.val ∧
+      DRelG (symbol) (toPos s.label) (s.match_goals.val.take (g.val + 1)) t.2.1.val t.2.2.val)
     · rw [htake]
       cases hc : Cls (symbol) (toPos s.label) s.match_goals.val[g.val] with
       | Completed =>
@@ -1337,12 +1368,14 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
         exact ⟨drel_completed hc (absGoal_of_clone hR hann) hd,
           dcount_other (by rw [hc]; decide) (by rw [hc]; decide) hdc,
           drelR_completed hc (by simp [ruleAnn, hrule, toPos_eq, hpos]) hdr,
-          traced_mono _ htu, traced_mono _ htr, hgu, hgr⟩
+          traced_mono _ htu, traced_mono _ htr, hgu, hgr,
+          drelG_other (by rw [hc]; decide) (by rw [hc]; decide) hdg⟩
       | Discarded =>
         simp only [WP.spec_ok]
         exact ⟨drel_discarded hc hd,
           dcount_other (by rw [hc]; decide) (by rw [hc]; decide) hdc,
-          drelR_other (by rw [hc]; decide) hdr, traced_mono _ htu, traced_mono _ htr, hgu, hgr⟩
+          drelR_other (by rw [hc]; decide) hdr, traced_mono _ htu, traced_mono _ htr, hgu, hgr,
+          drelG_other (by rw [hc]; decide) (by rw [hc]; decide) hdg⟩
       | Unchanged =>
         obtain ⟨g', hg', hR, hann, hpos, hss, hrule⟩ := goal_clone_ok s.match_goals.val[g.val]
         have hlen0 : (0#usize).val < g'.obligations.val.length := by
@@ -1381,7 +1414,10 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
             exact hinv.oblDom hmem _ (List.getElem_mem hidx_l)
         exact ⟨drel_unchanged hc (by rw [← absGoal_of_clone hR hann]; rfl) hd,
           dcount_unchanged hc hR.length_eq.symm hdc, drelR_other (by rw [hc]; decide) hdr,
-          traced_push htu (by simp [ruleAnn, hrule, toPos_eq, hpos]), traced_mono _ htr, hgu', hgr⟩
+          traced_push htu (by simp [ruleAnn, hrule, toPos_eq, hpos]), traced_mono _ htr, hgu', hgr,
+          drelG_unchanged hc (by
+            simp only [ruleGoal, Prod.mk.injEq]
+            exact ⟨hrule, by rw [← absGoal_of_clone hR hann]; rfl⟩) hdg⟩
       | Reducible =>
         obtain ⟨n, hn, hnv, hnb, hndom⟩ := reduce_obligations_ok ar _ symbol s.label arity har
           (hinv.obl hmem) (hinv.oblDom hmem) hgood.1 (hinv.bounded.2 _ hmem).2 hs.1 (hs.2 _ hmem).2
@@ -1423,18 +1459,20 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
                 exact hinv.comparable_label _ hmem mo hmo hc_a
             refine ⟨(hperm.map (toPos ·.position)).nodup_iff.2 hnd_n, fun mo hmo => ?_⟩
             exact hndom mo (hperm.subset hmo)
-        refine ⟨drel_reducible hc ?_ hd, dcount_reducible hc ?_ hdc,
+        have habs_red : absGoal ⟨⟨s1⟩, ⟨g'.announcement.rule, g'.announcement.position, k⟩⟩ =
+            redGoal symbol (toPos s.label) s.match_goals.val[g.val] := by
+          show (⟨(s1.val.map (absObl)).toFinset, absAnn g'.announcement⟩ : Goal _) = _
+          rw [redGoal, ← hnv, hann]
+          congr 1
+          exact List.toFinset_eq_of_perm _ _ (hperm.map _)
+        refine ⟨drel_reducible hc habs_red hd, dcount_reducible hc ?_ hdc,
           drelR_other (by rw [hc]; decide) hdr, traced_mono _ htu,
-          traced_push htr (by simp [ruleAnn, hrule, toPos_eq, hpos]), hgu, hgr'⟩
-        rotate_left
-        · show s1.val.length = _
-          rw [hperm.length_eq]
-          show n.val.length = _
-          rw [← hnv, List.length_map]
-        show (⟨(s1.val.map (absObl)).toFinset, absAnn g'.announcement⟩ : Goal _) = _
-        rw [redGoal, ← hnv, hann]
-        congr 1
-        exact List.toFinset_eq_of_perm _ _ (hperm.map _)
+          traced_push htr (by simp [ruleAnn, hrule, toPos_eq, hpos]), hgu, hgr',
+          drelG_reducible hc (by simp only [ruleGoal, redRuleGoal, Prod.mk.injEq]; exact ⟨hrule, habs_red⟩) hdg⟩
+        show s1.val.length = _
+        rw [hperm.length_eq]
+        show n.val.length = _
+        rw [← hnv, List.length_map]
     · rintro ⟨v3, v4, v5⟩ hP
       simp only [hj, Std.bind_ok]
       show WP.spec (ok (cont (v3, v4, v5, j))) _
@@ -1443,8 +1481,8 @@ theorem deriv_body_spec (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSym
   · have h' : ¬ g < alloc.vec.Vec.len s.match_goals := fun h'' => h ((vec_len_lt _ _).1 h'')
     simp only [h', ite_false, WP.spec_ok]
     have : g.val = s.match_goals.val.length := by omega
-    rw [this, List.take_length] at hd hdc hdr htu htr
-    exact ⟨hd, hdc, hdr, htu, htr, hgu, hgr⟩
+    rw [this, List.take_length] at hd hdc hdr htu htr hdg
+    exact ⟨hd, hdc, hdr, htu, htr, hgu, hgr, hdg⟩
 
 theorem deriv_loop_ok (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSymbol)
     (arity : Std.Usize) (har : arity.val = ar (symbol)) (hinv : StepInv ar s)
@@ -1456,7 +1494,8 @@ theorem deriv_loop_ok (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSymbo
       DCount (symbol) (toPos s.label) s.match_goals.val y.2.1.val y.2.2.val ∧
       DRelR (symbol) (toPos s.label) s.match_goals.val y.1.val ∧
       Traced s.match_goals.val y.2.1.val ∧ Traced s.match_goals.val y.2.2.val ∧
-      OblGood y.2.1.val ∧ OblGood y.2.2.val := by
+      OblGood y.2.1.val ∧ OblGood y.2.2.val ∧
+      DRelG (symbol) (toPos s.label) s.match_goals.val y.2.1.val y.2.2.val := by
   apply exists_ok_of_spec
   unfold merc_sabre.set_automaton.automaton.State.compute_derivative_loop
   have : (fun (x : alloc.vec.Vec MatchGoal × alloc.vec.Vec MatchGoal ×
@@ -1479,7 +1518,7 @@ theorem deriv_loop_ok (ar : F → ℕ) (s : SAState) (symbol : DataFunctionSymbo
   · exact ⟨by simp, by simp [DRel, alloc.vec.Vec.new], by simp [DCount, alloc.vec.Vec.new],
       by simp [DRelR, alloc.vec.Vec.new], by simp [Traced, alloc.vec.Vec.new],
       by simp [Traced, alloc.vec.Vec.new], by simp [OblGood, alloc.vec.Vec.new],
-      by simp [OblGood, alloc.vec.Vec.new]⟩
+      by simp [OblGood, alloc.vec.Vec.new], by simp [DRelG, alloc.vec.Vec.new]⟩
 
 /-- **`compute_derivative`** computes `deriv` (without fresh goals) and `eta`. -/
 theorem compute_derivative_spec (ar : DataFunctionSymbol → ℕ) : ComputeDerivativeSpec ar := by

@@ -60,7 +60,7 @@ structure std.collections.hash.set.HashSet (T : Type) (S : Type) (A : Type) : Ty
     Source: '3rd-party/merc/crates/rewriter/data/src/data_expression.rs', lines 218:4-218:33
     Name pattern: [merc_data::data_expression::inner::DataFunctionSymbol]
     Visibility: public
-    Model: its name and sort. merc's terms are maximally shared, so two symbols are the same term exactly when their name and sort agree, which is equality of this structure. -/
+    Model: its name and sort (as abstract strings; in Rust `sort` is a `SortExpression` and ATerm tags `OpId`/`OpIdNoIndex` can also distinguish symbols, though `SetAutomatonStep` never projects these fields and only uses abstract equality). -/
 @[rust_type "merc_data::data_expression::inner::DataFunctionSymbol"]
 structure merc_data.data_expression.inner.DataFunctionSymbol : Type where
   /-- The name of the symbol. -/

@@ -68,8 +68,11 @@ def firePre (p : ℕ) (C X : Ldd α) (e : Event α) : Ldd α :=
   union X (predecessors (e.metaAt p) X e.rel C)
 
 /-- Fires the events whose `top` is `p` backward on `X` within `C`, one after the other. -/
-def firePreTop (E : List (Event α)) (p : ℕ) (C X : Ldd α) : Ldd α :=
-  (E.filter (fun e => e.top == p)).foldl (firePre p C) X
+def firePreTop (E : List (Event α)) (p : ℕ) (C X : Ldd α) : Ldd α := Id.run do
+  let mut S := X
+  for e in E.filter (fun e => e.top == p) do
+    S := firePre p C S e
+  return S
 
 /-- Walks the spine of `X` alongside the spine of `C`: for every value `v` of `X`, replaces its down
     child `d` by `f d e`, where `e` is the down child of `v` in `C` (or `zero` if `v` is absent from

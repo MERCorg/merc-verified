@@ -287,6 +287,164 @@ private theorem joinSpine_correct (f : Ldd α → Ldd α → Ldd α) {k j k' : �
     rintro ⟨b, d, e, hd, he, -⟩
     exact (spine_nil_of_not_node h hd he).elim
 
+private theorem matchSpine3_zero (f : Ldd α → Ldd α → Ldd α → Ldd α) (X R U : Ldd α)
+    (h : ∀ vx dx rx vr dr rr vu du ru,
+      X = node vx dx rx → R = node vr dr rr → U = node vu du ru → False) :
+    matchSpine3 f X R U = zero := by
+  cases X <;> cases R <;> cases U <;>
+    first | exact (h _ _ _ _ _ _ _ _ _ rfl rfl rfl).elim | simp [matchSpine3]
+
+omit [LinearOrder α] in
+private theorem spine_nil_of_not_node3 {X R U : Ldd α}
+    (h : ∀ vx dx rx vr dr rr vu du ru,
+      X = node vx dx rx → R = node vr dr rr → U = node vu du ru → False)
+    {b : α} {d r e : Ldd α}
+    (hd : (b, d) ∈ X.spine) (hr : (b, r) ∈ R.spine) (he : (b, e) ∈ U.spine) : False := by
+  cases X <;> cases R <;> cases U <;>
+    first | exact (h _ _ _ _ _ _ _ _ _ rfl rfl rfl).elim | simp_all [spine]
+
+/-- A private copy of the functional induction principle of `matchSpine3`, so that this module
+    does not export the generated `.induct` theorem. -/
+private theorem spine3_induct (motive : Ldd α → Ldd α → Ldd α → Prop)
+    (case1 : ∀ vx dx rx vr dr rr vu du ru, vx < vr →
+      motive rx (node vr dr rr) (node vu du ru) →
+      motive (node vx dx rx) (node vr dr rr) (node vu du ru))
+    (case2 : ∀ vx dx rx vr dr rr vu du ru, ¬vx < vr → vr < vx →
+      motive (node vx dx rx) rr (node vu du ru) →
+      motive (node vx dx rx) (node vr dr rr) (node vu du ru))
+    (case3 : ∀ vx dx rx vr dr rr vu du ru, ¬vx < vr → ¬vr < vx → vx < vu →
+      motive rx rr (node vu du ru) →
+      motive (node vx dx rx) (node vr dr rr) (node vu du ru))
+    (case4 : ∀ vx dx rx vr dr rr vu du ru, ¬vx < vr → ¬vr < vx → ¬vx < vu → vu < vx →
+      motive (node vx dx rx) (node vr dr rr) ru →
+      motive (node vx dx rx) (node vr dr rr) (node vu du ru))
+    (case5 : ∀ vx dx rx vr dr rr vu du ru, ¬vx < vr → ¬vr < vx → ¬vx < vu → ¬vu < vx →
+      motive rx rr ru →
+      motive (node vx dx rx) (node vr dr rr) (node vu du ru))
+    (case6 : ∀ X R U,
+      (∀ vx dx rx vr dr rr vu du ru,
+        X = node vx dx rx → R = node vr dr rr → U = node vu du ru → False) →
+      motive X R U) :
+    ∀ a b c, motive a b c := by
+  intro a b c
+  induction h : sizeOf a + sizeOf b + sizeOf c using Nat.strong_induction_on generalizing a b c with
+  | _ k ih =>
+    subst h
+    match a, b, c with
+    | node vx dx rx, node vr dr rr, node vu du ru =>
+      if h1 : vx < vr then
+        exact case1 vx dx rx vr dr rr vu du ru h1 (ih _ (by simp; omega) _ _ _ rfl)
+      else if h2 : vr < vx then
+        exact case2 vx dx rx vr dr rr vu du ru h1 h2 (ih _ (by simp; omega) _ _ _ rfl)
+      else if h3 : vx < vu then
+        exact case3 vx dx rx vr dr rr vu du ru h1 h2 h3 (ih _ (by simp; omega) _ _ _ rfl)
+      else if h4 : vu < vx then
+        exact case4 vx dx rx vr dr rr vu du ru h1 h2 h3 h4 (ih _ (by simp; omega) _ _ _ rfl)
+      else
+        exact case5 vx dx rx vr dr rr vu du ru h1 h2 h3 h4 (ih _ (by simp; omega) _ _ _ rfl)
+    | zero, _, _ => exact case6 _ _ _ (by simp)
+    | one, _, _ => exact case6 _ _ _ (by simp)
+    | node .., zero, _ => exact case6 _ _ _ (by simp)
+    | node .., one, _ => exact case6 _ _ _ (by simp)
+    | node .., node .., zero => exact case6 _ _ _ (by simp)
+    | node .., node .., one => exact case6 _ _ _ (by simp)
+
+private theorem matchSpine3_correct (f : Ldd α → Ldd α → Ldd α → Ldd α) {kx kr ku k' : ℕ}
+    (X R U : Ldd α) :
+    X.WellFormed (kx + 1) → R.WellFormed (kr + 1) → U.WellFormed (ku + 1) →
+    (∀ b d r e, (b, d) ∈ X.spine → (b, r) ∈ R.spine → (b, e) ∈ U.spine →
+      (f d r e).WellFormed k') →
+    (matchSpine3 f X R U).WellFormed (k' + 1) ∧ ∀ x, x ∈ (matchSpine3 f X R U).denote ↔
+      ∃ b y d r e, x = b :: y ∧ (b, d) ∈ X.spine ∧ (b, r) ∈ R.spine ∧ (b, e) ∈ U.spine ∧
+        y ∈ (f d r e).denote := by
+  induction X, R, U using spine3_induct with
+  | case1 vx dx rx vr dr rr vu du ru hlt ih =>
+    intro hX hR hU hf
+    obtain ⟨ih1, ih2⟩ := ih hX.2.2.1 hR hU
+      (fun b d r e hd hr he => hf b d r e (spine_tail hd) hr he)
+    simp only [matchSpine3, hlt, ↓reduceIte]
+    refine ⟨ih1, fun x => (ih2 x).trans ⟨?_, ?_⟩⟩
+    · rintro ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+      exact ⟨b, y, d, r, e, h1, spine_tail hd, hr, he, hy⟩
+    · rintro ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+      rcases spine_cases hd with ⟨rfl, rfl⟩ | hd
+      · exact absurd (spine_le hR hr) (not_le.mpr hlt)
+      · exact ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+  | case2 vx dx rx vr dr rr vu du ru h1 hlt ih =>
+    intro hX hR hU hf
+    obtain ⟨ih1, ih2⟩ := ih hX hR.2.2.1 hU
+      (fun b d r e hd hr he => hf b d r e hd (spine_tail hr) he)
+    simp only [matchSpine3, h1, hlt, ↓reduceIte]
+    refine ⟨ih1, fun x => (ih2 x).trans ⟨?_, ?_⟩⟩
+    · rintro ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+      exact ⟨b, y, d, r, e, h1, hd, spine_tail hr, he, hy⟩
+    · rintro ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+      rcases spine_cases hr with ⟨rfl, rfl⟩ | hr
+      · exact absurd (spine_le hX hd) (not_le.mpr hlt)
+      · exact ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+  | case3 vx dx rx vr dr rr vu du ru h1 h2 hlt ih =>
+    obtain rfl := eq_of_not_lt h1 h2
+    intro hX hR hU hf
+    obtain ⟨ih1, ih2⟩ := ih hX.2.2.1 hR.2.2.1 hU
+      (fun b d r e hd hr he => hf b d r e (spine_tail hd) (spine_tail hr) he)
+    simp only [matchSpine3, h1, hlt, ↓reduceIte]
+    refine ⟨ih1, fun x => (ih2 x).trans ⟨?_, ?_⟩⟩
+    · rintro ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+      exact ⟨b, y, d, r, e, h1, spine_tail hd, spine_tail hr, he, hy⟩
+    · rintro ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+      rcases spine_cases hd with ⟨rfl, rfl⟩ | hd
+      · exact absurd (spine_le hU he) (not_le.mpr hlt)
+      · rcases spine_cases hr with ⟨hb, -⟩ | hr
+        · exact absurd (spine_le hU (hb ▸ he)) (not_le.mpr hlt)
+        · exact ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+  | case4 vx dx rx vr dr rr vu du ru h1 h2 h3 hlt ih =>
+    intro hX hR hU hf
+    obtain ⟨ih1, ih2⟩ := ih hX hR hU.2.2.1
+      (fun b d r e hd hr he => hf b d r e hd hr (spine_tail he))
+    simp only [matchSpine3, h1, h2, h3, hlt, ↓reduceIte]
+    refine ⟨ih1, fun x => (ih2 x).trans ⟨?_, ?_⟩⟩
+    · rintro ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+      exact ⟨b, y, d, r, e, h1, hd, hr, spine_tail he, hy⟩
+    · rintro ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+      rcases spine_cases he with ⟨rfl, rfl⟩ | he
+      · exact absurd (spine_le hX hd) (not_le.mpr hlt)
+      · exact ⟨b, y, d, r, e, h1, hd, hr, he, hy⟩
+  | case5 vx dx rx vr dr rr vu du ru h1 h2 h3 h4 ih =>
+    obtain rfl := eq_of_not_lt h1 h2
+    obtain rfl := eq_of_not_lt h3 h4
+    intro hX hR hU hf
+    obtain ⟨ih1, ih2⟩ := ih hX.2.2.1 hR.2.2.1 hU.2.2.1
+      (fun b d r e hd hr he => hf b d r e (spine_tail hd) (spine_tail hr) (spine_tail he))
+    simp only [matchSpine3, h1, ↓reduceIte]
+    refine ⟨wellFormed_mk (hf vx dx dr du (spine_head ..) (spine_head ..) (spine_head ..)) ih1
+      (headAbove_of_lt ih1 fun b y hx => ?_), fun x => ?_⟩
+    · obtain ⟨b', y', d', r', e', heq, hm, -, -, -⟩ := (ih2 _).1 hx
+      obtain ⟨rfl, rfl⟩ := List.cons.inj heq
+      exact spine_lt hX.2.2.1 hX.2.2.2 hm
+    · rw [denote_mk, Set.mem_union, ih2]
+      constructor
+      · rintro (⟨y, hy, rfl⟩ | ⟨b, y, d, r, e, rfl, hd, hr, he, hy⟩)
+        · exact ⟨vx, y, dx, dr, du, rfl, spine_head .., spine_head .., spine_head .., hy⟩
+        · exact ⟨b, y, d, r, e, rfl, spine_tail hd, spine_tail hr, spine_tail he, hy⟩
+      · rintro ⟨b, y, d, r, e, rfl, hd, hr, he, hy⟩
+        rcases spine_cases hd with ⟨rfl, rfl⟩ | hd
+        · rcases spine_cases hr with ⟨-, rfl⟩ | hr
+          · rcases spine_cases he with ⟨-, rfl⟩ | he
+            · exact Or.inl ⟨y, hy, rfl⟩
+            · exact absurd (spine_lt hU.2.2.1 hU.2.2.2 he) (lt_irrefl _)
+          · exact absurd (spine_lt hR.2.2.1 hR.2.2.2 hr) (lt_irrefl _)
+        · rcases spine_cases hr with ⟨hb, -⟩ | hr
+          · exact absurd (spine_lt hX.2.2.1 hX.2.2.2 (hb ▸ hd)) (lt_irrefl _)
+          · rcases spine_cases he with ⟨hb, -⟩ | he
+            · exact absurd (spine_lt hX.2.2.1 hX.2.2.2 (hb ▸ hd)) (lt_irrefl _)
+            · exact Or.inr ⟨b, y, d, r, e, rfl, hd, hr, he, hy⟩
+  | case6 X R U h =>
+    intro _ _ _ _
+    rw [matchSpine3_zero f X R U h]
+    refine ⟨trivial, fun x => ⟨fun hx => by simp [denote] at hx, ?_⟩⟩
+    rintro ⟨b, y, d, r, e, -, hd, hr, he, -⟩
+    exact (spine_nil_of_not_node3 h hd hr he).elim
+
 /-! ## One vector -/
 
 omit [LinearOrder α] in
@@ -503,6 +661,150 @@ private theorem successors_correct : ∀ (m : List Access) {X R : Ldd α} {n : �
         exact ⟨a, d, e, hd, he, ((hg a d e hd he).2 _).2 ⟨c, y, e', rfl, he',
           ((ih (spine_wf hX hd).1 (spine_wf heW he').1).2 y).2 ⟨x, hx, t, ht, hA⟩⟩⟩
 
+/-! ## Relational predecessors -/
+
+private theorem predecessors_correct : ∀ (m : List Access) {X R U : Ldd α} {n : ℕ},
+    m.length ≤ n → X.WellFormed n → U.WellFormed n → R.WellFormed (relWidth m) →
+    (predecessors m X R U).WellFormed n ∧ ∀ x, x ∈ (predecessors m X R U).denote ↔
+      x ∈ U.denote ∧ ∃ y ∈ X.denote, ∃ t ∈ R.denote, Apply m t x y
+  | [], X, R, U, n, _, hX, hU, hR => by
+    cases R with
+    | zero => exact ⟨trivial, fun x => by simp [predecessors, denote]⟩
+    | one =>
+      obtain ⟨hi1, hi2⟩ := inter_correct X U n hX hU
+      refine ⟨by simpa [predecessors] using hi1, fun x => ?_⟩
+      simp only [predecessors, hi2, Set.mem_inter_iff, denote, Set.mem_singleton_iff, apply_nil]
+      constructor
+      · rintro ⟨hxX, hxU⟩; exact ⟨hxU, x, hxX, [], rfl, rfl, rfl⟩
+      · rintro ⟨hxU, y, hyX, _, -, -, rfl⟩; exact ⟨hyX, hxU⟩
+    | node v d r => simp [relWidth, WellFormed] at hR
+  | a :: m, X, R, U, n, hm, hX, hU, hR => by
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by simp at hm; omega⟩
+    have hm' : m.length ≤ k := by simpa using hm
+    have ih : ∀ {d r e : Ldd α}, d.WellFormed k → e.WellFormed k → r.WellFormed (relWidth m) →
+        (predecessors m d r e).WellFormed k ∧ ∀ x, x ∈ (predecessors m d r e).denote ↔
+          x ∈ e.denote ∧ ∃ y ∈ d.denote, ∃ t ∈ r.denote, Apply m t x y :=
+      fun hd he hr => predecessors_correct m hm' hd he hr
+    rw [relWidth_cons] at hR
+    cases a with
+    | skip =>
+      simp only [Access.width, Nat.add_zero] at hR
+      obtain ⟨h1, h2⟩ := matchSpine_correct (fun d e => predecessors m d R e) X U hX hU
+        fun c d e hd he => (ih (spine_wf hX hd).1 (spine_wf hU he).1 hR).1
+      simp only [predecessors]
+      refine ⟨h1, fun x => (h2 x).trans ?_⟩
+      simp only [apply_skip]
+      constructor
+      · rintro ⟨c, x, d, e, rfl, hd, he, hx⟩
+        obtain ⟨hxU, y, hy, t, ht, hA⟩ :=
+          ((ih (spine_wf hX hd).1 (spine_wf hU he).1 hR).2 x).1 hx
+        exact ⟨(mem_denote_iff hU _).2 ⟨c, x, e, rfl, he, hxU⟩,
+          c :: y, (mem_denote_iff hX _).2 ⟨c, y, d, rfl, hd, hy⟩, t, ht, c, x, y, rfl, rfl, hA⟩
+      · rintro ⟨hx'U, y', hy'X, t, ht, c, x, y, rfl, rfl, hA⟩
+        obtain ⟨c', x0, e, heq, he, hxU⟩ := (mem_denote_iff hU _).1 hx'U
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq
+        obtain ⟨c'', y0, d, heq', hd, hy⟩ := (mem_denote_iff hX _).1 hy'X
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq'
+        exact ⟨c, x, d, e, rfl, hd, he,
+          ((ih (spine_wf hX hd).1 (spine_wf hU he).1 hR).2 x).2 ⟨hxU, y, hy, t, ht, hA⟩⟩
+    | read =>
+      simp only [Access.width] at hR
+      obtain ⟨h1, h2⟩ := matchSpine3_correct (fun d r e => predecessors m d r e) X R U hX hR hU
+        fun c d r e hd hr he =>
+          (ih (spine_wf hX hd).1 (spine_wf hU he).1 (spine_wf hR hr).1).1
+      simp only [predecessors]
+      refine ⟨h1, fun x => (h2 x).trans ?_⟩
+      simp only [apply_read]
+      constructor
+      · rintro ⟨c, x, d, r, e, rfl, hd, hr, he, hx⟩
+        obtain ⟨hxU, y, hy, t, ht, hA⟩ :=
+          ((ih (spine_wf hX hd).1 (spine_wf hU he).1 (spine_wf hR hr).1).2 x).1 hx
+        exact ⟨(mem_denote_iff hU _).2 ⟨c, x, e, rfl, he, hxU⟩,
+          c :: y, (mem_denote_iff hX _).2 ⟨c, y, d, rfl, hd, hy⟩,
+          c :: t, (mem_denote_iff hR _).2 ⟨c, t, r, rfl, hr, ht⟩, c, t, x, y, rfl, rfl, rfl, hA⟩
+      · rintro ⟨hx'U, y', hy'X, t', ht'R, c, t, x, y, rfl, rfl, rfl, hA⟩
+        obtain ⟨c', x0, e, heq, he, hxU⟩ := (mem_denote_iff hU _).1 hx'U
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq
+        obtain ⟨c'', y0, d, heq', hd, hy⟩ := (mem_denote_iff hX _).1 hy'X
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq'
+        obtain ⟨c''', t0, r, heq'', hr, ht⟩ := (mem_denote_iff hR _).1 ht'R
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq''
+        exact ⟨c, x, d, r, e, rfl, hd, hr, he,
+          ((ih (spine_wf hX hd).1 (spine_wf hU he).1 (spine_wf hR hr).1).2 x).2
+            ⟨hxU, y, hy, t, ht, hA⟩⟩
+    | write =>
+      simp only [Access.width] at hR
+      have hg : ∀ c d r, (c, d) ∈ X.spine → (c, r) ∈ R.spine →
+          (mapSpine (fun e => predecessors m d r e) U).WellFormed (k + 1) ∧
+          ∀ x, x ∈ (mapSpine (fun e => predecessors m d r e) U).denote ↔
+            ∃ a x' e, x = a :: x' ∧ (a, e) ∈ U.spine ∧ x' ∈ (predecessors m d r e).denote :=
+        fun c d r hd hr => mapSpine_correct _ hU
+          fun a e he => (ih (spine_wf hX hd).1 (spine_wf hU he).1 (spine_wf hR hr).1).1
+      obtain ⟨h1, h2⟩ := joinSpine_correct
+        (fun d r => mapSpine (fun e => predecessors m d r e) U) X R hX hR
+        fun c d r hd hr => (hg c d r hd hr).1
+      simp only [predecessors]
+      refine ⟨h1, fun x => (h2 x).trans ?_⟩
+      simp only [apply_write]
+      constructor
+      · rintro ⟨c, d, r, hd, hr, hx⟩
+        obtain ⟨a, x, e, rfl, he, hx⟩ := ((hg c d r hd hr).2 _).1 hx
+        obtain ⟨hxU, y, hy, t, ht, hA⟩ :=
+          ((ih (spine_wf hX hd).1 (spine_wf hU he).1 (spine_wf hR hr).1).2 x).1 hx
+        exact ⟨(mem_denote_iff hU _).2 ⟨a, x, e, rfl, he, hxU⟩,
+          c :: y, (mem_denote_iff hX _).2 ⟨c, y, d, rfl, hd, hy⟩,
+          c :: t, (mem_denote_iff hR _).2 ⟨c, t, r, rfl, hr, ht⟩, c, t, a, x, y, rfl, rfl, rfl, hA⟩
+      · rintro ⟨hx'U, y', hy'X, t', ht'R, c, t, a, x, y, rfl, rfl, rfl, hA⟩
+        obtain ⟨a', x0, e, heq, he, hxU⟩ := (mem_denote_iff hU _).1 hx'U
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq
+        obtain ⟨c', y0, d, heq', hd, hy⟩ := (mem_denote_iff hX _).1 hy'X
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq'
+        obtain ⟨c'', t0, r, heq'', hr, ht⟩ := (mem_denote_iff hR _).1 ht'R
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq''
+        exact ⟨c, d, r, hd, hr, ((hg c d r hd hr).2 _).2 ⟨a, x, e, rfl, he,
+          ((ih (spine_wf hX hd).1 (spine_wf hU he).1 (spine_wf hR hr).1).2 x).2
+            ⟨hxU, y, hy, t, ht, hA⟩⟩⟩
+    | readWrite =>
+      simp only [Access.width] at hR
+      have hg : ∀ a e r, (a, e) ∈ U.spine → (a, r) ∈ R.spine →
+          (joinSpine (fun d r' => predecessors m d r' e) X r).WellFormed k ∧
+          ∀ x, x ∈ (joinSpine (fun d r' => predecessors m d r' e) X r).denote ↔
+            ∃ c d r', (c, d) ∈ X.spine ∧ (c, r') ∈ r.spine ∧
+              x ∈ (predecessors m d r' e).denote :=
+        fun a e r he hr => joinSpine_correct _ X r hX (spine_wf hR hr).1
+          fun c d r' hd hr' =>
+            (ih (spine_wf hX hd).1 (spine_wf hU he).1 (spine_wf (spine_wf hR hr).1 hr').1).1
+      obtain ⟨h1, h2⟩ := matchSpine_correct
+        (fun e r => joinSpine (fun d r' => predecessors m d r' e) X r) U R hU hR
+        fun a e r he hr => (hg a e r he hr).1
+      simp only [predecessors]
+      refine ⟨h1, fun x => (h2 x).trans ?_⟩
+      simp only [apply_readWrite]
+      constructor
+      · rintro ⟨a, x, e, r, rfl, he, hr, hx⟩
+        obtain ⟨c, d, r', hd, hr', hx⟩ := ((hg a e r he hr).2 x).1 hx
+        have hrW := (spine_wf hR hr).1
+        obtain ⟨hxU, y, hy, t, ht, hA⟩ :=
+          ((ih (spine_wf hX hd).1 (spine_wf hU he).1 (spine_wf hrW hr').1).2 x).1 hx
+        exact ⟨(mem_denote_iff hU _).2 ⟨a, x, e, rfl, he, hxU⟩,
+          c :: y, (mem_denote_iff hX _).2 ⟨c, y, d, rfl, hd, hy⟩,
+          a :: c :: t, (mem_denote_iff hR _).2 ⟨a, c :: t, r, rfl, hr,
+            (mem_denote_iff hrW _).2 ⟨c, t, r', rfl, hr', ht⟩⟩,
+          a, c, t, x, y, rfl, rfl, rfl, hA⟩
+      · rintro ⟨hx'U, y', hy'X, t', ht'R, a, c, t, x, y, rfl, rfl, rfl, hA⟩
+        obtain ⟨a', x0, e, heq, he, hxU⟩ := (mem_denote_iff hU _).1 hx'U
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq
+        obtain ⟨c', y0, d, heq', hd, hy⟩ := (mem_denote_iff hX _).1 hy'X
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq'
+        obtain ⟨a'', ct, r, heq'', hr, hct⟩ := (mem_denote_iff hR _).1 ht'R
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq''
+        have hrW := (spine_wf hR hr).1
+        obtain ⟨c'', t0, r', heq''', hr', ht⟩ := (mem_denote_iff hrW _).1 hct
+        obtain ⟨rfl, rfl⟩ := List.cons.inj heq'''
+        exact ⟨a, x, e, r, rfl, he, hr, ((hg a e r he hr).2 x).2 ⟨c, d, r', hd, hr',
+          ((ih (spine_wf hX hd).1 (spine_wf hU he).1 (spine_wf hrW hr').1).2 x).2
+            ⟨hxU, y, hy, t, ht, hA⟩⟩⟩
+
 end Ldd
 
 open Ldd
@@ -520,7 +822,8 @@ theorem successorsCorrect (m : List Access) (X R : Ldd α) (n : ℕ) : Successor
 
 /-- **Relational predecessors are correct.** -/
 theorem predecessorsCorrect (m : List Access) (X R U : Ldd α) (n : ℕ) :
-    PredecessorsCorrect m X R U n := by
-  sorry
+    PredecessorsCorrect m X R U n :=
+  fun hm hX hU hR =>
+    ⟨(predecessors_correct m hm hX hU hR).1, Set.ext (predecessors_correct m hm hX hU hR).2⟩
 
 end MercLib.LDD

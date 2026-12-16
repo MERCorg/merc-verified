@@ -1,14 +1,16 @@
 import MercVerified.Reduction.Reduction
+import MercVerified.Sabre.SetAutomatonStep
 
 /-!
 # Comparator challenge: the verified Rust code (human-vetted)
 
 The headline contract theorems about the Aeneas translation in `MercVerified/`, stated with `sorry`
 against the human-vetted spec files only (`MercVerified/Reduction/Reduction.lean`,
-`MercVerified/Lts/Lts.lean`). `lake comparator` (configured by `comparator_MercVerified.json`, which also lists the trusted Aeneas boundary axioms of `MercVerified/Code/`)
-checks that the solution module (`MercVerified`) proves each of them with the same statement,
-using only the axioms listed there, and replays the proofs through the kernel. This replaces the
-former `example` pins in `MercVerified/Refinement/Pins/Refinement_Pins.lean`.
+`MercVerified/Lts/Lts.lean`, `MercVerified/Sabre/SetAutomatonStep.lean`). `lake comparator`
+(configured by `comparator_MercVerified.json`, which also lists the trusted Aeneas boundary axioms
+of `MercVerified/Code/`) checks that the solution module (`MercVerified`) proves each of them with
+the same statement, using only the axioms listed there, and replays the proofs through the kernel.
+This replaces the former `example` pins in `MercVerified/Refinement/Pins/Refinement_Pins.lean`.
 
 Every statement must be written exactly as in the proof files (binder names and binder kinds
 included): the comparison is syntactic, not up to definitional unfolding.
@@ -87,3 +89,39 @@ theorem branching_bisim_sigref_correct {L Label : Type} (LTSInst : LTS L Label) 
     BranchingBisimSigrefCorrectSpec LTSInst sys hwf hass state hstate timing := sorry
 
 end MercVerified.Reduction.Proofs
+
+namespace MercVerified.Sabre.Proofs
+
+open MercVerified.Sabre
+
+/-- **The derivative (`compute_derivative`).** Under `StepInv ar s` and `Small s arity` with
+`arity.val = ar symbol`, `State::compute_derivative s symbol arity` succeeds and returns the
+derivative goals (`unchanged ++ reduced` representing `deriv ar ∅`) and completed announcements
+(`eta`). See `ComputeDerivativeSpec` (`MercVerified/Sabre/SetAutomatonStep.lean`). -/
+theorem compute_derivative_spec (ar : DataFunctionSymbol → ℕ) : ComputeDerivativeSpec ar := sorry
+
+/-- **One transition (`derive_transition`).** Under `StepInv ar s`, `Small s arity`,
+`TransitionSmall s arity rules`, `arity.val = ar symbol`, non-empty `rules`, and rule
+well-formedness, `State::derive_transition s symbol arity rules false` succeeds and returns the
+output `eta` and destinations `deltaBy (MercDepends ar Ls)` with distinct destination positions.
+See `DeriveTransitionSpec` (`MercVerified/Sabre/SetAutomatonStep.lean`). -/
+theorem derive_transition_spec (ar : DataFunctionSymbol → ℕ) : DeriveTransitionSpec ar := sorry
+
+/-- **The announced rules (`derive_transition`).** Under the same hypotheses as
+`derive_transition_spec`, `derive_transition` announces the exact rules of the completed goals,
+preserves every surviving (unchanged or reduced) goal with its rule and obligations (`GoalStep`,
+both soundness and completeness), and adds exact fresh goals (`r.lhs`) for every rule at every
+argument position `l.i`. See `DeriveTransitionRulesSpec`
+(`MercVerified/Sabre/SetAutomatonStep.lean`). -/
+theorem derive_transition_rules_spec (ar : DataFunctionSymbol → ℕ) :
+    DeriveTransitionRulesSpec ar := sorry
+
+/-- **Invariant preservation (`derive_transition` + `State::new`).** Under `ReachableInv ar s`
+(which adds the Proposition 2 antichain of obligation positions), every `Goals gs` destination
+returned by `derive_transition` wrapped in `State::new gs` succeeds with `match_goals = gs` and
+again satisfies `ReachableInv ar`. See `DeriveTransitionPreservesInvSpec`
+(`MercVerified/Sabre/SetAutomatonStep.lean`). -/
+theorem derive_transition_preserves_inv_spec (ar : DataFunctionSymbol → ℕ) :
+    DeriveTransitionPreservesInvSpec ar := sorry
+
+end MercVerified.Sabre.Proofs

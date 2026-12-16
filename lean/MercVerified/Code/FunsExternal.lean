@@ -24,7 +24,7 @@ open verified
 
 The functions that Aeneas leaves opaque (`FunsExternal_Template.lean`, generated) are declared
 here as *models*: definitions that follow the Rust source they cite. A model is part of the
-trusted statement: it is reviewed against its Rust source (`spec-review` skill, item 8), and
+trusted statement: it is reviewed against its Rust source, and
 proofs use only the theorems stated about it, never its definition. Where Rust leaves a result
 unspecified, the model does not fix it either (the sorts return *some* sorted permutation). A
 Rust panic is `fail .panic`; allocation failure is excluded. -/
@@ -102,6 +102,7 @@ noncomputable def sortModel {T : Type} (lt : T → T → Result Bool) (s : Slice
 
 /-! ### Terms and rules -/
 
+set_option warn.classDefReducibility false in
 /-- An unspecified linear order on data expressions. merc compares terms by their address in the
 term pool (the derived `Ord` of `ATerm`); the model only knows that this is a linear order whose
 equality is equality of terms, and takes one chosen by the well-ordering theorem. -/
@@ -1078,9 +1079,9 @@ def smallvec.SmallVec.push
   if v.val.length < Std.Usize.max then ok ⟨v.val ++ [x]⟩ else fail .panic
 
 /-- [merc_sabre::set_automaton::automaton::data_arguments_vec]:
-    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1066:0-1066:64
+    Source: '3rd-party/merc/crates/rewriter/sabre/src/set_automaton/automaton.rs', lines 1069:0-1071:1
     Name pattern: [merc_sabre::set_automaton::automaton::data_arguments_vec]
-    Model: the arguments of an application, and no arguments for every other kind (`automaton.rs:1066`, `DataExpressionKind::data_arguments`, `data_expression.rs:771`). A `Vec` cannot hold more than `usize::MAX` elements; the model panics there. -/
+    Model: the arguments of an application, and no arguments for every other kind (`automaton.rs:1069`, `DataExpressionKind::data_arguments`, `data_expression.rs:771`). A `Vec` cannot hold more than `usize::MAX` elements; the model panics there. -/
 @[rust_fun "merc_sabre::set_automaton::automaton::data_arguments_vec"]
 def merc_sabre.set_automaton.automaton.data_arguments_vec
   (t : merc_data.data_expression.inner.DataExpression) : Result (alloc.vec.Vec merc_data.data_expression.inner.DataExpression) :=
@@ -1190,7 +1191,7 @@ theorem alloc.vec.Vec.dedup_spec
       exact ⟨r, hr, hm, hs, hc⟩
   obtain ⟨r, hr, hm, hs, hc⟩ := key
   have hb : r.length ≤ Std.Usize.max := hs.length_le.trans (by have := v.property; scalar_tac)
-  refine ⟨_, by simp only [alloc.vec.Vec.dedup, hr, Std.bind_ok]; rw [dite_cond_eq_true (eq_true hb)],
+  refine ⟨_, by simp only [alloc.vec.Vec.dedup, hr, Std.bind_ok]; rw [dite_eq_left_of_eq_true (eq_true hb)],
     ?_, ?_, ?_⟩
   · simpa using hm
   · simpa using hs
@@ -1211,7 +1212,7 @@ theorem alloc.vec.Vec.pop_cons_spec
   ∃ v', alloc.vec.Vec.pop A v = ok (some x, v') ∧ v'.val = rest := by
   have hne : v.val ≠ [] := by simp [h]
   unfold alloc.vec.Vec.pop
-  rw [dif_neg hne]
+  rw [dite_eq_right (fun hc => absurd hc hne)]
   have hx : v.val.getLast hne = x := by simp [h]
   rw [hx]
   exact ⟨_, rfl, by simp [h]⟩
@@ -1251,7 +1252,7 @@ theorem alloc.vec.Vec.resize_with_spec
     obtain ⟨xs, hxs, hl⟩ := MercVerified.Model.callN_ok coreopsfunctionFnMutFTupleTInst hf
       (len.val - v.val.length) f
     have hb : (v.val ++ xs).length ≤ Std.Usize.max := by simp [hl]; scalar_tac
-    refine ⟨_, by simp only [hxs, Std.bind_ok]; rw [dite_cond_eq_true (eq_true hb)], ?_⟩
+    refine ⟨_, by simp only [hxs, Std.bind_ok]; rw [dite_eq_left_of_eq_true (eq_true hb)], ?_⟩
     simp [hl]; omega
 
 /-- `Vec::default` never fails and yields the empty vector. -/
@@ -1283,7 +1284,7 @@ theorem listCmpM_eq {α : Type _} (cmp : α → α → Result Ordering) (c : α 
   | _ :: _, [] => by simp [listCmpM, List.compareLex]
   | a :: xs, b :: ys => by
     rw [listCmpM, hc, List.compareLex_cons_cons]
-    simp only [Std.bind_ok, Std.bind_tc_ok]
+    simp only [Std.bind_ok]
     cases c a b <;> simp [listCmpM_eq cmp c hc xs ys, Ordering.then]
 
 theorem listEqM_eq {α : Type _} [DecidableEq α] (eq : α → α → Result Bool)
@@ -1294,7 +1295,7 @@ theorem listEqM_eq {α : Type _} [DecidableEq α] (eq : α → α → Result Boo
   | _ :: _, [] => by simp [listEqM]
   | a :: xs, b :: ys => by
     rw [listEqM, hc]
-    simp only [Std.bind_ok, Std.bind_tc_ok]
+    simp only [Std.bind_ok]
     by_cases h : a = b
     · subst h
       simp [listEqM_eq eq hc xs ys]
@@ -1316,7 +1317,7 @@ theorem sortModel_spec {T : Type} (lt : T → T → Result Bool) (s : Slice T) (
   have h : ∃ r : T → T → Bool, (∀ a ∈ s.val, ∀ b ∈ s.val, lt a b = ok (r a b)) ∧
       StrictWeakOn r s.val := ⟨r, hr, hswo⟩
   obtain ⟨hperm, hsort⟩ := Classical.choose_spec (sorted_exists lt s.val h)
-  refine ⟨_, by rw [sortModel, dif_pos h], ?_, ?_⟩
+  refine ⟨_, by rw [sortModel, dite_eq_left h], ?_, ?_⟩
   · simpa using hperm
   · simp only [Slice.from_val]
     refine hsort.imp_of_mem ?_
@@ -1401,7 +1402,7 @@ theorem core.slice.Slice.sort_unstable_by_spec
       let r ← fnInst.call_mut f (a, b)
       ok (decide (r.1 = Ordering.lt))) s
     (fun a b => decide (c a b = Ordering.lt))
-    (fun a ha b hb => by simp only [hf a ha b hb, Std.bind_ok, Std.bind_tc_ok])
+    (fun a ha b hb => by simp only [hf a ha b hb, Std.bind_ok])
     (MercVerified.Model.strictWeak_of_preorder c s.val (fun a _ b _ => hc.1 a b)
       (fun a _ b _ d _ => hc.2 a b d))
   exact ⟨s', hs', hperm, hsort.imp fun {a b} hab => MercVerified.Model.not_lt_swap c (hc.1 a b) hab⟩
@@ -1484,34 +1485,34 @@ theorem smallvec.SmallVec.push_spec {A T : Type} (I : smallvec.Array A T)
     (h : (smallvec.SmallVec.toList v).length < Std.Usize.max) :
     ∃ v', smallvec.SmallVec.push I v x = ok v' ∧
       smallvec.SmallVec.toList v' = smallvec.SmallVec.toList v ++ [x] :=
-  ⟨_, by unfold smallvec.SmallVec.toList at h; simp only [smallvec.SmallVec.push, if_pos h]; rfl, rfl⟩
+  ⟨_, by unfold smallvec.SmallVec.toList at h; simp only [smallvec.SmallVec.push, h, ↓reduceIte]; rfl, rfl⟩
 
 theorem smallvec.SmallVec.deref_spec {A T : Type} (I : smallvec.Array A T)
     (v : smallvec.SmallVec A T) (h : (smallvec.SmallVec.toList v).length ≤ Std.Usize.max) :
     ∃ s, smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref I v = ok s ∧
       s.val = smallvec.SmallVec.toList v :=
-  ⟨Slice.from v.val h, by unfold smallvec.SmallVec.toList at h; simp only [smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref, dif_pos h],
+  ⟨Slice.from v.val h, by unfold smallvec.SmallVec.toList at h; simp only [smallvec.SmallVec.Insts.CoreOpsDerefDerefSlice.deref, h, ↓reduceDIte],
     Slice.from_val _ _⟩
 
 theorem smallvec.SmallVec.len_spec {A T : Type} (I : smallvec.Array A T)
     (v : smallvec.SmallVec A T) (h : (smallvec.SmallVec.toList v).length ≤ Std.Usize.max) :
     ∃ l, smallvec.SmallVec.len I v = ok l ∧ l.val = (smallvec.SmallVec.toList v).length := by
   unfold smallvec.SmallVec.toList at h ⊢
-  exact ⟨_, by simp only [smallvec.SmallVec.len, dif_pos h]; rfl, by simp⟩
+  exact ⟨_, by simp only [smallvec.SmallVec.len, h, ↓reduceDIte]; rfl, by simp⟩
 
 theorem smallvec.SmallVec.from_usize_spec {A : Type} (I : smallvec.Array A Std.Usize)
     (s : Slice Std.Usize) :
     ∃ v, smallvec.SmallVec.Insts.CoreConvertFromSharedASlice.from I core.clone.CloneUsize s = ok v ∧
       smallvec.SmallVec.toList v = s.val :=
   ⟨_, by rw [smallvec.SmallVec.Insts.CoreConvertFromSharedASlice.from,
-    MercVerified.Model.mapM_ok _ (fun a => rfl)]; simp only [Std.bind_ok]; try rfl, rfl⟩
+    MercVerified.Model.mapM_ok _ (fun a => rfl)]; simp only [Std.bind_ok]; rfl, rfl⟩
 
 theorem smallvec.SmallVec.clone_usize_spec {A : Type} (I : smallvec.Array A Std.Usize)
     (v : smallvec.SmallVec A Std.Usize) :
     ∃ v', smallvec.SmallVec.Insts.CoreCloneClone.clone I core.clone.CloneUsize v = ok v' ∧
       smallvec.SmallVec.toList v' = smallvec.SmallVec.toList v :=
   ⟨_, by rw [smallvec.SmallVec.Insts.CoreCloneClone.clone,
-    MercVerified.Model.mapM_ok _ (fun a => rfl)]; simp only [Std.bind_ok]; try rfl, rfl⟩
+    MercVerified.Model.mapM_ok _ (fun a => rfl)]; simp only [Std.bind_ok], rfl⟩
 
 theorem smallvec.SmallVec.partialEq_usize_spec {A B : Type} (I : smallvec.Array A Std.Usize)
     (J : smallvec.Array B Std.Usize) (v : smallvec.SmallVec A Std.Usize)
@@ -1549,19 +1550,19 @@ theorem core.cmp.Ord.ltAgrees_of_partialAgrees {T : Type _} (I : core.cmp.Ord T)
     (h : core.cmp.Ord.PartialAgrees I) : core.cmp.Ord.LtAgrees I := by
   intro a b o ho
   rw [hdef, core.cmp.PartialOrd.lt_body, h a b o ho]
-  cases o <;> simp [Std.bind_ok, Std.bind_tc_ok]
+  cases o <;> simp [Std.bind_tc_ok]
 
 theorem core.cmp.OrdUsize_partialAgrees : core.cmp.Ord.PartialAgrees core.cmp.OrdUsize := by
   intro a b o ho
   have : o = compare a.val b.val := (Result.ok_injective ho).symm
   subst this
-  simp [core.cmp.OrdUsize, core.cmp.PartialOrdUsize, core.cmp.impls.PartialOrdUsize.partial_cmp]
+  simp [core.cmp.impls.PartialOrdUsize.partial_cmp]
 
 theorem core.cmp.OrdUsize_ltAgrees : core.cmp.Ord.LtAgrees core.cmp.OrdUsize := by
   intro a b o ho
   have : o = compare a.val b.val := (Result.ok_injective ho).symm
   subst this
-  simp [core.cmp.PartialOrdUsize, core.cmp.impls.PartialOrdUsize.lt, compare_lt_iff_lt]
+  simp [core.cmp.impls.PartialOrdUsize.lt, compare_lt_iff_lt]
 
 
 /-! ### Terms and rules -/
@@ -1575,14 +1576,14 @@ theorem transCmpComap {α β : Type} (c : β → β → Ordering) [Std.TransCmp 
 
 /-- The order on terms is a linear order. -/
 theorem exprCmp_transCmp : Std.TransCmp exprCmp := by
-  letI := exprOrder
+  let _ := exprOrder
   exact inferInstanceAs (Std.TransCmp (compare : merc_data.data_expression.inner.DataExpression →
     merc_data.data_expression.inner.DataExpression → Ordering))
 
 /-- Terms are equal in the order on terms exactly when they are the same term. -/
 theorem exprCmp_eq_iff (a b : merc_data.data_expression.inner.DataExpression) :
     exprCmp a b = Ordering.eq ↔ a = b := by
-  letI := exprOrder
+  let _ := exprOrder
   exact compare_eq_iff_eq
 
 theorem boolCmp_transCmp : Std.TransCmp boolCmp :=
